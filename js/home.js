@@ -882,7 +882,9 @@ async function flaechenStandorte(polys, host, block) {
   const pct = (a) => `${Math.round(a * 100)} %`;
   const haT = (x) => formatHa(x);
   // Karte: nur bei verschiedenen Standorten, dann je Standort ein Punkt (in seiner Teilfläche, nahe ihrer Mitte)
-  if (res.gruppen.length > 1) for (const g of res.gruppen) {
+  // Punkte ohne Standortskarte (Weg, Graben, Rand) und fehlgeschlagene Abfragen zählen dabei nicht als eigener Standort
+  const sichtbar = res.gruppen.filter((g) => g.grund !== 'keineKarte' && g.grund !== 'abfrage');
+  if (sichtbar.length > 1) for (const g of sichtbar) {
     selectionLayer.addLayer(L.circleMarker(g.mitte, { radius: 9, weight: 2.5, color: '#fff', fillColor: farbe.get(g.key) || '#9E9E9E', fillOpacity: 1 })
       .bindTooltip(`${g.einheit || 'ohne Empfehlung'} · ${pct(g.anteil)}`, { direction: 'top', offset: [0, -8] }));
   }
@@ -904,9 +906,9 @@ async function flaechenStandorte(polys, host, block) {
       h('p', { class: 'muted' }, 'Ob dieser Standort zur Fläche passt, im Zweifel mit dem Forstamt abstimmen.'), bztKarte(g.ersatz.r))
       : g.grund !== 'abfrage' && g.grund !== 'keineKarte' ? h('p', { class: 'hint' }, 'Auch im Umkreis von 2,5 km gibt es keinen kartierten Standort mit Eintrag – bitte beim Forstamt nach einer Empfehlung fragen.') : null);
   fill(host,
-    h('p', { class: 'muted' }, ok.length > 1 || luecke.length
+    h('p', { class: 'muted' }, ok.length > 1 || luecke.some((g) => g.grund !== 'keineKarte' && g.grund !== 'abfrage')
       ? `Auf der Fläche liegen ${ok.length} Standortsflächen mit Empfehlung${luecke.length ? ` und ${pct(luecke.reduce((a, g) => a + g.anteil, 0))} ohne` : ''} (geprüft an ${res.punkte} Punkten im Abstand von ca. ${Math.round(res.abstand)} m; in der Karte je Standort ein farbiger Punkt). Tippe eine Standortsfläche an für die Bestandeszieltypen.`
-      : `Die ganze Fläche liegt auf einem Standort (${res.punkte} Prüfpunkte).`),
+      : `Die ganze Fläche liegt auf einem Standort (geprüft an ${res.punkte} Punkten).`),
     ok.map(zeile), luecke.map(lueckeZeile));
   block.setKurz(ok.length ? `${ok.length === 1 ? ok[0].r.eintrag.B.map((k) => BAUMARTEN_KURZ[k] || k).join(', ') : `${ok.length} Standorte`}${luecke.length ? ` · ${pct(luecke.reduce((a, g) => a + g.anteil, 0))} ohne Empfehlung` : ''}` : 'keine Empfehlung – Gründe ansehen');
 }

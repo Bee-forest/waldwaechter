@@ -64,17 +64,21 @@ export async function standorteInFlaeche(polys, { maxPunkte = 48, onFortschritt 
     else {
       const r = await empfehlung(pt, { einheit: s.Standortseinheiten, gruppe: s.Standortsgruppe });
       const ok = r.status === 'ok';
-      key = ok ? `${s.Standortseinheiten}|${r.ersatzWE?.wuchseinheit || r.wuchseinheit}|${r.klimabereichTabelle}|${r.code}` : `${r.status}|${s.Standortseinheiten}|${r.wuchseinheit || ''}`;
+      // gruppiert wird nur nach der Standortseinheit – liegt die Fläche über einer Wuchseinheits- oder Klimagrenze, gilt die Empfehlung der Mehrzahl der Punkte
+      key = ok ? `ok|${s.Standortseinheiten}` : `${r.status}|${s.Standortseinheiten}`;
       info = { einheit: s.Standortseinheiten, gruppe: s.Standortsgruppe, standort: s, r, grund: ok ? null : r.status };
     }
-    if (!gruppen.has(key)) gruppen.set(key, { key, ...info, punkte: [] });
-    gruppen.get(key).punkte.push(pt);
+    if (!gruppen.has(key)) gruppen.set(key, { key, ...info, punkte: [], varianten: new Map() });
+    const gr = gruppen.get(key);
+    gr.punkte.push(pt);
+    if (info.r?.status === 'ok') { const vk = `${info.r.ersatzWE?.wuchseinheit || info.r.wuchseinheit}|${info.r.klimabereichTabelle}|${info.r.code}`; const v = gr.varianten.get(vk) || { r: info.r, n: 0 }; v.n++; gr.varianten.set(vk, v); }
   }
   const ha = m2 / 10000;
   const liste = [...gruppen.values()].map((g) => {
     const mx = g.punkte.reduce((a, p) => a + p[0], 0) / g.punkte.length, my = g.punkte.reduce((a, p) => a + p[1], 0) / g.punkte.length;
     const mitte = g.punkte.slice().sort((a, b) => Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(b[0] - mx, b[1] - my))[0];
-    return { ...g, anteil: g.punkte.length / pts.length, ha: (g.punkte.length / pts.length) * ha, mitte };
+    const vs = [...g.varianten.values()].sort((x, y) => y.n - x.n);
+    return { ...g, r: vs[0]?.r || g.r, weitereVarianten: vs.slice(1).map((v) => v.r), anteil: g.punkte.length / pts.length, ha: (g.punkte.length / pts.length) * ha, mitte };
   }).sort((a, b) => (a.grund ? 1 : 0) - (b.grund ? 1 : 0) || b.punkte.length - a.punkte.length);
   // Ohne Eintrag oder ohne Kartierung: Empfehlung vom nächstgelegenen kartierten Standort als Ersatz (wie bei einem Punkt)
   for (const g of liste) {

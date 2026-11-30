@@ -79,13 +79,15 @@ def empfehlung(lat, lon, einheit='', gruppe=''):
     if not wahl: return ersatz_we() or {'status': 'keinEintrag', 'we': we_nr, 'kb': str(k_hier)}
     return {'status': 'ok', 'treffer': wahl[0][1], 'kbAnders': wahl[1] != str(k_hier), 'we': we_nr}
 
+ROH = []
 def gfi(lat, lon):
     R = 6378137; x = math.radians(lon) * R; y = math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)) * R; half = 100 / math.cos(math.radians(lat))
     q = {'SERVICE': 'WMS', 'VERSION': '1.3.0', 'REQUEST': 'GetFeatureInfo', 'LAYERS': 'standort_fl', 'QUERY_LAYERS': 'standort_fl', 'STYLES': '', 'CRS': 'EPSG:3857',
          'BBOX': f'{x-half},{y-half},{x+half},{y+half}', 'WIDTH': 101, 'HEIGHT': 101, 'I': 50, 'J': 50, 'INFO_FORMAT': 'application/vnd.ogc.gml', 'FEATURE_COUNT': 3}
     for _ in range(3):
         try:
-            t = urllib.request.urlopen(urllib.request.Request(FORST + '?' + urllib.parse.urlencode(q), headers={'User-Agent': 'Waldwaechter'}), timeout=30).read().decode('utf-8', 'replace')
+            t = urllib.request.urlopen(urllib.request.Request(FORST + '?' + urllib.parse.urlencode(q), headers={'User-Agent': 'Waldwaechter', 'Origin': 'https://bee-forest.github.io'}), timeout=30).read().decode('utf-8', 'replace')
+            if len(ROH) < 4: ROH.append(f'{lat:.5f},{lon:.5f}: ' + re.sub(r'\s+', ' ', t)[:1200])
             e = re.search(r'<[^>]*Standortseinheiten>([^<]*)<', t); g = re.search(r'<[^>]*Standortsg[u]?ppe>([^<]*)<', t) or re.search(r'<[^>]*Standortsgruppe>([^<]*)<', t)
             return ((e.group(1).strip() if e else ''), (g.group(1).strip() if g else ''))
         except Exception:
@@ -104,6 +106,7 @@ for f in random.sample(dateien, min(400, len(dateien))):
     lat, lon = r[0], r[1]; pts = [(lat, lon)]
     for i in range(2, len(r) - 1, 2): lat += r[i]; lon += r[i + 1]; pts.append((lat, lon))
     proben.append((sum(p[0] for p in pts) / len(pts) / 1e6, sum(p[1] for p in pts) / len(pts) / 1e6, s.get('t', ''), s.get('q', 0)))
+proben.insert(0, (50.56, 11.75, 'Bekannter Punkt (MG2 laut Prüfung 11/2026)', 0))
 with ThreadPoolExecutor(8) as ex:
     sp = list(ex.map(lambda p: gfi(p[0], p[1]), proben))
 zaehl = collections.Counter(); beispiele = collections.defaultdict(list); einheiten_ohne = collections.Counter()
@@ -116,7 +119,7 @@ for (lat, lon, t, q), s in zip(proben, sp):
         if r['status'] != 'ok': einheiten_ohne[(s[0], s[1], r.get('we'))] += 1
     zaehl[key] += 1
     if len(beispiele[key]) < 6: beispiele[key].append(f'{lat:.5f},{lon:.5f} {t} {s}')
-log = [f'{len(proben)} zufällige Bestände (Waldverzeichnis, {len(dateien)} Kacheln)']
+log = ['Rohantworten:'] + ROH + [f'{len(proben)} zufällige Bestände (Waldverzeichnis, {len(dateien)} Kacheln)']
 for k, n in zaehl.most_common(): log.append(f'{n:4d}  {100*n/len(proben):5.1f} %  {k}')
 log.append('\nStandortseinheiten ohne Eintrag (Einheit, Gruppe, Wuchseinheit):')
 for k, n in einheiten_ohne.most_common(40): log.append(f'  {n}× {k}')

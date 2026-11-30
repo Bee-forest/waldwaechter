@@ -18,7 +18,7 @@ export const BASEMAPS = {
   // Amtliches Thüringer Luftbild (DOP 20 cm), GDI-Th
   dop: () => dopLayer(),
   osm: () => mitWiederholung(L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 21, maxNativeZoom: 19, crossOrigin: 'anonymous', updateWhenIdle: false,
+    maxZoom: 21, maxNativeZoom: 19, crossOrigin: 'anonymous',
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende',
   })),
   // Heller Hintergrund (CARTO Positron) – Pflanzpunkte bleiben gut sichtbar
@@ -37,7 +37,7 @@ export const BASEMAPS = {
 export const BESCHRIFTUNG_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png';
 function beschriftungLayer() {
   return L.tileLayer(BESCHRIFTUNG_URL, {
-    pane: 'beschriftung', subdomains: 'abcd', minZoom: 16, maxZoom: 21, maxNativeZoom: 20, detectRetina: false, crossOrigin: 'anonymous', updateWhenIdle: false,
+    pane: 'beschriftung', subdomains: 'abcd', minZoom: 16, maxZoom: 21, maxNativeZoom: 20, detectRetina: false, crossOrigin: 'anonymous',
     attribution: '© <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   });
 }

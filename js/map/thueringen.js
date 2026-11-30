@@ -19,7 +19,7 @@ export const TH = {
 
 const wms = (url, layers, opts = {}) => mitWiederholung(L.tileLayer.wms(url, {
   layers, format: 'image/png', transparent: true, version: '1.3.0', attribution: TH_ATTR, maxZoom: 21,
-  ...(url.includes('geoproxy.geoportal-th.de') ? { crossOrigin: 'anonymous' } : {}), updateWhenIdle: false, ...opts,
+  ...(url.includes('geoproxy.geoportal-th.de') ? { crossOrigin: 'anonymous' } : {}), ...opts,
 }));
 
 /** Thüringer Luftbild: 2-m-Bild für die Übersicht, 20-cm-Bild ab Zoom 14. */
@@ -31,10 +31,16 @@ const wms = (url, layers, opts = {}) => mitWiederholung(L.tileLayer.wms(url, {
  */
 export const DOP_KACHEL = 512;
 export function dopLayer() {
-  const o = { format: 'image/jpeg', transparent: false, tileSize: DOP_KACHEL, crossOrigin: 'anonymous', updateWhenIdle: false, keepBuffer: 3 };
+  // updateWhenIdle/keepBuffer bleiben auf den Leaflet-Vorgaben: auf dem iPhone kosten zusätzlich vorgehaltene
+  // große Kacheln Arbeitsspeicher, und Safari verwirft dann Kacheln (graue Flächen).
+  const o = { format: 'image/jpeg', transparent: false, tileSize: DOP_KACHEL, crossOrigin: 'anonymous' };
   return L.layerGroup([
-    wms(TH.dop, 'th_dop200rgb', { ...o, maxZoom: 13 }),
-    wms(TH.dop, 'th_dop200rgb', { ...o, minZoom: 14, maxNativeZoom: 14, className: 'dop-platzhalter' }),
+    // Der Dienst zeichnet unterhalb Zoom 9 nichts (weißes Bild) – dort die amtliche TopPlusOpen-Karte (BKG)
+    L.tileLayer('https://sgx.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web/default/WEBMERCATOR/{z}/{y}/{x}.png', {
+      maxZoom: 8, attribution: '© <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (2026), dl-de/by-2-0' }),
+    wms(TH.dop, 'th_dop200rgb', { ...o, minZoom: 9, maxZoom: 13 }),
+    // Platzhalter: 2-m-Luftbild aus wenigen Kacheln, nur bis Zoom 16 (stärker vergrößert verkraftet Safari nicht zuverlässig)
+    wms(TH.dop, 'th_dop200rgb', { ...o, minZoom: 14, maxZoom: 16, maxNativeZoom: 14, className: 'dop-platzhalter' }),
     wms(TH.dop, 'th_dop', { ...o, minZoom: 14 }),
   ]);
 }
@@ -72,7 +78,7 @@ const AlkisWMS = L.TileLayer.WMS.extend({
     return url;
   },
 });
-const alkisWms = (url, opts) => mitWiederholung(new AlkisWMS(url, { layers: 'adv_alkis_flurstuecke', format: 'image/png', transparent: true, version: '1.3.0', attribution: TH_ATTR, maxZoom: 21, minZoom: ALKIS_MIN_ZOOM, crossOrigin: 'anonymous', updateWhenIdle: false, ...opts }));
+const alkisWms = (url, opts) => mitWiederholung(new AlkisWMS(url, { layers: 'adv_alkis_flurstuecke', format: 'image/png', transparent: true, version: '1.3.0', attribution: TH_ATTR, maxZoom: 21, minZoom: ALKIS_MIN_ZOOM, crossOrigin: 'anonymous', ...opts }));
 
 /** ALKIS-Flurstücksgrenzen mit Nummern; auf dem Luftbild in Gelb. */
 export function alkisLayer(onAerial) {

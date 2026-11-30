@@ -17,16 +17,44 @@ export const TH = {
   ],
 };
 
-const wms = (url, layers, opts = {}) => L.tileLayer.wms(url, {
-  layers, format: 'image/png', transparent: true, version: '1.3.0', attribution: TH_ATTR, maxZoom: 21, ...opts,
-});
+const wms = (url, layers, opts = {}) => mitWiederholung(L.tileLayer.wms(url, {
+  layers, format: 'image/png', transparent: true, version: '1.3.0', attribution: TH_ATTR, maxZoom: 21,
+  ...(url.includes('geoproxy.geoportal-th.de') ? { crossOrigin: 'anonymous' } : {}), updateWhenIdle: false, ...opts,
+}));
 
 /** Thüringer Luftbild: 2-m-Bild für die Übersicht, 20-cm-Bild ab Zoom 14. */
+/**
+ * Luftbild. Der Geoproxy rendert jede WMS-Kachel einzeln (kein Kachel-Cache, nur HTTP/1.1 mit 6 Verbindungen):
+ * gemessen 11/2026 kostet eine 512er-Kachel kaum mehr Zeit als eine 256er, deckt aber die vierfache Fläche ab
+ * (gleiche Fläche: 4 × 512 px in 0,7 s statt 16 × 256 px in 1,8 s). Darunter liegt ab Zoom 14 das 2-m-Luftbild
+ * aus wenigen großen Kacheln als Platzhalter, damit sofort etwas zu sehen ist.
+ */
+export const DOP_KACHEL = 512;
 export function dopLayer() {
+  const o = { format: 'image/jpeg', transparent: false, tileSize: DOP_KACHEL, crossOrigin: 'anonymous', updateWhenIdle: false, keepBuffer: 3 };
   return L.layerGroup([
-    wms(TH.dop, 'th_dop200rgb', { format: 'image/jpeg', transparent: false, maxZoom: 13 }),
-    wms(TH.dop, 'th_dop', { format: 'image/jpeg', transparent: false, minZoom: 14 }),
+    wms(TH.dop, 'th_dop200rgb', { ...o, maxZoom: 13 }),
+    wms(TH.dop, 'th_dop200rgb', { ...o, minZoom: 14, maxNativeZoom: 14, className: 'dop-platzhalter' }),
+    wms(TH.dop, 'th_dop', { ...o, minZoom: 14 }),
   ]);
+}
+
+/**
+ * Mobilfunk: Kacheln, die beim ersten Versuch nicht ankommen, nach kurzer Pause bis zu zweimal neu anfordern
+ * (sonst bleiben sie leer, bis man die Karte verschiebt).
+ */
+export function mitWiederholung(layer) {
+  return layer.on('tileerror', ({ tile }) => {
+    const n = (tile._wdh || 0) + 1;
+    if (n > 2 || !tile.src) return;
+    tile._wdh = n;
+    const basis = tile.src.replace(/([?&])wdh=\d+/, '$1').replace(/[?&]$/, '');
+    setTimeout(() => {
+      if (!tile.isConnected) return;
+      tile.addEventListener('load', () => tile.classList.add('leaflet-tile-loaded'), { once: true });
+      tile.src = `${basis}${basis.includes('?') ? '&' : '?'}wdh=${n}`;
+    }, 700 * n);
+  });
 }
 
 // Der Dienst zeichnet Flurstücke nur bis Maßstab 1:10.000 – in Web-Mercator erst ab Zoomstufe 16.
@@ -44,7 +72,7 @@ const AlkisWMS = L.TileLayer.WMS.extend({
     return url;
   },
 });
-const alkisWms = (url, opts) => new AlkisWMS(url, { layers: 'adv_alkis_flurstuecke', format: 'image/png', transparent: true, version: '1.3.0', attribution: TH_ATTR, maxZoom: 21, minZoom: ALKIS_MIN_ZOOM, ...opts });
+const alkisWms = (url, opts) => mitWiederholung(new AlkisWMS(url, { layers: 'adv_alkis_flurstuecke', format: 'image/png', transparent: true, version: '1.3.0', attribution: TH_ATTR, maxZoom: 21, minZoom: ALKIS_MIN_ZOOM, crossOrigin: 'anonymous', updateWhenIdle: false, ...opts }));
 
 /** ALKIS-Flurstücksgrenzen mit Nummern; auf dem Luftbild in Gelb. */
 export function alkisLayer(onAerial) {

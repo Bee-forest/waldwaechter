@@ -4,9 +4,9 @@
 // - Overpass-Daten: „Network first“ mit Cache als Rückfall.
 // Bei jeder Änderung an App-Dateien VERSION erhöhen.
 
-const VERSION = 'v3.30.2';
+const VERSION = 'v3.31.0';
 const SHELL = `ww-shell-${VERSION}`;
-const TILES = 'ww-tiles-v2';
+const TILES = 'ww-tiles-v3'; // v3: Kacheln mit CORS statt „opaque“ (Android-Speicherkontingent)
 const DATA = 'ww-data-v1';
 const OFFLINE = 'ww-offline-v1'; // ausdrücklich gespeicherte Gebiete – wird nicht gekürzt
 const MAX_TILES = 3000;
@@ -32,6 +32,7 @@ const WMS_HOSTS = ['geoproxy.geoportal-th.de'];
 // WMS-Kacheln: Parameter sortieren und BBOX auf Meter runden, damit vorab
 // geladene und von Leaflet angeforderte Kacheln denselben Cache-Schlüssel haben.
 function tileKey(u) {
+  if (u.searchParams.has('wdh')) { u = new URL(u.href); u.searchParams.delete('wdh'); } // Wiederholungsversuch = gleiche Kachel
   if (!WMS_HOSTS.some((h) => u.hostname.endsWith(h))) return u.href;
   const p = [...u.searchParams.entries()].map(([k, v]) => {
     k = k.toLowerCase();
@@ -139,16 +140,16 @@ async function tileFirst(req, key) {
   // eine gespeicherte opaque-Antwort darf es nicht bekommen, sonst bleibt der Hintergrund leer.
   const cors = req.mode === 'cors';
   if (hit && !(cors && hit.type === 'opaque')) return hit;
+  let res;
   try {
-    const res = await fetch(req);
-    if (res.ok || res.type === 'opaque') {
-      await cache.put(key, res.clone());
-      trim(cache);
-    }
-    return res;
+    res = await fetch(req);
   } catch {
-    return new Response('', { status: 504, statusText: 'offline' });
+    return hit || new Response('', { status: 504, statusText: 'offline' });
   }
+  // Speichern darf die Kachel nie blockieren: Ist der Speicher voll (Android zählt „opaque“-Antworten sehr groß),
+  // wird die Kachel trotzdem angezeigt.
+  if (res.ok || res.type === 'opaque') cache.put(key, res.clone()).then(() => trim(cache)).catch(() => trim(cache, 500));
+  return res;
 }
 
 async function networkFirst(req, name) {
@@ -165,12 +166,12 @@ async function networkFirst(req, name) {
 }
 
 let trimming = false;
-async function trim(cache) {
+async function trim(cache, max = MAX_TILES) {
   if (trimming) return;
   trimming = true;
   try {
     const keys = await cache.keys();
-    for (let i = 0; i < keys.length - MAX_TILES; i++) await cache.delete(keys[i]);
+    for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
   } finally { trimming = false; }
 }
 

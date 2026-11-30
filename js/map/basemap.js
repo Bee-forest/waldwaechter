@@ -3,7 +3,7 @@ import { createAmtlicheWegeLayer } from './waldwege.js';
 import { createOrtsnamenLayer } from './ortsnamen.js';
 // Kartengrundlagen: Basiskarten, Kategoriefarben, OSM-Objektlayer (Overpass).
 /* global L */
-import { dopLayer, alkisLayer, TH } from './thueringen.js';
+import { dopLayer, alkisLayer, TH, mitWiederholung, DOP_KACHEL } from './thueringen.js';
 
 export const CATEGORIES = {
   Wald:           { color: '#1F4A2C', label: 'Wald' },
@@ -17,10 +17,10 @@ export const BASEMAP_LABELS = { osm: 'OSM', dop: 'Luftbild' };
 export const BASEMAPS = {
   // Amtliches Thüringer Luftbild (DOP 20 cm), GDI-Th
   dop: () => dopLayer(),
-  osm: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 21, maxNativeZoom: 19,
+  osm: () => mitWiederholung(L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 21, maxNativeZoom: 19, crossOrigin: 'anonymous', updateWhenIdle: false,
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende',
-  }),
+  })),
   // Heller Hintergrund (CARTO Positron) – Pflanzpunkte bleiben gut sichtbar
   hell: () => L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
     subdomains: 'abcd', maxZoom: 21, maxNativeZoom: 20,
@@ -37,14 +37,20 @@ export const BASEMAPS = {
 export const BESCHRIFTUNG_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png';
 function beschriftungLayer() {
   return L.tileLayer(BESCHRIFTUNG_URL, {
-    pane: 'beschriftung', subdomains: 'abcd', minZoom: 16, maxZoom: 21, maxNativeZoom: 20, detectRetina: false,
+    pane: 'beschriftung', subdomains: 'abcd', minZoom: 16, maxZoom: 21, maxNativeZoom: 20, detectRetina: false, crossOrigin: 'anonymous', updateWhenIdle: false,
     attribution: '© <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   });
 }
 
 /** Kachel-URL für das Offline-Speichern (WMS: GetMap mit BBOX in EPSG:3857). */
-export function tileUrls(key, z, x, y, { alkis = true } = {}) {
+export function tileUrls(key, z, x, y, { alkis = true, offline = false } = {}) {
   const out = [];
+  // Offline-Speicher: dieselben 512er-Luftbildkacheln, die die Karte anfordert (512er-Kachel X,Y bei Zoom z = Fläche der 256er-Kachel bei Zoom z−1)
+  if (offline && key === 'dop') {
+    out.push(wmsTileUrl(TH.dop, z >= 14 ? 'th_dop' : 'th_dop200rgb', 'image/jpeg', false, z - 1, x >> 1, y >> 1, DOP_KACHEL), `https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/${z}/${x}/${y}.png`);
+    if (alkis && z >= 16) out.push(wmsTileUrl(TH.alkisGelb, 'adv_alkis_flurstuecke', 'image/png', true, z, x, y));
+    return out;
+  }
   if (key === 'osm') out.push(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`);
   if (key === 'topo') out.push(`https://sgx.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web/default/WEBMERCATOR/${z}/${y}/${x}.png`);
   if (key === 'dop') out.push(wmsTileUrl(TH.dop, z >= 14 ? 'th_dop' : 'th_dop200rgb', 'image/jpeg', false, z, x, y), `https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/${z}/${x}/${y}.png`);
@@ -52,10 +58,10 @@ export function tileUrls(key, z, x, y, { alkis = true } = {}) {
   return out;
 }
 
-export function wmsTileUrl(base, layers, format, transparent, z, x, y) {
+export function wmsTileUrl(base, layers, format, transparent, z, x, y, px = 256) {
   const R = 6378137, W = 2 * Math.PI * R, res = W / (256 * 2 ** z);
   const minx = -Math.PI * R + x * 256 * res, maxy = Math.PI * R - y * 256 * res;
-  const q = new URLSearchParams({ service: 'WMS', request: 'GetMap', layers, styles: '', format, transparent: String(transparent), version: '1.3.0', width: '256', height: '256', crs: 'EPSG:3857', bbox: [minx, maxy - 256 * res, minx + 256 * res, maxy].join(',') });
+  const q = new URLSearchParams({ service: 'WMS', request: 'GetMap', layers, styles: '', format, transparent: String(transparent), version: '1.3.0', width: String(px), height: String(px), crs: 'EPSG:3857', bbox: [minx, maxy - 256 * res, minx + 256 * res, maxy].join(',') });
   return `${base}?${q}`;
 }
 

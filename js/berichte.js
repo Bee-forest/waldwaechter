@@ -227,7 +227,7 @@ export async function offlineKacheln({ zMin = 13, zMax = 18 } = {}) {
   const set = new Set();
   for (const p of mine) {
     const b = bbox(polysOf(p).flat(2));
-    for (let z = zMin; z <= zMax; z++) for (let tx = x2(b.w, z) - 1; tx <= x2(b.e, z) + 1; tx++) for (let ty = y2(b.n, z) - 1; ty <= y2(b.s, z) + 1; ty++) tileUrls(basemap, z, tx, ty, { alkis: true }).forEach((u) => set.add(u));
+    for (let z = zMin; z <= zMax; z++) for (let tx = x2(b.w, z) - 1; tx <= x2(b.e, z) + 1; tx++) for (let ty = y2(b.n, z) - 1; ty <= y2(b.s, z) + 1; ty++) tileUrls(basemap, z, tx, ty, { alkis: true, offline: true }).forEach((u) => set.add(u));
   }
   return { urls: [...set], flaechen: mine.length, basemap };
 }

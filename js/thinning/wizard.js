@@ -1799,10 +1799,10 @@ async function prefetchTiles(ring, basemapKey, btn) {
   const urls = [];
   for (let z = 15; z <= 19; z++) {
     for (let tx = x(w, z) - 1; tx <= x(e, z) + 1; tx++)
-      for (let ty = y(n, z) - 1; ty <= y(s, z) + 1; ty++) urls.push(...tileUrls(basemapKey, z, tx, ty, { alkis: store.get().settings.layers.alkis !== false }));
+      for (let ty = y(n, z) - 1; ty <= y(s, z) + 1; ty++) urls.push(...tileUrls(basemapKey, z, tx, ty, { alkis: store.get().settings.layers.alkis !== false, offline: true }));
   }
   const MAX = 600; // Fair-Use der Kachelserver respektieren
-  const list = urls.slice(0, MAX);
+  const list = [...new Set(urls)].slice(0, MAX);
   btn.disabled = true;
   let done = 0, failed = 0;
   const label = btn.lastChild;

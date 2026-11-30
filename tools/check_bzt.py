@@ -87,8 +87,8 @@ def gfi(lat, lon):
     for _ in range(3):
         try:
             t = urllib.request.urlopen(urllib.request.Request(FORST + '?' + urllib.parse.urlencode(q), headers={'User-Agent': 'Waldwaechter', 'Origin': 'https://bee-forest.github.io'}), timeout=30).read().decode('utf-8', 'replace')
-            if len(ROH) < 4: ROH.append(f'{lat:.5f},{lon:.5f}: ' + re.sub(r'\s+', ' ', t)[:1200])
-            e = re.search(r'<[^>]*Standortseinheiten>([^<]*)<', t); g = re.search(r'<[^>]*Standortsg[u]?ppe>([^<]*)<', t) or re.search(r'<[^>]*Standortsgruppe>([^<]*)<', t)
+            if len(ROH) < 4: ROH.append(f'{lat:.5f},{lon:.5f}: ' + re.sub(r'\s+', ' ', t)[:5000])
+            e = re.search(r'<[^>]*(?:Standortseinheiten|Kurzform_der_Standortseinheit)>([^<]*)<', t); g = re.search(r'<[^>]*(?:Standortsguppe|Standortsgruppe|Kurzform_der_Standortsgruppe)>([^<]*)<', t)
             return ((e.group(1).strip() if e else ''), (g.group(1).strip() if g else ''))
         except Exception:
             continue

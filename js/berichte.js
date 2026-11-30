@@ -99,7 +99,7 @@ export async function unternehmerAuftrag(measureId, { anhaengen = false } = {}) 
   const azZ = auszeichnungZeilen(m.auszeichnung);
   if (azZ.length || m.thinning?.plan) {
     W.kopf('Auszeichnung');
-    if (m.thinning?.plan) W.zeile('Durchforstung', `${m.thinning.plan.methode === 'f4' ? `${Math.round(m.thinning.plan.planung?.budget || 0)} m³ Menge laut Durchforstungshilfe` : `${m.thinning.plan.total} Bäume Entnahme geplant`}; Bäume sind ausgezeichnet`);
+    if (m.thinning?.plan) W.zeile('Durchforstung', `${['f4', 'eh'].includes(m.thinning.plan.methode) ? `${Math.round(m.thinning.plan.planung?.budget || 0)} ${m.thinning.plan.methode === 'eh' ? 'Vfm' : 'm³'} Menge laut Durchforstungshilfe` : `${m.thinning.plan.total} Bäume Entnahme geplant`}; Bäume sind ausgezeichnet`);
     azZ.forEach(([k2, v]) => W.zeile(k2, v));
   }
   W.kopf('Arbeitsanweisung');

@@ -95,7 +95,7 @@ function vorbelegen(m, k) {
     ha: pl ? pl.areaHa.toFixed(2).replace('.', ',') : m?.flaeche?.ha ? m.flaeche.ha.toFixed(2).replace('.', ',') : d.area || '',
     technik: d.verfahren || '',
     von: ymd(m?.date || Date.now()), bis: '',
-    entnahme: !pl && (d.menge || d.baeume) ? [d.menge ? `ca. ${d.menge} Fm` : '', d.baeume ? `${d.baeume} Bäume` : ''].filter(Boolean).join(', ') : pl?.methode === 'f4' ? `höchstens ${Math.round((pl.planung?.mengeHa || 0) * 10) / 10} m³/ha in diesem Eingriff (Obergrenze 50 m³/ha), einzelstammweise an zufällig gelegten Rasterpunkten` : pl ? `ca. ${Math.round(pl.eingriffe?.vEingriff || 0)} Fm/ha, ${pl.total} Bäume (${pl.regel} je Rasterpunkt)` : '',
+    entnahme: !pl && (d.menge || d.baeume) ? [d.menge ? `ca. ${d.menge} Fm` : '', d.baeume ? `${d.baeume} Bäume` : ''].filter(Boolean).join(', ') : ['f4', 'eh'].includes(pl?.methode) ? `höchstens ${Math.round((pl.planung?.mengeHa || 0) * 10) / 10} ${pl.methode === 'eh' ? 'Vfm' : 'm³'}/ha in diesem Eingriff (Obergrenze 50 ${pl.methode === 'eh' ? 'Vfm' : 'm³'}/ha), einzelstammweise an zufällig gelegten Rasterpunkten` : pl ? `ca. ${Math.round(pl.eingriffe?.vEingriff || 0)} Fm/ha, ${pl.total} Bäume (${pl.regel} je Rasterpunkt)` : '',
     gebiet: ffh.map((g) => `${g.art}: ${g.name}`).join('; '), gebietsnr: ffh.map((g) => g.code).filter(Boolean).join(', '),
     lrt: (m?.thinning?.lrt || k.lrt || []).map((l) => l.titel).join('; '),
     name: store.get().profile.name || '', datum: ymd(Date.now()),

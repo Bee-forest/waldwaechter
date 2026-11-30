@@ -1,0 +1,65 @@
+{
+ "Fichte": {
+  "unter": 8,
+  "wert_unter": 0,
+  "ab": 32,
+  "wert_ab": 32,
+  "koeff_aufsteigend": [
+   -61.32,
+   23.65,
+   -2.846,
+   0.1555,
+   -0.002474,
+   -8.464e-05,
+   3.515e-06,
+   -3.446e-08
+  ]
+ },
+ "Kiefer": {
+  "unter": 10,
+  "wert_unter": 0,
+  "ab": 38,
+  "wert_ab": 28,
+  "koeff_aufsteigend": [
+   -7.135,
+   4.078,
+   -0.1047,
+   -0.0005473,
+   2.953e-05
+  ]
+ },
+ "Buche": {
+  "unter": 12,
+  "wert_unter": 0,
+  "ab": null,
+  "wert_ab": null,
+  "koeff_aufsteigend": [
+   -0.7527565,
+   2.2948274,
+   -0.0674851,
+   0.0006556
+  ]
+ },
+ "Eiche": {
+  "unter": 10,
+  "wert_unter": 0,
+  "ab": 25,
+  "wert_ab": 25,
+  "koeff_aufsteigend": [
+   -9.0150121,
+   7.5486364,
+   -0.8069008,
+   0.0390361,
+   -0.0006674
+  ]
+ },
+ "Edellaubholz": {
+  "wie": "Buche",
+  "faktor": 0.9
+ },
+ "Birke": {
+  "wie": "Buche",
+  "faktor": 0.9
+ },
+ "_info": "Grundflächenleitkurven Thüringen, FA_035 Anlage 10 (Stichtag 01.01.2019). LW = Σ koeff_i · ho^i (m²/ha); Eingang Oberhöhe ho in m. Unter 'unter' gilt wert_unter, ab 'ab' gilt wert_ab."
+}

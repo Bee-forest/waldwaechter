@@ -1,0 +1,751 @@
+tafel;u;art;bhd_cm;stufe;hoehe_m;volumen_vfm
+Fichte;0,0;Stufe;15;7-15;17,03;0,1541
+Fichte;0,0;Stufe;25;15-25;24,61;0,606
+Fichte;0,0;Stufe;35;25-35;31,09;1,4126
+Fichte;0,0;Stufe;50;35-50;37,8;3,1966
+Fichte;0,0;gemessen;50;;37,8;3,1966
+Fichte;0,0;gemessen;55;;37,8;3,8679
+Fichte;0,0;gemessen;60;;37,8;4,6031
+Fichte;0,0;gemessen;65;;37,8;5,4022
+Fichte;0,0;gemessen;70;;37,8;6,2653
+Fichte;0,0;gemessen;75;;37,8;7,1923
+Fichte;0,0;gemessen;80;;37,8;8,1832
+Fichte;0,0;gemessen;85;;37,8;9,2381
+Fichte;0,0;gemessen;90;;37,8;10,3569
+Fichte;0,0;gemessen;95;;37,8;11,5396
+Fichte;0,0;gemessen;100;;37,8;12,7863
+Fichte;0,25;Stufe;15;7-15;15,57;0,1382
+Fichte;0,25;Stufe;25;15-25;23,34;0,581
+Fichte;0,25;Stufe;35;25-35;29,66;1,3643
+Fichte;0,25;Stufe;50;35-50;34,6;3,0788
+Fichte;0,25;gemessen;50;;34,6;3,0788
+Fichte;0,25;gemessen;55;;34,6;3,7253
+Fichte;0,25;gemessen;60;;34,6;4,4334
+Fichte;0,25;gemessen;65;;34,6;5,2031
+Fichte;0,25;gemessen;70;;34,6;6,0344
+Fichte;0,25;gemessen;75;;34,6;6,9272
+Fichte;0,25;gemessen;80;;34,6;7,8816
+Fichte;0,25;gemessen;85;;34,6;8,8976
+Fichte;0,25;gemessen;90;;34,6;9,9752
+Fichte;0,25;gemessen;95;;34,6;11,1143
+Fichte;0,25;gemessen;100;;34,6;12,315
+Fichte;0,5;Stufe;15;7-15;15,12;0,133
+Fichte;0,5;Stufe;25;15-25;22,65;0,5674
+Fichte;0,5;Stufe;35;25-35;28,68;1,3312
+Fichte;0,5;Stufe;50;35-50;32,6;2,9747
+Fichte;0,5;gemessen;50;;32,6;2,9747
+Fichte;0,5;gemessen;55;;32,6;3,5994
+Fichte;0,5;gemessen;60;;32,6;4,2836
+Fichte;0,5;gemessen;65;;32,6;5,0272
+Fichte;0,5;gemessen;70;;32,6;5,8304
+Fichte;0,5;gemessen;75;;32,6;6,6931
+Fichte;0,5;gemessen;80;;32,6;7,6152
+Fichte;0,5;gemessen;85;;32,6;8,5969
+Fichte;0,5;gemessen;90;;32,6;9,638
+Fichte;0,5;gemessen;95;;32,6;10,7387
+Fichte;0,5;gemessen;100;;32,6;11,8988
+Fichte;0,75;Stufe;15;7-15;15,06;0,1323
+Fichte;0,75;Stufe;25;15-25;22,44;0,5633
+Fichte;0,75;Stufe;35;25-35;28,21;1,3156
+Fichte;0,75;Stufe;50;35-50;29,4;2,7666
+Fichte;0,75;gemessen;50;;29,4;2,7666
+Fichte;0,75;gemessen;55;;29,4;3,3475
+Fichte;0,75;gemessen;60;;29,4;3,9839
+Fichte;0,75;gemessen;65;;29,4;4,6755
+Fichte;0,75;gemessen;70;;29,4;5,4225
+Fichte;0,75;gemessen;75;;29,4;6,2248
+Fichte;0,75;gemessen;80;;29,4;7,0824
+Fichte;0,75;gemessen;85;;29,4;7,9954
+Fichte;0,75;gemessen;90;;29,4;8,9637
+Fichte;0,75;gemessen;95;;29,4;9,9873
+Fichte;0,75;gemessen;100;;29,4;11,0663
+Fichte;1,0;Stufe;15;7-15;14,05;0,1208
+Fichte;1,0;Stufe;25;15-25;20,88;0,5273
+Fichte;1,0;Stufe;35;25-35;26,45;1,2563
+Fichte;1,0;Stufe;50;35-50;27,4;2,6291
+Fichte;1,0;gemessen;50;;27,4;2,6291
+Fichte;1,0;gemessen;55;;27,4;3,1812
+Fichte;1,0;gemessen;60;;27,4;3,7859
+Fichte;1,0;gemessen;65;;27,4;4,4432
+Fichte;1,0;gemessen;70;;27,4;5,1531
+Fichte;1,0;gemessen;75;;27,4;5,9155
+Fichte;1,0;gemessen;80;;27,4;6,7305
+Fichte;1,0;gemessen;85;;27,4;7,5982
+Fichte;1,0;gemessen;90;;27,4;8,5183
+Fichte;1,0;gemessen;95;;27,4;9,4911
+Fichte;1,0;gemessen;100;;27,4;10,5165
+Kiefer;0,0;Stufe;15;7-15;16,0;0,1272
+Kiefer;0,0;Stufe;25;15-25;22,96;0,5072
+Kiefer;0,0;Stufe;35;25-35;28,4;1,2392
+Kiefer;0,0;Stufe;50;35-50;34,95;3,001
+Kiefer;0,0;gemessen;50;;34,95;3,001
+Kiefer;0,0;gemessen;55;;36,64;3,7063
+Kiefer;0,0;gemessen;60;;37,0;4,4108
+Kiefer;0,0;gemessen;65;;37,0;5,1766
+Kiefer;0,0;gemessen;70;;37,0;6,0036
+Kiefer;0,0;gemessen;75;;37,0;6,8919
+Kiefer;0,0;gemessen;80;;37,0;7,8414
+Kiefer;0,0;gemessen;85;;37,0;8,8522
+Kiefer;0,0;gemessen;90;;37,0;9,9243
+Kiefer;0,0;gemessen;95;;37,0;11,0576
+Kiefer;0,0;gemessen;100;;37,0;12,2522
+Kiefer;0,25;Stufe;15;7-15;15,27;0,1208
+Kiefer;0,25;Stufe;25;15-25;21,55;0,4772
+Kiefer;0,25;Stufe;35;25-35;26,41;1,1453
+Kiefer;0,25;Stufe;50;35-50;31,13;2,7587
+Kiefer;0,25;gemessen;50;;31,13;2,7587
+Kiefer;0,25;gemessen;55;;31,13;3,338
+Kiefer;0,25;gemessen;60;;31,13;3,9725
+Kiefer;0,25;gemessen;65;;31,13;4,6622
+Kiefer;0,25;gemessen;70;;31,13;5,4071
+Kiefer;0,25;gemessen;75;;31,13;6,2071
+Kiefer;0,25;gemessen;80;;31,13;7,0623
+Kiefer;0,25;gemessen;85;;31,13;7,9727
+Kiefer;0,25;gemessen;90;;31,13;8,9382
+Kiefer;0,25;gemessen;95;;31,13;9,9589
+Kiefer;0,25;gemessen;100;;31,13;11,0348
+Kiefer;0,5;Stufe;15;7-15;14,22;0,1115
+Kiefer;0,5;Stufe;25;15-25;19,69;0,4384
+Kiefer;0,5;Stufe;35;25-35;23,81;1,0309
+Kiefer;0,5;Stufe;50;35-50;25,25;2,231
+Kiefer;0,5;gemessen;50;;25,25;2,231
+Kiefer;0,5;gemessen;55;;25,25;2,6995
+Kiefer;0,5;gemessen;60;;25,25;3,2127
+Kiefer;0,5;gemessen;65;;25,25;3,7704
+Kiefer;0,5;gemessen;70;;25,25;4,3728
+Kiefer;0,5;gemessen;75;;25,25;5,0198
+Kiefer;0,5;gemessen;80;;25,25;5,7114
+Kiefer;0,5;gemessen;85;;25,25;6,4477
+Kiefer;0,5;gemessen;90;;25,25;7,2285
+Kiefer;0,5;gemessen;95;;25,25;8,054
+Kiefer;0,5;gemessen;100;;25,25;8,9241
+Kiefer;0,75;Stufe;15;7-15;12,85;0,1096
+Kiefer;0,75;Stufe;25;15-25;17,37;0,3804
+Kiefer;0,75;Stufe;35;25-35;19,55;0,8517
+Kiefer;0,75;Stufe;50;35-50;19,55;1,7382
+Kiefer;0,75;gemessen;50;;19,55;1,7382
+Kiefer;0,75;gemessen;55;;19,55;2,1032
+Kiefer;0,75;gemessen;60;;19,55;2,503
+Kiefer;0,75;gemessen;65;;19,55;2,9375
+Kiefer;0,75;gemessen;70;;19,55;3,4068
+Kiefer;0,75;gemessen;75;;19,55;3,9109
+Kiefer;0,75;gemessen;80;;19,55;4,4498
+Kiefer;0,75;gemessen;85;;19,55;5,0234
+Kiefer;0,75;gemessen;90;;19,55;5,6317
+Kiefer;0,75;gemessen;95;;19,55;6,2748
+Kiefer;0,75;gemessen;100;;19,55;6,9527
+Kiefer;1,0;Stufe;15;7-15;10,88;0,1096
+Kiefer;1,0;Stufe;25;15-25;13,5;0,3043
+Kiefer;1,0;Stufe;35;25-35;13,5;0,5965
+Kiefer;1,0;Stufe;50;35-50;13,5;1,2174
+Kiefer;1,0;gemessen;50;;13,5;1,2174
+Kiefer;1,0;gemessen;55;;13,5;1,473
+Kiefer;1,0;gemessen;60;;13,5;1,753
+Kiefer;1,0;gemessen;65;;13,5;2,0574
+Kiefer;1,0;gemessen;70;;13,5;2,386
+Kiefer;1,0;gemessen;75;;13,5;2,7391
+Kiefer;1,0;gemessen;80;;13,5;3,1165
+Kiefer;1,0;gemessen;85;;13,5;3,5182
+Kiefer;1,0;gemessen;90;;13,5;3,9443
+Kiefer;1,0;gemessen;95;;13,5;4,3947
+Kiefer;1,0;gemessen;100;;13,5;4,8695
+Buche;0,0;Stufe;15;7-15;17,97;0,1446
+Buche;0,0;Stufe;25;15-25;26,34;0,6424
+Buche;0,0;Stufe;35;25-35;32,92;1,6644
+Buche;0,0;Stufe;50;35-50;40,0;3,927
+Buche;0,0;gemessen;50;;40,0;3,927
+Buche;0,0;gemessen;55;;41,59;4,7517
+Buche;0,0;gemessen;60;;42,86;5,6549
+Buche;0,0;gemessen;65;;43,8;6,6366
+Buche;0,0;gemessen;70;;44,2;7,6969
+Buche;0,0;gemessen;75;;44,2;8,8357
+Buche;0,0;gemessen;80;;44,2;10,0531
+Buche;0,0;gemessen;85;;44,2;11,349
+Buche;0,0;gemessen;90;;44,2;12,7235
+Buche;0,0;gemessen;95;;44,2;14,1764
+Buche;0,0;gemessen;100;;44,2;15,708
+Buche;0,25;Stufe;15;7-15;17,31;0,1376
+Buche;0,25;Stufe;25;15-25;25,2;0,6097
+Buche;0,25;Stufe;35;25-35;31,32;1,5609
+Buche;0,25;Stufe;50;35-50;37,42;3,8757
+Buche;0,25;gemessen;50;;37,42;3,8757
+Buche;0,25;gemessen;55;;38,56;4,7517
+Buche;0,25;gemessen;60;;39,31;5,6549
+Buche;0,25;gemessen;65;;39,4;6,6366
+Buche;0,25;gemessen;70;;39,4;7,6969
+Buche;0,25;gemessen;75;;39,4;8,8357
+Buche;0,25;gemessen;80;;39,4;10,0531
+Buche;0,25;gemessen;85;;39,4;11,349
+Buche;0,25;gemessen;90;;39,4;12,7235
+Buche;0,25;gemessen;95;;39,4;14,1764
+Buche;0,25;gemessen;100;;39,4;15,708
+Buche;0,5;Stufe;15;7-15;16,55;0,1295
+Buche;0,5;Stufe;25;15-25;24,01;0,5745
+Buche;0,5;Stufe;35;25-35;29,55;1,4439
+Buche;0,5;Stufe;50;35-50;34,17;3,5523
+Buche;0,5;gemessen;50;;34,17;3,5523
+Buche;0,5;gemessen;55;;34,7;4,368
+Buche;0,5;gemessen;60;;34,7;5,1982
+Buche;0,5;gemessen;65;;34,7;6,1007
+Buche;0,5;gemessen;70;;34,7;7,0754
+Buche;0,5;gemessen;75;;34,7;8,1222
+Buche;0,5;gemessen;80;;34,7;9,2413
+Buche;0,5;gemessen;85;;34,7;10,4326
+Buche;0,5;gemessen;90;;34,7;11,696
+Buche;0,5;gemessen;95;;34,7;13,0317
+Buche;0,5;gemessen;100;;34,7;14,4395
+Buche;0,75;Stufe;15;7-15;15,61;0,1188
+Buche;0,75;Stufe;25;15-25;22,6;0,5297
+Buche;0,75;Stufe;35;25-35;27,41;1,3159
+Buche;0,75;Stufe;50;35-50;29,9;2,9914
+Buche;0,75;gemessen;50;;29,9;2,9914
+Buche;0,75;gemessen;55;;29,9;3,6196
+Buche;0,75;gemessen;60;;29,9;4,3076
+Buche;0,75;gemessen;65;;29,9;5,0554
+Buche;0,75;gemessen;70;;29,9;5,8631
+Buche;0,75;gemessen;75;;29,9;6,7306
+Buche;0,75;gemessen;80;;29,9;7,6579
+Buche;0,75;gemessen;85;;29,9;8,6451
+Buche;0,75;gemessen;90;;29,9;9,6921
+Buche;0,75;gemessen;95;;29,9;10,7989
+Buche;0,75;gemessen;100;;29,9;11,9655
+Buche;1,0;Stufe;15;7-15;14,69;0,1074
+Buche;1,0;Stufe;25;15-25;21,1;0,4884
+Buche;1,0;Stufe;35;25-35;24,55;1,1574
+Buche;1,0;Stufe;50;35-50;25,2;2,4387
+Buche;1,0;gemessen;50;;25,2;2,4387
+Buche;1,0;gemessen;55;;25,2;2,9508
+Buche;1,0;gemessen;60;;25,2;3,5117
+Buche;1,0;gemessen;65;;25,2;4,1213
+Buche;1,0;gemessen;70;;25,2;4,7798
+Buche;1,0;gemessen;75;;25,2;5,487
+Buche;1,0;gemessen;80;;25,2;6,243
+Buche;1,0;gemessen;85;;25,2;7,0477
+Buche;1,0;gemessen;90;;25,2;7,9013
+Buche;1,0;gemessen;95;;25,2;8,8036
+Buche;1,0;gemessen;100;;25,2;9,7546
+Eiche;0,0;Stufe;15;7-15;17,32;0,153
+Eiche;0,0;Stufe;25;15-25;24,19;0,624
+Eiche;0,0;Stufe;35;25-35;28,32;1,4749
+Eiche;0,0;Stufe;50;35-50;31,99;3,2197
+Eiche;0,0;gemessen;50;;31,99;3,2197
+Eiche;0,0;gemessen;55;;33,14;3,9506
+Eiche;0,0;gemessen;60;;34,29;4,7625
+Eiche;0,0;gemessen;65;;35,17;5,633
+Eiche;0,0;gemessen;70;;35,3;6,5404
+Eiche;0,0;gemessen;75;;35,3;7,5082
+Eiche;0,0;gemessen;80;;35,3;8,5426
+Eiche;0,0;gemessen;85;;35,3;9,6438
+Eiche;0,0;gemessen;90;;35,3;10,8118
+Eiche;0,0;gemessen;95;;35,3;12,0464
+Eiche;0,0;gemessen;100;;35,3;13,3478
+Eiche;0,25;Stufe;15;7-15;16,1;0,139
+Eiche;0,25;Stufe;25;15-25;22,44;0,5763
+Eiche;0,25;Stufe;35;25-35;26,17;1,3389
+Eiche;0,25;Stufe;50;35-50;29,74;3,1212
+Eiche;0,25;gemessen;50;;29,74;3,1212
+Eiche;0,25;gemessen;55;;30,74;3,8363
+Eiche;0,25;gemessen;60;;31,59;4,6136
+Eiche;0,25;gemessen;65;;31,85;5,4321
+Eiche;0,25;gemessen;70;;31,85;6,2999
+Eiche;0,25;gemessen;75;;31,85;7,232
+Eiche;0,25;gemessen;80;;31,85;8,2285
+Eiche;0,25;gemessen;85;;31,85;9,2892
+Eiche;0,25;gemessen;90;;31,85;10,4141
+Eiche;0,25;gemessen;95;;31,85;11,6034
+Eiche;0,25;gemessen;100;;31,85;12,857
+Eiche;0,5;Stufe;15;7-15;15,29;0,1303
+Eiche;0,5;Stufe;25;15-25;20,92;0,5276
+Eiche;0,5;Stufe;35;25-35;24,28;1,2284
+Eiche;0,5;Stufe;50;35-50;27,52;2,9192
+Eiche;0,5;gemessen;50;;27,52;2,9192
+Eiche;0,5;gemessen;55;;28,4;3,6493
+Eiche;0,5;gemessen;60;;28,6;4,3656
+Eiche;0,5;gemessen;65;;28,6;5,1235
+Eiche;0,5;gemessen;70;;28,6;5,942
+Eiche;0,5;gemessen;75;;28,6;6,8212
+Eiche;0,5;gemessen;80;;28,6;7,761
+Eiche;0,5;gemessen;85;;28,6;8,7614
+Eiche;0,5;gemessen;90;;28,6;9,8225
+Eiche;0,5;gemessen;95;;28,6;10,9442
+Eiche;0,5;gemessen;100;;28,6;12,1265
+Eiche;0,75;Stufe;15;7-15;14,98;0,127
+Eiche;0,75;Stufe;25;15-25;19,71;0,4888
+Eiche;0,75;Stufe;35;25-35;22,77;1,147
+Eiche;0,75;Stufe;50;35-50;23,75;2,447
+Eiche;0,75;gemessen;50;;23,75;2,447
+Eiche;0,75;gemessen;55;;23,75;2,9609
+Eiche;0,75;gemessen;60;;23,75;3,5237
+Eiche;0,75;gemessen;65;;23,75;4,1354
+Eiche;0,75;gemessen;70;;23,75;4,7961
+Eiche;0,75;gemessen;75;;23,75;5,5058
+Eiche;0,75;gemessen;80;;23,75;6,2643
+Eiche;0,75;gemessen;85;;23,75;7,0718
+Eiche;0,75;gemessen;90;;23,75;7,9283
+Eiche;0,75;gemessen;95;;23,75;8,8337
+Eiche;0,75;gemessen;100;;23,75;9,788
+Eiche;1,0;Stufe;15;7-15;14,47;0,1216
+Eiche;1,0;Stufe;25;15-25;19,62;0,4865
+Eiche;1,0;Stufe;35;25-35;20,2;0,9852
+Eiche;1,0;Stufe;50;35-50;20,2;2,0106
+Eiche;1,0;gemessen;50;;20,2;2,0106
+Eiche;1,0;gemessen;55;;20,2;2,4328
+Eiche;1,0;gemessen;60;;20,2;2,8953
+Eiche;1,0;gemessen;65;;20,2;3,3979
+Eiche;1,0;gemessen;70;;20,2;3,9408
+Eiche;1,0;gemessen;75;;20,2;4,5239
+Eiche;1,0;gemessen;80;;20,2;5,1472
+Eiche;1,0;gemessen;85;;20,2;5,8107
+Eiche;1,0;gemessen;90;;20,2;6,5144
+Eiche;1,0;gemessen;95;;20,2;7,2583
+Eiche;1,0;gemessen;100;;20,2;8,0425
+Douglasie;0,0;Stufe;15;7-15;14,36;0,1243
+Douglasie;0,0;Stufe;25;15-25;24,06;0,5951
+Douglasie;0,0;Stufe;35;25-35;31,9;1,4399
+Douglasie;0,0;Stufe;50;35-50;40,56;3,1416
+Douglasie;0,0;gemessen;50;;40,56;3,1416
+Douglasie;0,0;gemessen;55;;42,74;3,8013
+Douglasie;0,0;gemessen;60;;43,8;4,5239
+Douglasie;0,0;gemessen;65;;43,8;5,3093
+Douglasie;0,0;gemessen;70;;43,8;6,1575
+Douglasie;0,0;gemessen;75;;43,8;7,0686
+Douglasie;0,0;gemessen;80;;43,8;8,0425
+Douglasie;0,0;gemessen;85;;43,8;9,0792
+Douglasie;0,0;gemessen;90;;43,8;10,1788
+Douglasie;0,0;gemessen;95;;43,8;11,3411
+Douglasie;0,0;gemessen;100;;43,8;12,5664
+Douglasie;0,25;Stufe;15;7-15;13,98;0,1202
+Douglasie;0,25;Stufe;25;15-25;23,5;0,5842
+Douglasie;0,25;Stufe;35;25-35;31,16;1,415
+Douglasie;0,25;Stufe;50;35-50;39,43;3,1583
+Douglasie;0,25;gemessen;50;;39,43;3,1583
+Douglasie;0,25;gemessen;55;;41,25;3,8013
+Douglasie;0,25;gemessen;60;;41,25;4,5239
+Douglasie;0,25;gemessen;65;;41,25;5,3093
+Douglasie;0,25;gemessen;70;;41,25;6,1575
+Douglasie;0,25;gemessen;75;;41,25;7,0686
+Douglasie;0,25;gemessen;80;;41,25;8,0425
+Douglasie;0,25;gemessen;85;;41,25;9,0792
+Douglasie;0,25;gemessen;90;;41,25;10,1788
+Douglasie;0,25;gemessen;95;;41,25;11,3411
+Douglasie;0,25;gemessen;100;;41,25;12,5664
+Douglasie;0,5;Stufe;15;7-15;13,62;0,1202
+Douglasie;0,5;Stufe;25;15-25;22,95;0,5733
+Douglasie;0,5;Stufe;35;25-35;30,42;1,39
+Douglasie;0,5;Stufe;50;35-50;38,14;3,1964
+Douglasie;0,5;gemessen;50;;38,14;3,1964
+Douglasie;0,5;gemessen;55;;38,7;3,8477
+Douglasie;0,5;gemessen;60;;38,7;4,579
+Douglasie;0,5;gemessen;65;;38,7;5,374
+Douglasie;0,5;gemessen;70;;38,7;6,2326
+Douglasie;0,5;gemessen;75;;38,7;7,1547
+Douglasie;0,5;gemessen;80;;38,7;8,1405
+Douglasie;0,5;gemessen;85;;38,7;9,1899
+Douglasie;0,5;gemessen;90;;38,7;10,3028
+Douglasie;0,5;gemessen;95;;38,7;11,4794
+Douglasie;0,5;gemessen;100;;38,7;12,7195
+Douglasie;0,75;Stufe;15;7-15;13,25;0,1202
+Douglasie;0,75;Stufe;25;15-25;22,45;0,5635
+Douglasie;0,75;Stufe;35;25-35;29,68;1,3649
+Douglasie;0,75;Stufe;50;35-50;36,15;3,1642
+Douglasie;0,75;gemessen;50;;36,15;3,1642
+Douglasie;0,75;gemessen;55;;36,15;3,8286
+Douglasie;0,75;gemessen;60;;36,15;4,5564
+Douglasie;0,75;gemessen;65;;36,15;5,3475
+Douglasie;0,75;gemessen;70;;36,15;6,2018
+Douglasie;0,75;gemessen;75;;36,15;7,1194
+Douglasie;0,75;gemessen;80;;36,15;8,1003
+Douglasie;0,75;gemessen;85;;36,15;9,1445
+Douglasie;0,75;gemessen;90;;36,15;10,2519
+Douglasie;0,75;gemessen;95;;36,15;11,4227
+Douglasie;0,75;gemessen;100;;36,15;12,6567
+Douglasie;1,0;Stufe;15;7-15;12,85;0,1202
+Douglasie;1,0;Stufe;25;15-25;22,0;0,5548
+Douglasie;1,0;Stufe;35;25-35;28,81;1,3359
+Douglasie;1,0;Stufe;50;35-50;33,6;3,0238
+Douglasie;1,0;gemessen;50;;33,6;3,0238
+Douglasie;1,0;gemessen;55;;33,6;3,6588
+Douglasie;1,0;gemessen;60;;33,6;4,3542
+Douglasie;1,0;gemessen;65;;33,6;5,1102
+Douglasie;1,0;gemessen;70;;33,6;5,9266
+Douglasie;1,0;gemessen;75;;33,6;6,8035
+Douglasie;1,0;gemessen;80;;33,6;7,7409
+Douglasie;1,0;gemessen;85;;33,6;8,7387
+Douglasie;1,0;gemessen;90;;33,6;9,7971
+Douglasie;1,0;gemessen;95;;33,6;10,9159
+Douglasie;1,0;gemessen;100;;33,6;12,0951
+Europäische Lärche;0,0;Stufe;15;7-15;14,6;0,1182
+Europäische Lärche;0,0;Stufe;25;15-25;23,46;0,5195
+Europäische Lärche;0,0;Stufe;35;25-35;30,72;1,2715
+Europäische Lärche;0,0;Stufe;50;35-50;37,02;2,8278
+Europäische Lärche;0,0;gemessen;50;;37,02;2,8278
+Europäische Lärche;0,0;gemessen;55;;37,2;3,4259
+Europäische Lärche;0,0;gemessen;60;;37,2;4,0772
+Europäische Lärche;0,0;gemessen;65;;37,2;4,785
+Europäische Lärche;0,0;gemessen;70;;37,2;5,5495
+Europäische Lärche;0,0;gemessen;75;;37,2;6,3706
+Europäische Lärche;0,0;gemessen;80;;37,2;7,2483
+Europäische Lärche;0,0;gemessen;85;;37,2;8,1826
+Europäische Lärche;0,0;gemessen;90;;37,2;9,1736
+Europäische Lärche;0,0;gemessen;95;;37,2;10,2212
+Europäische Lärche;0,0;gemessen;100;;37,2;11,3254
+Europäische Lärche;0,25;Stufe;15;7-15;14,64;0,1187
+Europäische Lärche;0,25;Stufe;25;15-25;23,4;0,5184
+Europäische Lärche;0,25;Stufe;35;25-35;30,2;1,2565
+Europäische Lärche;0,25;Stufe;50;35-50;34,8;2,7842
+Europäische Lärche;0,25;gemessen;50;;34,8;2,7842
+Europäische Lärche;0,25;gemessen;55;;34,8;3,3689
+Europäische Lärche;0,25;gemessen;60;;34,8;4,0093
+Europäische Lärche;0,25;gemessen;65;;34,8;4,7054
+Europäische Lärche;0,25;gemessen;70;;34,8;5,4571
+Europäische Lärche;0,25;gemessen;75;;34,8;6,2645
+Europäische Lärche;0,25;gemessen;80;;34,8;7,1276
+Europäische Lärche;0,25;gemessen;85;;34,8;8,0464
+Europäische Lärche;0,25;gemessen;90;;34,8;9,0209
+Europäische Lärche;0,25;gemessen;95;;34,8;10,0511
+Europäische Lärche;0,25;gemessen;100;;34,8;11,1369
+Europäische Lärche;0,5;Stufe;15;7-15;14,66;0,1189
+Europäische Lärche;0,5;Stufe;25;15-25;23,36;0,5175
+Europäische Lärche;0,5;Stufe;35;25-35;29,46;1,2325
+Europäische Lärche;0,5;Stufe;50;35-50;32,4;2,69
+Europäische Lärche;0,5;gemessen;50;;32,4;2,69
+Europäische Lärche;0,5;gemessen;55;;32,4;3,2549
+Europäische Lärche;0,5;gemessen;60;;32,4;3,8736
+Europäische Lärche;0,5;gemessen;65;;32,4;4,5461
+Europäische Lärche;0,5;gemessen;70;;32,4;5,2724
+Europäische Lärche;0,5;gemessen;75;;32,4;6,0525
+Europäische Lärche;0,5;gemessen;80;;32,4;6,8864
+Europäische Lärche;0,5;gemessen;85;;32,4;7,7741
+Europäische Lärche;0,5;gemessen;90;;32,4;8,7156
+Europäische Lärche;0,5;gemessen;95;;32,4;9,7109
+Europäische Lärche;0,5;gemessen;100;;32,4;10,76
+Europäische Lärche;0,75;Stufe;15;7-15;14,69;0,1193
+Europäische Lärche;0,75;Stufe;25;15-25;22,97;0,5099
+Europäische Lärche;0,75;Stufe;35;25-35;28,42;1,1975
+Europäische Lärche;0,75;Stufe;50;35-50;29,95;2,5491
+Europäische Lärche;0,75;gemessen;50;;29,95;2,5491
+Europäische Lärche;0,75;gemessen;55;;29,95;3,0844
+Europäische Lärche;0,75;gemessen;60;;29,95;3,6707
+Europäische Lärche;0,75;gemessen;65;;29,95;4,308
+Europäische Lärche;0,75;gemessen;70;;29,95;4,9963
+Europäische Lärche;0,75;gemessen;75;;29,95;5,7355
+Europäische Lärche;0,75;gemessen;80;;29,95;6,5257
+Europäische Lärche;0,75;gemessen;85;;29,95;7,3669
+Europäische Lärche;0,75;gemessen;90;;29,95;8,2591
+Europäische Lärche;0,75;gemessen;95;;29,95;9,2023
+Europäische Lärche;0,75;gemessen;100;;29,95;10,1964
+Europäische Lärche;1,0;Stufe;15;7-15;14,7;0,1194
+Europäische Lärche;1,0;Stufe;25;15-25;22,51;0,5009
+Europäische Lärche;1,0;Stufe;35;25-35;27,06;1,1471
+Europäische Lärche;1,0;Stufe;50;35-50;27,5;2,3758
+Europäische Lärche;1,0;gemessen;50;;27,5;2,3758
+Europäische Lärche;1,0;gemessen;55;;27,5;2,8748
+Europäische Lärche;1,0;gemessen;60;;27,5;3,4212
+Europäische Lärche;1,0;gemessen;65;;27,5;4,0152
+Europäische Lärche;1,0;gemessen;70;;27,5;4,6566
+Europäische Lärche;1,0;gemessen;75;;27,5;5,3456
+Europäische Lärche;1,0;gemessen;80;;27,5;6,0821
+Europäische Lärche;1,0;gemessen;85;;27,5;6,8661
+Europäische Lärche;1,0;gemessen;90;;27,5;7,6977
+Europäische Lärche;1,0;gemessen;95;;27,5;8,5767
+Europäische Lärche;1,0;gemessen;100;;27,5;9,5033
+Esche;0,0;Stufe;15;7-15;17,33;0,1354
+Esche;0,0;Stufe;25;15-25;24,56;0,5676
+Esche;0,0;Stufe;35;25-35;29,72;1,3843
+Esche;0,0;Stufe;50;35-50;31,4;2,9845
+Esche;0,0;gemessen;50;;31,4;2,9845
+Esche;0,0;gemessen;55;;31,4;3,6113
+Esche;0,0;gemessen;60;;31,4;4,2977
+Esche;0,0;gemessen;65;;31,4;5,0438
+Esche;0,0;gemessen;70;;31,4;5,8496
+Esche;0,0;gemessen;75;;31,4;6,7152
+Esche;0,0;gemessen;80;;31,4;7,6404
+Esche;0,0;gemessen;85;;31,4;8,6252
+Esche;0,0;gemessen;90;;31,4;9,6698
+Esche;0,0;gemessen;95;;31,4;10,7741
+Esche;0,0;gemessen;100;;31,4;11,9381
+Esche;0,25;Stufe;15;7-15;17,3;0,1352
+Esche;0,25;Stufe;25;15-25;24,25;0,5578
+Esche;0,25;Stufe;35;25-35;29,2;1,3644
+Esche;0,25;Stufe;50;35-50;30,05;2,852
+Esche;0,25;gemessen;50;;30,05;2,852
+Esche;0,25;gemessen;55;;30,05;3,4509
+Esche;0,25;gemessen;60;;30,05;4,1068
+Esche;0,25;gemessen;65;;30,05;4,8198
+Esche;0,25;gemessen;70;;30,05;5,5899
+Esche;0,25;gemessen;75;;30,05;6,4169
+Esche;0,25;gemessen;80;;30,05;7,3011
+Esche;0,25;gemessen;85;;30,05;8,2422
+Esche;0,25;gemessen;90;;30,05;9,2404
+Esche;0,25;gemessen;95;;30,05;10,2956
+Esche;0,25;gemessen;100;;30,05;11,4079
+Esche;0,5;Stufe;15;7-15;17,27;0,1349
+Esche;0,5;Stufe;25;15-25;23,92;0,5475
+Esche;0,5;Stufe;35;25-35;28,7;1,345
+Esche;0,5;Stufe;50;35-50;28,7;2,745
+Esche;0,5;gemessen;50;;28,7;2,745
+Esche;0,5;gemessen;55;;28,7;3,3214
+Esche;0,5;gemessen;60;;28,7;3,9528
+Esche;0,5;gemessen;65;;28,7;4,639
+Esche;0,5;gemessen;70;;28,7;5,3801
+Esche;0,5;gemessen;75;;28,7;6,1762
+Esche;0,5;gemessen;80;;28,7;7,0271
+Esche;0,5;gemessen;85;;28,7;7,933
+Esche;0,5;gemessen;90;;28,7;8,8937
+Esche;0,5;gemessen;95;;28,7;9,9093
+Esche;0,5;gemessen;100;;28,7;10,9799
+Esche;0,75;Stufe;15;7-15;17,13;0,1337
+Esche;0,75;Stufe;25;15-25;23,66;0,5405
+Esche;0,75;Stufe;35;25-35;27,35;1,2806
+Esche;0,75;Stufe;50;35-50;27,35;2,6134
+Esche;0,75;gemessen;50;;27,35;2,6134
+Esche;0,75;gemessen;55;;27,35;3,1622
+Esche;0,75;gemessen;60;;27,35;3,7633
+Esche;0,75;gemessen;65;;27,35;4,4167
+Esche;0,75;gemessen;70;;27,35;5,1223
+Esche;0,75;gemessen;75;;27,35;5,8802
+Esche;0,75;gemessen;80;;27,35;6,6903
+Esche;0,75;gemessen;85;;27,35;7,5528
+Esche;0,75;gemessen;90;;27,35;8,4675
+Esche;0,75;gemessen;95;;27,35;9,4344
+Esche;0,75;gemessen;100;;27,35;10,4536
+Esche;1,0;Stufe;15;7-15;17,0;0,1325
+Esche;1,0;Stufe;25;15-25;23,4;0,5336
+Esche;1,0;Stufe;35;25-35;26,0;1,2026
+Esche;1,0;Stufe;50;35-50;26,0;2,4544
+Esche;1,0;gemessen;50;;26,0;2,4544
+Esche;1,0;gemessen;55;;26,0;2,9698
+Esche;1,0;gemessen;60;;26,0;3,5343
+Esche;1,0;gemessen;65;;26,0;4,1479
+Esche;1,0;gemessen;70;;26,0;4,8106
+Esche;1,0;gemessen;75;;26,0;5,5223
+Esche;1,0;gemessen;80;;26,0;6,2832
+Esche;1,0;gemessen;85;;26,0;7,0931
+Esche;1,0;gemessen;90;;26,0;7,9522
+Esche;1,0;gemessen;95;;26,0;8,8603
+Esche;1,0;gemessen;100;;26,0;9,8175
+Erle;0,0;Stufe;15;7-15;17,75;0,1548
+Erle;0,0;Stufe;25;15-25;22,9;0,5331
+Erle;0,0;Stufe;35;25-35;27,12;1,2006
+Erle;0,0;Stufe;50;35-50;28,8;2,4936
+Erle;0,0;gemessen;50;;28,8;2,4936
+Erle;0,0;gemessen;55;;28,8;3,0173
+Erle;0,0;gemessen;60;;28,8;3,5908
+Erle;0,0;gemessen;65;;28,8;4,2143
+Erle;0,0;gemessen;70;;28,8;4,8875
+Erle;0,0;gemessen;75;;28,8;5,6107
+Erle;0,0;gemessen;80;;28,8;6,3837
+Erle;0,0;gemessen;85;;28,8;7,2066
+Erle;0,0;gemessen;90;;28,8;8,0794
+Erle;0,0;gemessen;95;;28,8;9,002
+Erle;0,0;gemessen;100;;28,8;9,9746
+Erle;0,25;Stufe;15;7-15;16,11;0,1389
+Erle;0,25;Stufe;25;15-25;21,51;0,5083
+Erle;0,25;Stufe;35;25-35;25,58;1,1558
+Erle;0,25;Stufe;50;35-50;26,65;2,4274
+Erle;0,25;gemessen;50;;26,65;2,4274
+Erle;0,25;gemessen;55;;26,65;2,9371
+Erle;0,25;gemessen;60;;26,65;3,4954
+Erle;0,25;gemessen;65;;26,65;4,1023
+Erle;0,25;gemessen;70;;26,65;4,7576
+Erle;0,25;gemessen;75;;26,65;5,4616
+Erle;0,25;gemessen;80;;26,65;6,2141
+Erle;0,25;gemessen;85;;26,65;7,0151
+Erle;0,25;gemessen;90;;26,65;7,8647
+Erle;0,25;gemessen;95;;26,65;8,7628
+Erle;0,25;gemessen;100;;26,65;9,7095
+Erle;0,5;Stufe;15;7-15;14,63;0,1257
+Erle;0,5;Stufe;25;15-25;20,12;0,4878
+Erle;0,5;Stufe;35;25-35;24,0;1,0872
+Erle;0,5;Stufe;50;35-50;24,5;2,2629
+Erle;0,5;gemessen;50;;24,5;2,2629
+Erle;0,5;gemessen;55;;24,5;2,7381
+Erle;0,5;gemessen;60;;24,5;3,2586
+Erle;0,5;gemessen;65;;24,5;3,8243
+Erle;0,5;gemessen;70;;24,5;4,4353
+Erle;0,5;gemessen;75;;24,5;5,0916
+Erle;0,5;gemessen;80;;24,5;5,7931
+Erle;0,5;gemessen;85;;24,5;6,5399
+Erle;0,5;gemessen;90;;24,5;7,3319
+Erle;0,5;gemessen;95;;24,5;8,1692
+Erle;0,5;gemessen;100;;24,5;9,0517
+Erle;0,75;Stufe;15;7-15;14,05;0,1206
+Erle;0,75;Stufe;25;15-25;19,18;0,4659
+Erle;0,75;Stufe;35;25-35;22,35;1,0237
+Erle;0,75;Stufe;50;35-50;22,35;2,0892
+Erle;0,75;gemessen;50;;22,35;2,0892
+Erle;0,75;gemessen;55;;22,35;2,5279
+Erle;0,75;gemessen;60;;22,35;3,0084
+Erle;0,75;gemessen;65;;22,35;3,5307
+Erle;0,75;gemessen;70;;22,35;4,0948
+Erle;0,75;gemessen;75;;22,35;4,7006
+Erle;0,75;gemessen;80;;22,35;5,3482
+Erle;0,75;gemessen;85;;22,35;6,0377
+Erle;0,75;gemessen;90;;22,35;6,7689
+Erle;0,75;gemessen;95;;22,35;7,5419
+Erle;0,75;gemessen;100;;22,35;8,3566
+Erle;1,0;Stufe;15;7-15;13,29;0,1202
+Erle;1,0;Stufe;25;15-25;18,34;0,4453
+Erle;1,0;Stufe;35;25-35;20,2;0,9583
+Erle;1,0;Stufe;50;35-50;20,2;1,9556
+Erle;1,0;gemessen;50;;20,2;1,9556
+Erle;1,0;gemessen;55;;20,2;2,3663
+Erle;1,0;gemessen;60;;20,2;2,8161
+Erle;1,0;gemessen;65;;20,2;3,305
+Erle;1,0;gemessen;70;;20,2;3,8331
+Erle;1,0;gemessen;75;;20,2;4,4002
+Erle;1,0;gemessen;80;;20,2;5,0064
+Erle;1,0;gemessen;85;;20,2;5,6518
+Erle;1,0;gemessen;90;;20,2;6,3363
+Erle;1,0;gemessen;95;;20,2;7,0599
+Erle;1,0;gemessen;100;;20,2;7,8226
+Rot-Eiche;0,0;Stufe;15;7-15;16,97;0,1489
+Rot-Eiche;0,0;Stufe;25;15-25;23,44;0,6034
+Rot-Eiche;0,0;Stufe;35;25-35;27,76;1,4462
+Rot-Eiche;0,0;Stufe;50;35-50;31,83;3,2136
+Rot-Eiche;0,0;gemessen;50;;31,83;3,2136
+Rot-Eiche;0,0;gemessen;55;;31,9;3,8916
+Rot-Eiche;0,0;gemessen;60;;31,9;4,6313
+Rot-Eiche;0,0;gemessen;65;;31,9;5,4354
+Rot-Eiche;0,0;gemessen;70;;31,9;6,3038
+Rot-Eiche;0,0;gemessen;75;;31,9;7,2365
+Rot-Eiche;0,0;gemessen;80;;31,9;8,2335
+Rot-Eiche;0,0;gemessen;85;;31,9;9,2948
+Rot-Eiche;0,0;gemessen;90;;31,9;10,4205
+Rot-Eiche;0,0;gemessen;95;;31,9;11,6105
+Rot-Eiche;0,0;gemessen;100;;31,9;12,8648
+Rot-Eiche;0,25;Stufe;15;7-15;16,53;0,144
+Rot-Eiche;0,25;Stufe;25;15-25;22,66;0,5823
+Rot-Eiche;0,25;Stufe;35;25-35;26,95;1,3915
+Rot-Eiche;0,25;Stufe;50;35-50;30,1;3,1455
+Rot-Eiche;0,25;gemessen;50;;30,1;3,1455
+Rot-Eiche;0,25;gemessen;55;;30,1;3,8061
+Rot-Eiche;0,25;gemessen;60;;30,1;4,5295
+Rot-Eiche;0,25;gemessen;65;;30,1;5,3159
+Rot-Eiche;0,25;gemessen;70;;30,1;6,1652
+Rot-Eiche;0,25;gemessen;75;;30,1;7,0774
+Rot-Eiche;0,25;gemessen;80;;30,1;8,0525
+Rot-Eiche;0,25;gemessen;85;;30,1;9,0906
+Rot-Eiche;0,25;gemessen;90;;30,1;10,1915
+Rot-Eiche;0,25;gemessen;95;;30,1;11,3553
+Rot-Eiche;0,25;gemessen;100;;30,1;12,5821
+Rot-Eiche;0,5;Stufe;15;7-15;16,04;0,1383
+Rot-Eiche;0,5;Stufe;25;15-25;21,95;0,5628
+Rot-Eiche;0,5;Stufe;35;25-35;26,04;1,3307
+Rot-Eiche;0,5;Stufe;50;35-50;28,3;3,0081
+Rot-Eiche;0,5;gemessen;50;;28,3;3,0081
+Rot-Eiche;0,5;gemessen;55;;28,3;3,6398
+Rot-Eiche;0,5;gemessen;60;;28,3;4,3316
+Rot-Eiche;0,5;gemessen;65;;28,3;5,0836
+Rot-Eiche;0,5;gemessen;70;;28,3;5,8958
+Rot-Eiche;0,5;gemessen;75;;28,3;6,7682
+Rot-Eiche;0,5;gemessen;80;;28,3;7,7007
+Rot-Eiche;0,5;gemessen;85;;28,3;8,6933
+Rot-Eiche;0,5;gemessen;90;;28,3;9,7462
+Rot-Eiche;0,5;gemessen;95;;28,3;10,8592
+Rot-Eiche;0,5;gemessen;100;;28,3;12,0323
+Rot-Eiche;0,75;Stufe;15;7-15;15,56;0,1332
+Rot-Eiche;0,75;Stufe;25;15-25;21,31;0,5408
+Rot-Eiche;0,75;Stufe;35;25-35;25,15;1,2789
+Rot-Eiche;0,75;Stufe;50;35-50;26,5;2,7783
+Rot-Eiche;0,75;gemessen;50;;26,5;2,7783
+Rot-Eiche;0,75;gemessen;55;;26,5;3,3618
+Rot-Eiche;0,75;gemessen;60;;26,5;4,0008
+Rot-Eiche;0,75;gemessen;65;;26,5;4,6954
+Rot-Eiche;0,75;gemessen;70;;26,5;5,4456
+Rot-Eiche;0,75;gemessen;75;;26,5;6,2513
+Rot-Eiche;0,75;gemessen;80;;26,5;7,1126
+Rot-Eiche;0,75;gemessen;85;;26,5;8,0294
+Rot-Eiche;0,75;gemessen;90;;26,5;9,0018
+Rot-Eiche;0,75;gemessen;95;;26,5;10,0298
+Rot-Eiche;0,75;gemessen;100;;26,5;11,1134
+Rot-Eiche;1,0;Stufe;15;7-15;15,07;0,128
+Rot-Eiche;1,0;Stufe;25;15-25;20,68;0,5191
+Rot-Eiche;1,0;Stufe;35;25-35;24,14;1,2203
+Rot-Eiche;1,0;Stufe;50;35-50;24,7;2,5565
+Rot-Eiche;1,0;gemessen;50;;24,7;2,5565
+Rot-Eiche;1,0;gemessen;55;;24,7;3,0933
+Rot-Eiche;1,0;gemessen;60;;24,7;3,6813
+Rot-Eiche;1,0;gemessen;65;;24,7;4,3204
+Rot-Eiche;1,0;gemessen;70;;24,7;5,0107
+Rot-Eiche;1,0;gemessen;75;;24,7;5,7521
+Rot-Eiche;1,0;gemessen;80;;24,7;6,5446
+Rot-Eiche;1,0;gemessen;85;;24,7;7,3882
+Rot-Eiche;1,0;gemessen;90;;24,7;8,283
+Rot-Eiche;1,0;gemessen;95;;24,7;9,2289
+Rot-Eiche;1,0;gemessen;100;;24,7;10,2259
+Birke;0,0;Stufe;15;7-15;16,57;0,1308
+Birke;0,0;Stufe;25;15-25;23,34;0,4762
+Birke;0,0;Stufe;35;25-35;28,75;1,0776
+Birke;0,0;Stufe;50;35-50;31,8;2,1991
+Birke;0,0;gemessen;50;;31,8;2,1991
+Birke;0,0;gemessen;55;;31,8;2,6609
+Birke;0,0;gemessen;60;;31,8;3,1667
+Birke;0,0;gemessen;65;;31,8;3,7165
+Birke;0,0;gemessen;70;;31,8;4,3103
+Birke;0,0;gemessen;75;;31,8;4,948
+Birke;0,0;gemessen;80;;31,8;5,6297
+Birke;0,0;gemessen;85;;31,8;6,3554
+Birke;0,0;gemessen;90;;31,8;7,1251
+Birke;0,0;gemessen;95;;31,8;7,9388
+Birke;0,0;gemessen;100;;31,8;8,7965
+Birke;0,25;Stufe;15;7-15;16,48;0,1302
+Birke;0,25;Stufe;25;15-25;23,48;0,4782
+Birke;0,25;Stufe;35;25-35;27,65;1,0675
+Birke;0,25;Stufe;50;35-50;27,65;2,1785
+Birke;0,25;gemessen;50;;27,65;2,1785
+Birke;0,25;gemessen;55;;27,65;2,636
+Birke;0,25;gemessen;60;;27,65;3,137
+Birke;0,25;gemessen;65;;27,65;3,6817
+Birke;0,25;gemessen;70;;27,65;4,2699
+Birke;0,25;gemessen;75;;27,65;4,9016
+Birke;0,25;gemessen;80;;27,65;5,577
+Birke;0,25;gemessen;85;;27,65;6,2959
+Birke;0,25;gemessen;90;;27,65;7,0583
+Birke;0,25;gemessen;95;;27,65;7,8644
+Birke;0,25;gemessen;100;;27,65;8,714
+Birke;0,5;Stufe;15;7-15;16,51;0,1304
+Birke;0,5;Stufe;25;15-25;23,3;0,4757
+Birke;0,5;Stufe;35;25-35;23,3;0,9323
+Birke;0,5;Stufe;50;35-50;23,3;1,9026
+Birke;0,5;gemessen;50;;23,3;1,9026
+Birke;0,5;gemessen;55;;23,3;2,3022
+Birke;0,5;gemessen;60;;23,3;2,7398
+Birke;0,5;gemessen;65;;23,3;3,2154
+Birke;0,5;gemessen;70;;23,3;3,7291
+Birke;0,5;gemessen;75;;23,3;4,2809
+Birke;0,5;gemessen;80;;23,3;4,8707
+Birke;0,5;gemessen;85;;23,3;5,4986
+Birke;0,5;gemessen;90;;23,3;6,1645
+Birke;0,5;gemessen;95;;23,3;6,8685
+Birke;0,5;gemessen;100;;23,3;7,6105
+Birke;0,75;Stufe;15;7-15;17,02;0,1336
+Birke;0,75;Stufe;25;15-25;18,3;0,3929
+Birke;0,75;Stufe;35;25-35;18,3;0,7702
+Birke;0,75;Stufe;50;35-50;18,3;1,5718
+Birke;0,75;gemessen;50;;18,3;1,5718
+Birke;0,75;gemessen;55;;18,3;1,9019
+Birke;0,75;gemessen;60;;18,3;2,2634
+Birke;0,75;gemessen;65;;18,3;2,6563
+Birke;0,75;gemessen;70;;18,3;3,0807
+Birke;0,75;gemessen;75;;18,3;3,5365
+Birke;0,75;gemessen;80;;18,3;4,0238
+Birke;0,75;gemessen;85;;18,3;4,5424
+Birke;0,75;gemessen;90;;18,3;5,0926
+Birke;0,75;gemessen;95;;18,3;5,6741
+Birke;0,75;gemessen;100;;18,3;6,2871
+Birke;1,0;Stufe;15;7-15;13,7;0,1149
+Birke;1,0;Stufe;25;15-25;13,7;0,3191
+Birke;1,0;Stufe;35;25-35;13,7;0,6254
+Birke;1,0;Stufe;50;35-50;13,7;1,2763
+Birke;1,0;gemessen;50;;13,7;1,2763
+Birke;1,0;gemessen;55;;13,7;1,5443
+Birke;1,0;gemessen;60;;13,7;1,8378
+Birke;1,0;gemessen;65;;13,7;2,1569
+Birke;1,0;gemessen;70;;13,7;2,5015
+Birke;1,0;gemessen;75;;13,7;2,8716
+Birke;1,0;gemessen;80;;13,7;3,2673
+Birke;1,0;gemessen;85;;13,7;3,6884
+Birke;1,0;gemessen;90;;13,7;4,1351
+Birke;1,0;gemessen;95;;13,7;4,6073
+Birke;1,0;gemessen;100;;13,7;5,1051

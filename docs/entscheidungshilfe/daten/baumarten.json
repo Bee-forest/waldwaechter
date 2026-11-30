@@ -1,0 +1,184 @@
+{
+ "baumarten": [
+  {
+   "baumart": "Fichte",
+   "fs80_code": 511,
+   "ertragstafel": "Fichte",
+   "leitkurve_einzelrechnung": "Fichte",
+   "gruppe": "Fi/Ta/Dgl",
+   "nadelholz": true
+  },
+  {
+   "baumart": "Weißtanne",
+   "fs80_code": 521,
+   "ertragstafel": "Fichte",
+   "leitkurve_einzelrechnung": "Fichte",
+   "gruppe": "Fi/Ta/Dgl",
+   "nadelholz": true
+  },
+  {
+   "baumart": "Douglasie",
+   "fs80_code": 611,
+   "ertragstafel": "Douglasie",
+   "leitkurve_einzelrechnung": "Fichte",
+   "gruppe": "Fi/Ta/Dgl",
+   "nadelholz": true
+  },
+  {
+   "baumart": "Kiefer",
+   "fs80_code": 711,
+   "ertragstafel": "Kiefer",
+   "leitkurve_einzelrechnung": "Kiefer",
+   "gruppe": "Ki/Lä",
+   "nadelholz": true
+  },
+  {
+   "baumart": "Europäische Lärche",
+   "fs80_code": 811,
+   "ertragstafel": "Europäische Lärche",
+   "leitkurve_einzelrechnung": "Kiefer",
+   "gruppe": "Ki/Lä",
+   "nadelholz": true
+  },
+  {
+   "baumart": "Japanische Lärche",
+   "fs80_code": 812,
+   "ertragstafel": "Europäische Lärche",
+   "leitkurve_einzelrechnung": "Kiefer",
+   "gruppe": "Ki/Lä",
+   "nadelholz": true
+  },
+  {
+   "baumart": "Traubeneiche",
+   "fs80_code": 112,
+   "ertragstafel": "Eiche",
+   "leitkurve_einzelrechnung": "Eiche",
+   "gruppe": "Eiche",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Stieleiche",
+   "fs80_code": 111,
+   "ertragstafel": "Eiche",
+   "leitkurve_einzelrechnung": "Eiche",
+   "gruppe": "Eiche",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Roteiche",
+   "fs80_code": 113,
+   "ertragstafel": "Rot-Eiche",
+   "leitkurve_einzelrechnung": "Eiche",
+   "gruppe": "Eiche",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Buche",
+   "fs80_code": 211,
+   "ertragstafel": "Buche",
+   "leitkurve_einzelrechnung": "Buche",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Hainbuche",
+   "fs80_code": 221,
+   "ertragstafel": "Buche",
+   "leitkurve_einzelrechnung": "Buche",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Linde",
+   "fs80_code": 341,
+   "ertragstafel": "Buche",
+   "leitkurve_einzelrechnung": "Edellaubholz",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Bergahorn",
+   "fs80_code": 321,
+   "ertragstafel": "Esche",
+   "leitkurve_einzelrechnung": "Edellaubholz",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Esche",
+   "fs80_code": 311,
+   "ertragstafel": "Esche",
+   "leitkurve_einzelrechnung": "Edellaubholz",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Bergulme",
+   "fs80_code": 331,
+   "ertragstafel": "Esche",
+   "leitkurve_einzelrechnung": "Edellaubholz",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Vogelkirsche",
+   "fs80_code": 354,
+   "ertragstafel": "Esche",
+   "leitkurve_einzelrechnung": "Edellaubholz",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Elsbeere",
+   "fs80_code": 357,
+   "ertragstafel": "Esche",
+   "leitkurve_einzelrechnung": "Edellaubholz",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Wildobst",
+   "fs80_code": 355,
+   "ertragstafel": "Esche",
+   "leitkurve_einzelrechnung": "Edellaubholz",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Sandbirke",
+   "fs80_code": 411,
+   "ertragstafel": "Birke",
+   "leitkurve_einzelrechnung": "Birke",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Eberesche",
+   "fs80_code": 451,
+   "ertragstafel": "Birke",
+   "leitkurve_einzelrechnung": "Birke",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  },
+  {
+   "baumart": "Roterle",
+   "fs80_code": 421,
+   "ertragstafel": "Erle",
+   "leitkurve_einzelrechnung": "Edellaubholz",
+   "gruppe": "Bu/Laub",
+   "nadelholz": false
+  }
+ ],
+ "leitbaumart_je_gruppe": {
+  "Fi/Ta/Dgl": "Fichte",
+  "Ki/Lä": "Kiefer",
+  "Bu/Laub": "Buche",
+  "Eiche": "Eiche"
+ },
+ "hinweise": [
+  "Thüringer Ertragstafelzuordnung (Nicke 1997, S. 4).",
+  "Japanische Lärche: eigene Tafel nicht übernommen, hier Ersatz Europäische Lärche (Annahme, bitte bestätigen).",
+  "Aspe/Pappel und Robinie: keine Tafel im Datensatz – in der App nicht unterstützt bzw. Ersatz festlegen.",
+  "Hainbuche/Linde: Buche Dittmar 1983 statt Wiedemann 1931 (nicht digitalisiert)."
+ ]
+}

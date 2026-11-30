@@ -17,10 +17,10 @@ import { openVertraeglichkeit, protokoll } from '../vertraeglichkeit.js';
 import { createPositionSource } from './gps.js';
 import { buzz, unlockAudio, keepAwake } from './feedback.js';
 import { say, WANZE_SVG } from '../mascot.js';
-import * as F4 from './f4.js';
+import * as EH from './eh.js';
 import { bhdMitKamera } from './bhdkamera.js';
 import { kameraFeld, stopKamera } from './kamerafeld.js';
-import { computePlanF4, GASSE_BREITE_STANDARD } from './plan.js';
+import { computePlanEH, GASSE_BREITE_STANDARD } from './plan.js';
 import { openErschliessungEditor } from '../map/erschliessung.js';
 
 // Rückegassen in der Planung: Abzug von der Fläche, eintragen oder aus dem Luftbild übernehmen
@@ -53,7 +53,7 @@ const STEPS = ['Fläche', 'Angaben', 'Raster', 'Im Bestand'];
 const COLORS = { open: '#D7263D', done: '#2E9E4F', skipped: '#8A948C', target: '#D7263D', leer: '#8A948C' };
 
 export async function openThinningWizard({ parcelId, measureId } = {}) {
-  await F4.ladeParameter(); // Durchforstungshilfe Fassung 4: alle Werte aus data/durchforstung_parameter_f4.json
+  await EH.ladeDaten(); // Entscheidungshilfe (Masterarbeit Kap. 6/7): Stammdaten aus data/entscheidungshilfe/
   const all = await source.allParcels();
   const byId = Object.fromEntries(all.map((p) => [p.id, p]));
   const myIds = store.get().parcels.filter(passtFlurstueck).map((p) => p.id).filter((id) => byId[id]);
@@ -81,6 +81,12 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     st.params = t.params || null;
     st.plan = t.plan || null;
     st.step = st.plan ? 3 : st.params ? 1 : 0;
+    // Nach der alten Durchforstungshilfe (Fassung 4) begonnen, aber nicht abgeschlossen → mit der neuen Entscheidungshilfe neu planen
+    if (st.plan?.methode === 'f4' && existing.status !== 'fertig') {
+      st.plan = null; st.params = null; st.step = 1; st.altF4 = true;
+      store.update((s) => { const m = s.measures.find((x) => x.id === measureId); if (m?.thinning) { delete m.thinning.zaehler; m.thinning.plan = null; m.thinning.params = null; } });
+      queueMicrotask(() => toast('Diese Durchforstung war nach der alten Fassung geplant. Bitte die Angaben einmal neu erfassen – gerechnet wird jetzt mit der neuen Entscheidungshilfe.', { duration: 7000 }));
+    }
   } else if (parcelId && byId[parcelId]) {
     st.sel = selFromParcel(byId[parcelId]);
     queueMicrotask(() => refreshExact());
@@ -420,14 +426,14 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     const s = st.sel?.stand;
     const art = s?.info?.art || s?.species || '';
     const dim = s ? (s.dg < 25 ? 'duenn' : s.dg < 50 ? 'mittel' : 'dick') : null;
-    return { v: 5, art, nadel: null, ho: null, hoQuelle: null, b: null, probe: [{ duenn: 0, mittel: 0, dick: 0 }, { duenn: 0, mittel: 0, dick: 0 }, { duenn: 0, mittel: 0, dick: 0 }], sz: null, szManuell: false, alter: null, eingriffNr: 1, bisherGezaehltHa: 0, q: 0 };
+    return { v: 6, art, nadel: null, ho: null, hoQuelle: null, b: null, sz: null, szManuell: false, schichtung: null, alter: null, hg: null, G: null, V: null, eingriffNr: 1, bisherGezaehltHa: 0, q: 0 };
   }
 
-  const QUESTIONS = ['termin', 'art', 'hoehe', 'b', 'probe', 'ergebnis'];
+  const QUESTIONS = ['termin', 'art', 'hoehe', 'b', 'probe', 'schicht', 'genauer', 'ergebnis'];
 
   function renderParams() {
     drawSelection();
-    if (!st.params || st.params.main || st.params.v !== 5) st.params = defaultParams(); // alte Angaben (vorherige Version) verwerfen
+    if (!st.params || st.params.main || st.params.v !== 6) st.params = defaultParams(); // alte Angaben (vorherige Fassung) verwerfen
     if (QUESTIONS[st.params.q] !== 'probe') probeLayer.clearLayers();
     const f = st.params;
     // Baumart, Alter (Waldverzeichnis) und Oberhöhe (LiDAR) einmal je Fläche laden
@@ -490,28 +496,32 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       const b = st.auto?.bestand;
       help = b?.art
         ? (b.quelle === 'eigen' ? `Laut deinen Angaben zum Flurstück: ${b.text}${b.alter != null ? `, heute etwa ${b.alter} Jahre` : ''}. Passt das nicht, wähle die Hauptbaumart.` : `Laut Baumartenkarte (Waldverzeichnis ThüringenForst, Stand ${b.stichtag || '?'}): ${b.text}${b.alter != null ? `, heute etwa ${b.alter} Jahre` : ''}. Passt das nicht, wähle die Hauptbaumart.`)
-        : st.auto?.loading ? 'Suche die Baumart in der Baumartenkarte …' : `Wähle die Hauptbaumart – ${F4.parameter().hauptbaumart || 'die Baumart mit der größten Grundfläche in der Oberschicht'}. Daraus ergibt sich die Baumartengruppe.`;
-      const gruppen = F4.parameter().baumartengruppen;
-      const gelistet = Object.values(gruppen).flat();
+        : st.auto?.loading ? 'Suche die Baumart in der Baumartenkarte …' : 'Wähle die Hauptbaumart – die Baumart mit der größten Grundfläche in der Oberschicht. Sie bestimmt Ertragstafel, Baumartengruppe und Zählvolumen.';
+      const gruppen = {};
+      for (const x of EH.baumartenListe()) (gruppen[x.gruppe] ||= []).push(x.baumart);
       const ha = st.auto?.wald?.status === 'teil' ? st.auto.wald.waldHa : selHa();
+      const ba = EH.baumart(f.art);
+      // Name aus dem Waldverzeichnis auf eine Baumart der Ertragstafeln abbilden (nur eindeutige Kurzformen)
+      if (f.art && !ba && !f.artGeprueft) { f.artGeprueft = true; const z = EH.baumartZuordnen(f.art); if (z) { f.artRoh = f.art; f.art = z; } }
+      const ba2 = EH.baumart(f.art);
       content = [
         h('div', { class: 'auto-grid' }, h('div', { class: 'auto-card' }, h('span', {}, 'Fläche'), h('strong', {}, formatHa(ha)), h('small', {}, st.auto?.wald?.status === 'teil' ? 'Waldfläche im Bestand' : 'aus dem Flurstücks- bzw. Bestandspolygon')),
-          f.art ? h('div', { class: 'auto-card' }, h('span', {}, 'Baumartengruppe'), h('strong', {}, F4.gruppe(f.art, { nadel: f.nadel })), h('small', {}, f.art)) : null),
+          ba2 ? h('div', { class: 'auto-card' }, h('span', {}, 'Baumartengruppe'), h('strong', {}, ba2.gruppe), h('small', {}, `Ertragstafel ${ba2.ertragstafel}${f.artRoh && f.artRoh !== f.art ? ` · aus „${f.artRoh}“` : ''}`)) : null),
         // FESTLEGUNG: Flächen über 5 ha – die Rechnung stammt aus Beständen von 0,5 ha, deshalb Aufteilung empfehlen
         ha > 5 ? h('div', { class: 'lrt-hinweis brutzeit' }, h('strong', {}, `Große Fläche (${formatHa(ha)})`), h('p', {}, 'Die Methode ist an Beständen von etwa 0,5 ha geprüft. Teile die Fläche am besten in mehrere Bestände auf (Fläche selbst einzeichnen) und plane sie einzeln.'),
           h('button', { type: 'button', class: 'btn btn-small', onclick: selbstEinzeichnen }, 'Teilfläche einzeichnen')) : null,
-        f.art && !gelistet.includes(f.art) && !f.nadel ? h('p', { class: 'hint' }, `„${f.art}“ steht so nicht in der Liste – zugeordnet zur Gruppe ${F4.gruppe(f.art)}. Wähle sonst die passende Art.`) : null,
+        f.art && !ba2 ? h('p', { class: 'warn-line' }, EH.NICHT_UNTERSTUETZT.test(f.art)
+          ? `Für „${f.art}“ gibt es keine Ertragstafel – die Entscheidungshilfe gilt für Pappel, Aspe und Robinie nicht.`
+          : `„${f.art}“ ist keiner Ertragstafel eindeutig zugeordnet. Bitte wähle die passende Baumart aus der Liste.`) : null,
+        f.art === 'Japanische Lärche' ? h('p', { class: 'muted' }, 'Japanische Lärche wird mit der Ertragstafel der Europäischen Lärche gerechnet.') : null,
         // FESTLEGUNG: Mischbestände – die Hauptbaumart (größter Flächen- oder Grundflächenanteil) bestimmt die Gruppe
         h('p', { class: 'muted' }, 'Mischbestand? Dann zählt die Art mit der größten Grundfläche in der Oberschicht – sie gilt für den ganzen Bestand.'),
         Object.entries(gruppen).map(([g, arten]) => h('div', { class: 'q-group' },
           h('p', { class: 'sheet-label' }, g),
-          h('div', { class: 'q-chips' }, arten.map((a) => choice(f.art === a, () => { f.art = a; f.nadel = null; renderParams(); }, a))))),
-        h('div', { class: 'q-group' }, h('p', { class: 'sheet-label' }, 'Andere Nadelbaumart'),
-          h('label', { class: 'q-own' }, 'Name der Nadelbaumart (z. B. Strobe, Küstentanne)',
-            h('input', { value: f.nadel ? f.art : '', placeholder: 'Nadelbaumart', onchange: (e) => { const v = e.target.value.trim(); if (v) { f.art = v; f.nadel = true; } renderParams(); } })),
-          h('small', { class: 'muted' }, 'Wird der Gruppe Fi/Ta/Dgl zugeordnet, Kiefernarten der Gruppe Ki/Lä.')),
+          h('div', { class: 'q-chips' }, arten.map((a) => choice(f.art === a, () => { f.art = a; f.artRoh = null; f.nadel = null; renderParams(); }, a))))),
+        h('p', { class: 'muted' }, 'Pappel, Aspe und Robinie werden nicht unterstützt (keine Ertragstafel).'),
       ];
-      canNext = !!f.art;
+      canNext = !!ba2;
     } else if (q === 'hoehe') {
       // Oberhöhe aus LiDAR (korrigierbar, plausibel 5–45 m), Alter nur zur Anzeige
       const a = st.auto || {};
@@ -523,19 +533,19 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
         else if (alter) { const est = oberhoeheAusAlter(f.art, alter); if (est) { f.ho = Math.round(est * 10) / 10; f.hoQuelle = 'alter'; } }
       }
       title = 'Wie hoch ist der Bestand (Oberhöhe)?';
-      help = 'Gemeint ist die Oberhöhe ho, die Höhe der höchsten Bäume. Sie kommt aus den Laserscan-Daten (LiDAR) Thüringens und lässt sich korrigieren. Das Alter wird nur angezeigt und gespeichert.';
+      help = 'Gemeint ist die Oberhöhe ho, die Höhe der höchsten Bäume. Sie kommt aus den Laserscan-Daten (LiDAR) Thüringens und lässt sich korrigieren. Das Alter brauchst du nur für die genauere Einzelrechnung (nächste Seiten).';
       content = [
         h('div', { class: 'auto-grid' },
           h('div', { class: 'auto-card' }, h('span', {}, 'Oberhöhe ho'),
             h('strong', {}, loading ? '…' : f.ho != null ? `${fmt(f.ho, 1)} m` : 'unbekannt'),
             h('small', {}, f.hoQuelle === 'lidar' ? `LiDAR Thüringen (${a.oberhoehe?.zellen || '?'} Höhenzellen)` : f.hoQuelle === 'alter' ? `geschätzt aus dem Alter (${alter} J.) – bitte prüfen` : f.hoQuelle === 'eigen' ? 'von dir angegeben' : loading ? 'wird ermittelt' : 'bitte eingeben')),
-          h('div', { class: 'auto-card' }, h('span', {}, 'Höhenklasse'), h('strong', {}, f.ho != null ? F4.hoehenklasse(f.ho) : '–'), h('small', {}, 'ergibt sich aus ho')),
+          h('div', { class: 'auto-card' }, h('span', {}, 'Höhenklasse'), h('strong', {}, f.ho != null ? EH.hoehenklasse(f.ho) : '–'), h('small', {}, 'ergibt sich aus ho')),
           h('div', { class: 'auto-card' }, h('span', {}, 'Alter'),
             h('strong', {}, alter != null ? `${alter} Jahre` : loading ? '…' : 'unbekannt'),
-            h('small', {}, f.alter != null ? 'von dir geschätzt' : a.bestand?.alter != null ? `Baumartenkarte, Stand ${a.bestand.stichtag}, hochgerechnet` : 'nur zur Dokumentation'))),
+            h('small', {}, f.alter != null ? 'von dir angegeben' : a.bestand?.alter != null ? `Baumartenkarte, Stand ${a.bestand.stichtag}, hochgerechnet` : 'freiwillig'))),
         loading ? null : h('label', { class: 'q-own' }, 'Oberhöhe korrigieren (m)',
           h('input', { type: 'number', inputmode: 'decimal', step: 0.1, min: 1, max: 60, value: f.ho ?? '', onchange: (e) => { const v = Number(String(e.target.value).replace(',', '.')); f.ho = v > 0 ? v : null; f.hoQuelle = 'eigen'; renderParams(); } })),
-        loading ? null : h('label', { class: 'q-own' }, alter == null ? 'Alter schätzen (Jahre, nur zur Dokumentation)' : 'Alter weicht ab? (Jahre)',
+        loading ? null : h('label', { class: 'q-own' }, alter == null ? 'Alter (Jahre, freiwillig – z. B. aus der Forsteinrichtung)' : 'Alter weicht ab? (Jahre)',
           h('input', { type: 'number', inputmode: 'numeric', min: 1, max: 300, value: f.alter ?? '', onchange: (e) => { const v = Number(e.target.value); f.alter = v > 0 ? v : null; renderParams(); } })),
         f.ho != null && (f.ho < 5 || f.ho > 45) ? h('p', { class: 'warn-line' }, `Eine Oberhöhe von ${fmt(f.ho, 1)} m ist ungewöhnlich (plausibel 5–45 m). Bitte prüfen.`) : null,
       ];
@@ -545,8 +555,8 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       title = 'Wie dicht ist der Bestand bestockt?';
       help = 'Bestockungsgrad B°: 1,0 = voll bestockt, die Kronen schließen; 0,5 = halb so dicht, deutliche Lücken. Wähle die Stufe oder gib einen genauen Wert ein.';
       content = [
-        f.b != null ? h('p', { class: 'ok-line' }, h('span', { html: icon.check }), `B° ${fmt(f.b, 2)} → Stufe „${F4.bstufe(f.b)}“`) : null,
-        h('div', { class: 'q-cards two' }, KRONENSCHLUSS.map((k) => choice(f.b != null && F4.bstufe(f.b) === F4.bstufe(k.b), () => { f.b = k.b; renderParams(); },
+        f.b != null ? h('p', { class: 'ok-line' }, h('span', { html: icon.check }), `B° ${fmt(f.b, 2)} → Stufe „${EH.bstufe(f.b)}“`) : null,
+        h('div', { class: 'q-cards two' }, KRONENSCHLUSS.map((k) => choice(f.b != null && EH.bstufe(f.b) === EH.bstufe(k.b), () => { f.b = k.b; renderParams(); },
           [crownSvg(Math.min(k.b, 1.15)), h('span', { class: 'q-text' }, h('strong', {}, `B° ${bLabel(k.b)} – ${k.label}`), h('small', {}, k.text))]))),
         h('label', { class: 'q-own' }, 'Genauer Wert (z. B. 0,62)',
           h('input', { type: 'number', inputmode: 'decimal', step: 0.01, min: 0.3, max: 1.4, value: f.b ?? '', onchange: (e) => { const v = Number(String(e.target.value).replace(',', '.')); f.b = v > 0 ? v : null; renderParams(); } })),
@@ -567,56 +577,97 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
           h('span', { class: 'q-text' }, h('strong', {}, t), h('small', {}, u))))),
       ];
       canNext = f.sz != null;
+    } else if (q === 'schicht') {
+      // Schichtung: einschichtig → 100 % aus der Hauptklasse, zwei-/mehrschichtig → Hauptklasse 60 %, andere je 20 %
+      const opt = [['einschichtig', 'Einschichtig', 'Die Kronen bilden im Wesentlichen eine Schicht.'], ['zweischichtig', 'Zweischichtig', 'Unter dem Hauptbestand steht eine zweite Baumschicht (z. B. Unter- oder Zwischenstand).'], ['mehrschichtig', 'Mehrschichtig', 'Bäume aller Höhen stehen gemischt übereinander.']];
+      title = 'Wie ist der Bestand aufgebaut?';
+      help = 'Daraus folgt, aus welchen Stärkeklassen ausgezeichnet wird.';
+      const haupt = f.sz ? EH.KLASSE_NAME[{ 1: 'dick', 2: 'mittel', 3: 'duenn' }[f.sz]] : null;
+      content = [
+        h('div', { class: 'q-cards' }, opt.map(([id, t, u]) => choice(f.schichtung === id, () => { f.schichtung = id; renderParams(); }, h('span', { class: 'q-text' }, h('strong', {}, t), h('small', {}, u))))),
+        f.schichtung && haupt ? h('p', { class: 'ok-line' }, h('span', { html: icon.check }), f.schichtung === 'einschichtig' ? `Ausgezeichnet wird nur aus der Klasse ${haupt}.` : `Ausgezeichnet wird zu 60 % aus der Klasse ${haupt}, zu je 20 % aus den beiden anderen Klassen.`) : null,
+      ];
+      canNext = !!f.schichtung;
+    } else if (q === 'genauer') {
+      // Freiwillige Messwerte: sind Alter, hg und G bekannt, rechnet die App die genauere Einzelrechnung (Festlegung 2)
+      const alter = f.alter ?? st.auto?.bestand?.alter ?? null;
+      const zahlFeld = (label, key, attrs, hinweis) => h('label', { class: 'q-own' }, label,
+        h('input', { type: 'number', inputmode: 'decimal', value: f[key] ?? '', ...attrs, onchange: (e) => { const v = Number(String(e.target.value).replace(',', '.')); f[key] = e.target.value !== '' && v > 0 ? v : null; renderParams(); } }),
+        hinweis ? h('small', { class: 'muted' }, hinweis) : null);
+      const einzel = alter > 0 && f.hg > 0 && f.G > 0;
+      title = 'Hast du genauere Messwerte? (freiwillig)';
+      help = 'Mit Alter, Mittelhöhe hg und Grundfläche G (z. B. aus Forsteinrichtung oder Winkelzählprobe) rechnet die App die Zielmenge genauer für deinen Bestand. Sonst gilt die Feldtabelle – du kannst diese Seite einfach überspringen.';
+      content = [
+        h('div', { class: 'auto-grid' }, h('div', { class: 'auto-card' }, h('span', {}, 'Alter'), h('strong', {}, alter != null ? `${alter} Jahre` : 'unbekannt'),
+          h('small', {}, f.alter != null ? 'von dir angegeben' : alter != null ? 'Baumartenkarte, hochgerechnet' : 'auf der Höhen-Seite eingeben'))),
+        zahlFeld('Mittelhöhe hg (m)', 'hg', { step: 0.1, min: 3, max: 50 }, 'Höhe des Grundflächenmittelstamms – gemessen oder aus der Forsteinrichtung. Wird nicht aus der Oberhöhe geschätzt.'),
+        zahlFeld('Grundfläche G (m²/ha)', 'G', { step: 0.1, min: 1, max: 100 }, 'z. B. aus einer Winkelzählprobe'),
+        zahlFeld('Vorrat V (Vfm/ha)', 'V', { step: 1, min: 1, max: 2000 }, 'freiwillig; fehlt er, rechnet die App V = G × Formhöhe(hg)'),
+        h('p', { class: einzel ? 'ok-line' : 'muted' }, einzel ? h('span', { html: icon.check }) : null,
+          einzel ? 'Alter, hg und G sind angegeben – die App rechnet die Einzelrechnung.' : `Für die Einzelrechnung fehlen noch: ${[alter > 0 ? null : 'Alter', f.hg > 0 ? null : 'Mittelhöhe hg', f.G > 0 ? null : 'Grundfläche G'].filter(Boolean).join(', ')}. Ohne sie gilt die Feldtabelle.`),
+        (f.hg || f.G || f.V) ? h('button', { type: 'button', class: 'link-btn', onclick: () => { f.hg = null; f.G = null; f.V = null; renderParams(); } }, 'Messwerte löschen – Feldtabelle verwenden') : null,
+      ];
+      nextLabel = einzel ? 'Weiter' : 'Weiter mit der Feldtabelle';
     } else {
-      // Schritt 4: Planung – wird nur angezeigt
-      // Folgeeingriff: bisher gezählte Menge aller früheren Eingriffe der Serie (m³/ha)
+      // Planung – wird nur angezeigt
+      // Folgeeingriff: bisher gezählte Menge aller früheren Eingriffe der Serie (Vfm/ha)
       if (f.eingriffNr > 1) f.bisherGezaehltHa = bisherGezaehltHa(f.eingriffNr);
-      const plan = computePlanF4(st.sel, f, st.auto?.wald);
+      f.offset ??= [Math.random(), Math.random()]; // Versatz je Eingriff einmal zufällig, danach fest
+      const plan = computePlanEH(st.sel, { ...f, alter: f.alter ?? st.auto?.bestand?.alter ?? null }, st.auto?.wald);
       gassenNeu = () => renderParams();
       st.plan = plan;
       const pl = plan.planung;
+      if (pl.feld && (f.eingriffNr || 1) === 1) f.zielmengeJahrzehnt = pl.zielmenge; // gilt für die Folgeeingriffe des Jahrzehnts weiter (Formel 9)
       const kein = plan.wald?.status === 'kein';
       if (!pl.feld) {
-        title = 'Keine passende Zeile in der Feldtabelle';
-        content = h('p', {}, `Für ${pl.gruppe}, Höhe ${pl.hoehenklasse}, B° ${pl.bstufe}, Szenario ${pl.szenario} gibt es keinen Eintrag. Bitte prüfe die Angaben.`);
+        title = pl.fehler === 'baumart' ? 'Baumart wird nicht unterstützt' : 'Keine passende Zeile in der Feldtabelle';
+        content = h('p', {}, pl.fehler === 'baumart' ? `Für „${pl.art}“ gibt es keine Ertragstafel. Bitte wähle eine andere Hauptbaumart.` : `Für ${pl.gruppe}, Höhe ${pl.hoehenklasse}, B° ${pl.bstufe}, Szenario ${pl.szenario} gibt es keinen Eintrag. Bitte prüfe die Angaben.`);
         canNext = false;
       } else {
         const E = pl.eingriffe, nr = plan.eingriffe.nr;
         const folge = new Date(f.termin || Date.now()); folge.setMonth(folge.getMonth() + Math.round(pl.abstandJahre * 12));
         title = E > 1 ? `Dein Eingriff ${nr} von ${E}` : 'Dein Eingriff';
-        help = `Feld: ${pl.gruppe} · Höhe ${pl.hoehenklasse} · B° ${pl.bstufe} · Szenario ${pl.szenario}`;
-        const K = (k) => F4.KLASSE_NAME[k];
+        help = pl.modus === 'einzel' ? `Einzelrechnung mit deinen Messwerten · ${pl.art} · Szenario ${pl.szenario}` : `Feldtabelle: ${pl.gruppe} · Höhe ${pl.hoehenklasse} · B° ${pl.bstufe} · Szenario ${pl.szenario}`;
+        const K = (k) => EH.KLASSE_NAME[k];
+        const efm = (v) => (pl.efmFaktor ? ` ≈ ${fmt(v * pl.efmFaktor, 1)} Efm` : '');
+        const ein = pl.einzel;
         content = [
           waldHinweis(plan),
           h('div', { class: 'preview' },
-            h('div', {}, h('span', { class: 'pv-n' }, fmt(pl.zielmenge, 1)), h('span', {}, 'm³/ha Zielmenge im Jahrzehnt')),
+            h('div', {}, h('span', { class: 'pv-n' }, fmt(pl.zielmenge, 1)), h('span', {}, `Vfm/ha Zielmenge im Jahrzehnt${efm(pl.zielmenge)}`)),
             h('div', {}, h('span', { class: 'pv-n' }, E), h('span', {}, E === 1 ? 'Eingriff im Jahrzehnt' : 'Eingriffe im Jahrzehnt')),
-            h('div', {}, h('span', { class: 'pv-n' }, fmt(pl.mengeHa, 1)), h('span', {}, 'm³/ha bei diesem Eingriff')),
-            h('div', {}, h('span', { class: 'pv-n' }, fmt(pl.budget, 2)), h('span', {}, `m³ im Bestand (${formatHa(pl.flaecheHa)}${plan.gassen?.abzugHa ? ' ohne Gassen' : ''})`))),
+            h('div', {}, h('span', { class: 'pv-n' }, fmt(pl.mengeHa, 1)), h('span', {}, `Vfm/ha bei diesem Eingriff${efm(pl.mengeHa)}`)),
+            h('div', {}, h('span', { class: 'pv-n' }, fmt(pl.budget, 2)), h('span', {}, `Vfm im Bestand (${formatHa(pl.flaecheHa)}${plan.gassen?.abzugHa ? ' ohne Gassen' : ''})${efm(pl.budget)}`))),
           gassenKarte(plan, f, st.sel),
           h('div', { class: 'calc-box eingriffe-box' },
+            h('strong', {}, pl.modus === 'einzel' ? 'Zielmenge aus der Einzelrechnung' : 'Zielmenge aus der Feldtabelle'),
+            pl.modus === 'einzel'
+              ? h('small', {}, `Bonität u = ${fmt(ein.u, 3)} (0 = beste), Tafelgrundfläche ${fmt(ein.G_ET, 1)} m²/ha, B° = G / G_ET = ${fmt(ein.B, 2)}, Zuwachs in 10 Jahren ${fmt(ein.Z10, 1)} Vfm/ha, Leitwert ${fmt(ein.LW, 1)} m²/ha${f.V ? '' : `, Vorrat aus G × Formhöhe = ${fmt(ein.V, 0)} Vfm/ha`}.`)
+              : h('small', {}, `Feld ${pl.gruppe} · ${pl.hoehenklasse} · B° ${pl.bstufe} · Szenario ${pl.szenario}. Mit Alter, Mittelhöhe hg und Grundfläche G ginge es genauer (Seite „Genauere Messwerte“).`),
             h('strong', {}, E === 1 ? 'Ein Eingriff im Jahrzehnt' : `${E} Eingriffe im Jahrzehnt, Abstand ${fmt(pl.abstandJahre, 1)} Jahre`),
-            h('small', {}, `Zielmenge ${fmt(pl.zielmenge, 1)} m³/ha → ${E} Eingriff${E > 1 ? 'e' : ''} (unter 40 m³/ha einer, 40 bis unter 100 zwei, ab 100 drei).`),
+            h('small', {}, `Zielmenge ${fmt(pl.zielmenge, 1)} Vfm/ha → ${E} Eingriff${E > 1 ? 'e' : ''} (unter 40 Vfm/ha einer, 40 bis unter 100 zwei, ab 100 drei).`),
             nr === 1
-              ? h('small', {}, `Menge dieses Eingriffs: min(${F4.parameter().obergrenze_je_eingriff_m3ha}; ${fmt(pl.zielmenge, 1)} ÷ ${E}) = ${fmt(pl.mengeHa, 2)} m³/ha, im Bestand ${fmt(pl.mengeHa, 2)} × ${fmt(pl.flaecheHa, 2)} ha${plan.gassen?.abzugHa ? ' (ohne Gassen)' : ''} = ${fmt(pl.budget, 2)} m³.`)
-              : h('small', {}, `Menge dieses Eingriffs: min(${F4.parameter().obergrenze_je_eingriff_m3ha}; (${fmt(pl.zielmenge, 1)} − ${fmt(f.bisherGezaehltHa, 1)} bisher gezählt) ÷ ${E - nr + 1}) = ${fmt(pl.mengeHa, 2)} m³/ha, im Bestand ${fmt(pl.budget, 2)} m³.`),
+              ? h('small', {}, `Menge dieses Eingriffs: min(${EH.MAX_JE_EINGRIFF}; ${fmt(pl.zielmenge, 1)} ÷ ${E}) = ${fmt(pl.mengeHa, 2)} Vfm/ha, im Bestand ${fmt(pl.mengeHa, 2)} × ${fmt(pl.flaecheHa, 2)} ha${plan.gassen?.abzugHa ? ' (ohne Gassen)' : ''} = ${fmt(pl.budget, 2)} Vfm.`)
+              : h('small', {}, `Menge dieses Eingriffs: min(${EH.MAX_JE_EINGRIFF}; (${fmt(pl.zielmenge, 1)} − ${fmt(f.bisherGezaehltHa, 1)} bisher gezählt) ÷ ${E - nr + 1}) = ${fmt(pl.mengeHa, 2)} Vfm/ha, im Bestand ${fmt(pl.budget, 2)} Vfm.`),
             E > 1 && nr < E ? h('small', {}, `Folgeeingriff: etwa ${folge.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })} – die App trägt ihn beim Start in den Maßnahmenkalender ein.`) : null,
-            h('small', {}, `Mehr als ${F4.parameter().obergrenze_je_eingriff_m3ha} m³/ha je Eingriff lassen sich nicht auszeichnen – der Zähler sperrt.`)),
+            h('small', {}, `Mehr als ${EH.MAX_JE_EINGRIFF} Vfm/ha je Eingriff lassen sich nicht auszeichnen – der Zähler sperrt.`)),
           h('div', { class: 'raster-rule' },
-            h('strong', {}, `Hauptklasse ${K(pl.hauptklasse)} (${Math.round(pl.anteilHaupt * 100)} %), Nebenklasse ${K(pl.nebenklasse)} (${Math.round((1 - pl.anteilHaupt) * 100)} %)`),
-            h('small', {}, 'Am Punkt schlägt die App vor, wie viele Bäume welcher Klasse passen. Feste Baumzahlen je Punkt gibt es nicht – verbindlich ist nur die Menge.'),
-            h('small', {}, `Raster ${rasterM(plan.raster)} m mit zufälligem Versatz, ${plan.points.length} Punkte in Schlangenlinie, Prüfkreis ${plan.kreis} m, Ausweichen bis ${plan.ausweichen} m.${plan.rasterVerkleinert ? ` Wegen der kleinen Fläche auf ${rasterM(plan.raster)} m verkleinert, damit mindestens 8 Punkte im Bestand liegen.` : ''}`)),
+            h('strong', {}, pl.reihenfolge.length === 1 ? `Nur Klasse ${K(pl.hauptklasse)} (${pl.schichtung})` : `Klasse ${K(pl.hauptklasse)} 60 %, ${pl.reihenfolge.slice(1).map(K).join(' und ')} je 20 % (${pl.schichtung})`),
+            h('small', {}, 'Am Punkt schlägt die App vor, welche Klasse passt. Feste Baumzahlen je Punkt gibt es nicht – verbindlich ist nur die Menge.'),
+            h('small', {}, `Raster ${rasterM(plan.raster)} m mit zufälligem Versatz, ${plan.points.length} Punkte in Schlangenlinie, Suchkreis ${plan.kreis} m, ohne passenden Baum bis ${plan.ausweichen} m.${plan.rasterVerkleinert ? ` Wegen der kleinen Fläche auf ${rasterM(plan.raster)} m verkleinert, damit mindestens 8 Punkte im Bestand liegen.` : ''}`)),
           h('details', { class: 'calc' }, h('summary', {}, 'Zählvolumen je Baum'),
-            h('ul', {}, pl.stufen.map((x) => h('li', {}, `${x.name} (${K(x.klasse)}): ${fmt(x.v, 3)} m³`)),
-              h('li', {}, 'über 50 cm: BHD messen, Zählvolumen nach Tarif'))),
+            h('ul', {}, pl.stufen.map((x) => h('li', {}, `${x.name} (${K(x.klasse)}): ${fmt(x.v, 3)} Vfm`)),
+              h('li', {}, 'über 50 cm: BHD messen, Zählvolumen aus dem gemessenen BHD')),
+            h('small', { class: 'muted' }, pl.modus === 'einzel' ? `Aus der Ertragstafel ${pl.ertragstafel} bei der Bonität deines Bestandes.` : `Aus der Ertragstafel ${pl.ertragstafel} bei bester Bonität (vorsichtig, weil Alter und Mittelhöhe fehlen).`)),
           parcelCard(),
           st.auto?.natura?.length ? h('div', { class: `lrt-hinweis brutzeit ${inBrutzeit(f.termin, sz) ? '' : 'ok'}` },
             h('strong', {}, `Schutzgebiet: ${st.auto.natura.map((g) => `${g.art} „${g.name || 'ohne Namen'}“`).join(', ')}`),
             h('ul', {}, h('li', {}, `Geplanter Termin: ${datumText(f.termin)}${inBrutzeit(f.termin, sz) ? ` – in der Brut- und Setzzeit (${schutzzeitText(sz)})` : ' – außerhalb der Brut- und Setzzeit'}.`),
               inBrutzeit(f.termin, sz) ? h('li', {}, 'Lässt er sich nicht verschieben, ist eine Verträglichkeits-Vorprüfung nötig – die App führt dich beim Start durch das Formular.') : null)) : null,
           (st.auto?.lrt || []).map((l) => h('div', { class: 'lrt-hinweis' }, h('strong', {}, `Lebensraumtyp auf der Fläche: ${l.titel}`), h('ul', {}, l.punkte.map((t) => h('li', {}, t))))),
-          h('p', { class: 'hint' }, `Auswahl: ${plan.auswahl}.`),
-          h('p', { class: 'muted' }, `Methode: Durchforstungshilfe ${plan.version}.`),
+          h('p', { class: 'hint' }, 'Die gezählte Menge ist bewusst vorsichtig. Tatsächlich entnommen werden erfahrungsgemäß etwa 70–75 % des Gezählten.'),
+          pl.efmFaktor ? null : h('p', { class: 'muted' }, `Für die Ertragstafel ${pl.ertragstafel} ist keine Umrechnung in Efm hinterlegt – Mengen in Vfm (Vorratsfestmeter).`),
+          h('p', { class: 'muted' }, `Methode: ${plan.version}.`),
         ];
         nextLabel = 'Raster auf die Karte legen';
         canNext = !kein && plan.points.length > 0;
@@ -674,10 +725,10 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
 
   function renderGrid() {
     drawSelection();
-    st.plan ??= st.params?.v === 5 ? computePlanF4(st.sel, st.params, st.auto?.wald) : computePlanMethode(st.sel, st.params, st.auto?.wald);
+    st.plan ??= st.params?.v === 6 ? computePlanEH(st.sel, { ...st.params, alter: st.params.alter ?? st.auto?.bestand?.alter ?? null }, st.auto?.wald) : computePlanMethode(st.sel, st.params, st.auto?.wald);
     const plan = st.plan;
     drawGrid(plan.points, { numbers: true });
-    if (plan.methode === 'f4') { renderGridF4(plan); return; }
+    if (plan.methode === 'eh' || plan.methode === 'f4') { renderGridF4(plan); return; }
     const radius = st.plan?.kreis || KREIS_M;
     const offline = h('button', { class: 'btn', onclick: (e) => prefetchTiles(st.sel.ring, base.basemap, e.currentTarget) }, h('span', { html: icon.download }), 'Karte für offline speichern');
 
@@ -709,8 +760,8 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     return h('div', { class: 'q-group' },
       h('p', { class: 'sheet-label' }, 'Zählweise'),
       h('div', { class: 'q-cards' },
-        opt('original', 'Original', 'Bäume unter 50 cm über die BHD-Stufe antippen, dicke Bäume messen – so wie die Methode (Fassung 4) es vorsieht.'),
-        opt('advanced', 'Advanced: jeden Baum per Kamera messen', 'Jeder Baum wird mit der Kamera gemessen, sein Volumen aus dem exakten BHD berechnet. Genauer, aber langsamer; nicht in der Methode simuliert.')),
+        opt('original', 'Original', 'Bäume unter 50 cm über die BHD-Stufe nach Augenmaß antippen, dicke Bäume (ab 50 cm) messen – so wie die Entscheidungshilfe es vorsieht.'),
+        opt('advanced', 'Advanced: jeden Baum per Kamera messen', 'Jeder Baum wird mit der Kamera gemessen. Unter 50 cm wird er der passenden Stufe zugeordnet und mit deren Zählvolumen gezählt, darüber mit dem gemessenen BHD. Langsamer, dafür keine Fehlansprache der Stufe.')),
       schonGezaehlt ? h('small', { class: 'muted' }, 'Es sind schon Bäume gezählt – die Zählweise bleibt für diesen Eingriff.') : null);
   }
   const advanced = () => (st.plan?.zaehlweise || st.params?.zaehlweise) === 'advanced';
@@ -725,10 +776,10 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       h('h2', { class: 'step-title' }, 'Dein Raster'),
       h('div', { class: 'preview' },
         h('div', {}, h('span', { class: 'pv-n' }, sichtbar), h('span', {}, 'Rasterpunkte anzulaufen')),
-        h('div', {}, h('span', { class: 'pv-n' }, fmt(pl.budget, 2)), h('span', {}, 'm³ Menge dieses Eingriffs')),
-        h('div', {}, h('span', { class: 'pv-n' }, fmt(pl.mengeHa, 1)), h('span', {}, 'm³/ha')),
+        h('div', {}, h('span', { class: 'pv-n' }, fmt(pl.budget, 2)), h('span', {}, 'Vfm Menge dieses Eingriffs')),
+        h('div', {}, h('span', { class: 'pv-n' }, fmt(pl.mengeHa, 1)), h('span', {}, 'Vfm/ha')),
         h('div', {}, h('span', { class: 'pv-n' }, rasterM(plan.raster)), h('span', {}, 'm Rasterabstand'))),
-      h('p', {}, `Die Punkte liegen im Abstand von ${rasterM(plan.raster)} m mit zufälligem Versatz; die Methode gibt ihre Lage vor. Die gestrichelte Linie zeigt die Laufreihenfolge in Schlangenlinie. Am Punkt zeichnest du im Umkreis von ${plan.kreis} m aus, notfalls bis ${plan.ausweichen} m – höchstens ${F4.maxBaeumeJePunkt()} Bäume je Punkt, damit keine Löcher entstehen.${plan.planung.szenario === 3 ? ' Bei vielen dünnen Bäumen liegen die Punkte enger.' : ''}`),
+      h('p', {}, `Die Punkte liegen im Abstand von ${rasterM(plan.raster)} m mit zufälligem Versatz; die Methode gibt ihre Lage vor. Die gestrichelte Linie zeigt die Laufreihenfolge in Schlangenlinie. Am Punkt zeichnest du im Umkreis von ${plan.kreis} m aus, notfalls bis ${plan.ausweichen} m – höchstens ${EH.MAX_JE_PUNKT} Bäume je Punkt, damit keine Löcher entstehen.${plan.planung.szenario === 3 ? ' Bei vielen dünnen Bäumen liegen die Punkte enger.' : ''}`),
       st.leerVorhersage.size ? h('p', { class: 'hint' }, `${st.leerVorhersage.size} von ${plan.points.length} Rasterpunkten bekommen nach der Menge voraussichtlich keinen Baum und sind ausgeblendet – dort musst du nicht hin. Die Auswahl wird nach jedem Punkt neu gerechnet.`) : null,
       zaehlweiseWahl(),
       h('p', { class: 'hint' }, 'Im Wald ist oft kein Netz. Speichere die Karte vorher, solange du noch Empfang hast. Der Zählerstand wird ohne Netz im Gerät gespeichert.'),
@@ -740,7 +791,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
   }
 
   // ---------- Fassung 4: Mengenzähler ----------
-  const istF4 = () => st.plan?.methode === 'f4';
+  const istF4 = () => ['f4', 'eh'].includes(st.plan?.methode); // f4: nur noch abgeschlossene Eingriffe (Anzeige)
   const rasterM = (v) => (Number(v) % 1 ? fmt(v, 1) : fmt(v, 0));
   /** Rasterpunkt ohne Baum: nicht anzeigen, nicht anlaufen */
   const ausgeblendet = (p) => {
@@ -773,22 +824,23 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
   }
   function zaehlerNeu() {
     const pl = st.plan.planung;
-    return new F4.Zaehler({ budget: pl.budget, obergrenze: obergrenzeBestand(), punkte: st.plan.points.length, hauptklasse: pl.hauptklasse, nebenklasse: pl.nebenklasse, anteilHaupt: pl.anteilHaupt, vKlasse: pl.vKlasse });
+    return new EH.Zaehler({ budget: pl.budget, obergrenze: obergrenzeBestand(), punkte: st.plan.points.length, anteile: pl.anteile, vKlasse: pl.vKlasse });
   }
-  /** 50 m³/ha × Fläche – die Mindestnutzung darf das Budget überschreiten, diese Grenze nie */
-  const obergrenzeBestand = () => F4.parameter().obergrenze_je_eingriff_m3ha * (st.plan.planung.flaecheHa ?? st.plan.areaHa);
+  /** 50 Vfm/ha × Fläche – die Mindestnutzung darf das Budget überschreiten, diese Grenze nie */
+  const obergrenzeBestand = () => EH.MAX_JE_EINGRIFF * (st.plan.planung.flaecheHa ?? st.plan.areaHa);
   /** 0,5 m²/ha × Fläche */
-  const mindestG = () => F4.parameter().mindestnutzung.grundflaeche_m2ha_je_jahrzehnt * (st.plan.planung.flaecheHa ?? st.plan.areaHa);
+  const mindestG = () => EH.MIN_G * (st.plan.planung.flaecheHa ?? st.plan.areaHa);
   /** Gezählte Grundfläche im Jahrzehnt: frühere Eingriffe der Serie + dieser Eingriff */
   const gJahrzehnt = () => bisherGezaehltG(st.plan.eingriffe?.nr || 1) + st.zaehler.grundflaecheGezaehlt();
-  const MAX_JE_PUNKT = () => F4.maxBaeumeJePunkt();
+  const MAX_JE_PUNKT = () => EH.MAX_JE_PUNKT;
   /** Gespeicherten Zählerstand laden – jeder Baum läuft erneut durch die Sperre, das Budget kommt aus dem Plan */
   async function zaehlerLaden() {
     if (!istF4()) return;
     const ausIdb = st.measureId ? await standLaden(st.measureId).catch(() => null) : null;
-    const quelle = ausIdb?.zaehler || measure()?.thinning?.zaehler || null;
+    let quelle = ausIdb?.zaehler || measure()?.thinning?.zaehler || null;
+    if (quelle && st.plan.methode === 'eh' && quelle.methode !== 'eh') quelle = null; // Stand der alten Fassung nicht übernehmen
     if (quelle && st.plan.planung.letzterEingriff == null) st.plan.planung.letzterEingriff = (st.plan.eingriffe?.nr || 1) >= (st.plan.eingriffe?.anzahl || 1);
-    st.zaehler = quelle ? F4.Zaehler.ausJSON(quelle, st.plan.planung.budget, obergrenzeBestand()) : zaehlerNeu();
+    st.zaehler = quelle ? EH.Zaehler.ausJSON(quelle, st.plan.planung.budget, obergrenzeBestand()) : zaehlerNeu();
     st.spur = ausIdb?.spur || measure()?.thinning?.spur || [];
     st.auffuellen = ausIdb?.auffuellen ?? measure()?.thinning?.auffuellen ?? null;
     st.mindest = false; // Mindestnutzung läuft jetzt als Rundgang (st.auffuellen.art === 'mindest')
@@ -800,19 +852,19 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     standSpeichern(st.measureId, { zaehler: st.zaehler.toJSON(), spur: st.spur, auffuellen: st.auffuellen, mindest: st.mindest, gespeichert: Date.now() }).catch(() => toast('Zählerstand konnte nicht gespeichert werden.'));
   }
   function spurSpaeter() { clearTimeout(speicherTimer); speicherTimer = setTimeout(zaehlerSpeichern, 8000); }
-  /** Bisher gezählte Menge (m³/ha) aller früheren Eingriffe derselben Serie */
+  /** Bisher gezählte Menge (Vfm/ha) aller früheren Eingriffe derselben Serie */
   /** Bisher gezählte Grundfläche (m²) aller früheren Eingriffe derselben Serie (für die Mindestnutzung je Jahrzehnt) */
   function bisherGezaehltG(eingriffNr) {
     const serie = measure()?.thinning?.serie;
     if (!serie || eingriffNr <= 1) return 0;
-    return store.get().measures.filter((m) => m.type === 'durchforstung' && m.id !== st.measureId && (m.thinning?.serie === serie || m.id === serie) && (m.thinning?.params?.eingriffNr || 1) < eingriffNr && m.thinning?.plan?.methode === 'f4')
-      .reduce((a, m) => a + (m.thinning.f4?.gezaehltG ?? (m.thinning.zaehler?.baeume || []).reduce((x, b) => x + F4.grundflaecheBaum(b), 0)), 0);
+    return store.get().measures.filter((m) => m.type === 'durchforstung' && m.id !== st.measureId && (m.thinning?.serie === serie || m.id === serie) && (m.thinning?.params?.eingriffNr || 1) < eingriffNr && ['f4', 'eh'].includes(m.thinning?.plan?.methode))
+      .reduce((a, m) => a + (m.thinning.f4?.gezaehltG ?? (m.thinning.zaehler?.baeume || []).reduce((x, b) => x + EH.grundflaecheBaum(b), 0)), 0);
   }
   function bisherGezaehltHa(eingriffNr) {
     const serie = measure()?.thinning?.serie;
     if (!serie) return 0;
-    return store.get().measures.filter((m) => m.type === 'durchforstung' && m.id !== st.measureId && (m.thinning?.serie === serie || m.id === serie) && (m.thinning?.params?.eingriffNr || 1) < eingriffNr && m.thinning?.plan?.methode === 'f4')
-      .reduce((a, m) => a + (m.thinning.f4?.gezaehltHa ?? (m.thinning.zaehler ? F4.Zaehler.ausJSON(m.thinning.zaehler, m.thinning.plan.planung.budget).gezaehlt / (m.thinning.plan.areaHa || 1) : 0)), 0);
+    return store.get().measures.filter((m) => m.type === 'durchforstung' && m.id !== st.measureId && (m.thinning?.serie === serie || m.id === serie) && (m.thinning?.params?.eingriffNr || 1) < eingriffNr && ['f4', 'eh'].includes(m.thinning?.plan?.methode))
+      .reduce((a, m) => a + (m.thinning.f4?.gezaehltHa ?? (m.thinning.zaehler ? (m.thinning.zaehler.baeume || []).reduce((x, b) => x + (Number(b.v) || 0), 0) / (m.thinning.plan.areaHa || 1) : 0)), 0);
   }
 
   function saveMeasure(patch = {}) {
@@ -1262,9 +1314,9 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
 
   // ---------- Fassung 4: Auszeichnen mit Mengenzähler ----------
   const MELDUNG_PASST_NICHT = 'Dieser Baum passt nicht mehr in die Menge.';
-  const MELDUNG_PUNKT_VOLL = `An diesem Punkt sind schon ${F4.maxBaeumeJePunkt()} Bäume ausgezeichnet – bitte zum nächsten Punkt.`;
+  const MELDUNG_PUNKT_VOLL = `An diesem Punkt sind schon ${EH.MAX_JE_PUNKT} Bäume ausgezeichnet – bitte zum nächsten Punkt.`;
   const offenePunkte = () => st.plan.points.filter((p) => (p.status === 'open' || p.status === 'skipped') && !ausgeblendet(p)).length;
-  /** Ständig sichtbar: gezählt, Rest (m³ und %), Rest je Punkt, Fortschritt */
+  /** Ständig sichtbar: gezählt, Rest (Vfm und %), Rest je Punkt, Fortschritt */
   function zaehlerLeiste() {
     const z = st.zaehler, pts = st.plan.points;
     const done = pts.filter((p) => p.status === 'done').length;
@@ -1277,15 +1329,15 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
         h('div', { class: 'zaehler-balken' }, h('span', { style: `width:${gs > 0 ? Math.min(100, (g / gs) * 100) : 0}%` })),
         h('div', { class: 'zaehler-werte' },
           h('span', {}, h('b', {}, `${fmt(g, 3)} m²`), ` Grundfläche von ${fmt(gs, 3)} m²`),
-          h('span', {}, h('b', {}, `${fmt(z.gezaehlt, 2)} m³`), ` gezählt, Grenze ${fmt(og, 2)} m³ (${fmt(F4.parameter().obergrenze_je_eingriff_m3ha, 0)} m³/ha)`),
+          h('span', {}, h('b', {}, `${fmt(z.gezaehlt, 2)} Vfm`), ` gezählt, Grenze ${fmt(og, 2)} Vfm (${fmt(EH.MAX_JE_EINGRIFF, 0)} Vfm/ha)`),
           h('span', {}, `Rundgang Punkt ${st.auffuellen.pos + 1} / ${st.auffuellen.liste.length}`)));
     }
     return h('div', { class: 'zaehler-leiste', role: 'status', 'aria-live': 'polite' },
       h('div', { class: 'zaehler-balken' }, h('span', { style: `width:${z.budget > 0 ? Math.min(100, (z.gezaehlt / z.budget) * 100) : 0}%` })),
       h('div', { class: 'zaehler-werte' },
-        h('span', {}, h('b', {}, `${fmt(z.gezaehlt, 2)} m³`), ` gezählt von ${fmt(z.budget, 2)}`),
-        h('span', {}, h('b', {}, `${fmt(z.rest, 2)} m³`), ` Rest (${proz} %)`),
-        h('span', {}, `Rest je Punkt ${fmt(jePunkt, 2)} m³`),
+        h('span', {}, h('b', {}, `${fmt(z.gezaehlt, 2)} Vfm`), ` gezählt von ${fmt(z.budget, 2)}`),
+        h('span', {}, h('b', {}, `${fmt(z.rest, 2)} Vfm`), ` Rest (${proz} %)`),
+        h('span', {}, `Rest je Punkt ${fmt(jePunkt, 2)} Vfm`),
         h('span', {}, `Punkte ${done} / ${anzulaufen}`)));
   }
   function auszeichnen(baum) {
@@ -1305,7 +1357,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     if (advanced()) document.querySelectorAll('.mascot-say').forEach((e) => e.remove()); // Sprechblase verdeckt sonst das Kamerafeld
     const pt = working;
     const z = st.zaehler, pl = st.plan.planung;
-    const K = (k) => F4.KLASSE_NAME[k];
+    const K = (k) => EH.KLASSE_NAME[k];
     const modus = st.auffuellen?.art === 'mindest' ? 'mindest' : st.auffuellen ? 'auffuellen' : 'punkt';
     const max = MAX_JE_PUNKT();
     const hier = z.baeume.filter((b) => b.punkt === pt.id);
@@ -1321,9 +1373,9 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     const passtNichts = !z.darfAuszeichnen(pl.kleinstesStufenVolumen);
     const stufeBtn = (x) => {
       const n = hierS(x.id), passt = z.darfAuszeichnen(x.v, pt.id);
-      return h('button', { type: 'button', class: `stufe-btn ${passt ? '' : 'passt-nicht'} ${zuletzt === `s${x.id}` ? 'getippt' : ''}`, 'aria-label': `Baum ${x.name} BHD auszeichnen, ${fmt(x.v, 3)} m³${n ? `, hier schon ${n}` : ''}`,
+      return h('button', { type: 'button', class: `stufe-btn ${passt ? '' : 'passt-nicht'} ${zuletzt === `s${x.id}` ? 'getippt' : ''}`, 'aria-label': `Baum ${x.name} BHD auszeichnen, ${fmt(x.v, 3)} Vfm${n ? `, hier schon ${n}` : ''}`,
         onclick: () => { zuletzt = `s${x.id}`; auszeichnen({ v: x.v, klasse: x.klasse, stufe: x.id }); } },
-        h('strong', {}, x.name), h('small', {}, `${fmt(x.v, 3)} m³`), n ? h('span', { class: 'stufe-n' }, `${n}×`) : null);
+        h('strong', {}, x.name), h('small', {}, `${fmt(x.v, 3)} Vfm`), n ? h('span', { class: 'stufe-n' }, `${n}×`) : null);
     };
     const bhdFeld = h('input', { type: 'text', inputmode: 'decimal', enterkeyhint: 'done', autocomplete: 'off', placeholder: 'BHD', 'aria-label': 'Gemessener BHD in cm', value: bhdEingabe,
       oninput: (e) => { bhdEingabe = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); bhdZaehlen(); } } });
@@ -1333,14 +1385,13 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       if (bhd <= 50) { toast('Dick heißt über 50 cm BHD. Dünnere Bäume bitte über die Stufen zählen.'); return; }
       if (bhd > 250) { toast('Bitte den BHD in Zentimetern eingeben.'); return; }
       bhdEingabe = ''; zuletzt = 'dick';
-      auszeichnen({ v: F4.zaehlvolumenDick(pl.gruppe, bhd, st.params.ho), klasse: 'dick', bhd });
+      auszeichnen({ v: EH.zaehlvolumenBhd(pl, bhd), klasse: 'dick', bhd });
     };
     /** BHD per Foto messen; bis 50 cm zählt die passende Stufe, darüber das Volumen aus dem BHD */
     const zuordnen = (bhd) => {
       if (bhd < pl.stufen[0].von) return null;
-      if (advanced()) { const k = F4.klasseAusBhd(bhd); return k ? { v: F4.zaehlvolumenGemessen(pl.gruppe, bhd, st.params.ho), klasse: k, bhd } : null; }
-      if (bhd > 50) return { v: F4.zaehlvolumenDick(pl.gruppe, bhd, st.params.ho), klasse: 'dick', bhd };
-      const x = pl.stufen.find((y) => y.id === F4.stufeZuBhd(bhd));
+            if (bhd > 50) return { v: EH.zaehlvolumenBhd(pl, bhd), klasse: 'dick', bhd };
+      const x = pl.stufen.find((y) => y.id === EH.stufeZuBhd(bhd));
       return x ? { v: x.v, klasse: x.klasse, stufe: x.id, bhd } : null;
     };
     const kameraMessen = async () => {
@@ -1348,7 +1399,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
         pruefe: (bhd) => {
           const b = zuordnen(bhd);
           if (!b) return `Unter ${pl.stufen[0].von} cm BHD – wird nicht gezählt.`;
-          const was = b.klasse === 'dick' || b.stufe == null ? `${K(b.klasse)}, ${fmt(b.v, 3)} m³${advanced() ? ' (aus dem exakten BHD)' : ''}` : `Stufe ${pl.stufen[b.stufe].name} (${K(b.klasse)}), ${fmt(b.v, 3)} m³`;
+          const was = b.klasse === 'dick' || b.stufe == null ? `${K(b.klasse)}, ${fmt(b.v, 3)} Vfm` : `Stufe ${pl.stufen[b.stufe].name} (${K(b.klasse)}), ${fmt(b.v, 3)} Vfm`;
           const g = z.sperre(b.v, pt.id);
           return `Wird gezählt als ${was}.${g === 'menge' ? ` ${MELDUNG_PASST_NICHT}` : g === 'punkt' ? ` ${MELDUNG_PUNKT_VOLL}` : ''}`;
         },
@@ -1360,10 +1411,10 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
           if (g) return { ok: false, text: g === 'punkt' ? MELDUNG_PUNKT_VOLL : MELDUNG_PASST_NICHT };
           zuletzt = b.klasse === 'dick' || b.stufe == null ? b.klasse : `s${b.stufe}`;
           auszeichnen({ ...b, kamera: { abstandCm: Math.round(r.abstandCm), quelle: r.abstandQuelle, referenz: r.referenz } });
-          const was = b.klasse === 'dick' || b.stufe == null ? `${K(b.klasse)}, ${fmt(b.v, 3)} m³${advanced() ? ' aus dem exakten BHD' : ''}` : `Stufe ${pl.stufen[b.stufe].name} (${K(b.klasse)}), ${fmt(b.v, 3)} m³`;
+          const was = b.klasse === 'dick' || b.stufe == null ? `${K(b.klasse)}, ${fmt(b.v, 3)} Vfm` : `Stufe ${pl.stufen[b.stufe].name} (${K(b.klasse)}), ${fmt(b.v, 3)} Vfm`;
           const hierJetzt = z.amPunkt(pt.id);
           return { ok: true, text: `Als ${was} zu den gezählten Bäumen hinzugefügt.`,
-            stand: `Gezählt ${fmt(z.gezaehlt, 2)} von ${fmt(z.grenze, 2)} m³ · an diesem Punkt ${hierJetzt} von ${MAX_JE_PUNKT()} Bäumen`,
+            stand: `Gezählt ${fmt(z.gezaehlt, 2)} von ${fmt(z.grenze, 2)} Vfm · an diesem Punkt ${hierJetzt} von ${MAX_JE_PUNKT()} Bäumen`,
             weiter: hierJetzt < MAX_JE_PUNKT() && z.darfAuszeichnen(pl.kleinstesStufenVolumen, pt.id) };
         },
       });
@@ -1378,7 +1429,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       const b = zuordnen(bhd);
       if (!b) return { ok: false, text: `unter ${pl.stufen[0].von} cm – wird nicht gezählt` };
       const g = z.sperre(b.v, pt.id);
-      return { ok: !g, text: `${K(b.klasse)}, ${fmt(b.v, 3)} m³${g === 'menge' ? ` – ${MELDUNG_PASST_NICHT}` : g === 'punkt' ? ` – ${MELDUNG_PUNKT_VOLL}` : ''}` };
+      return { ok: !g, text: `${K(b.klasse)}, ${fmt(b.v, 3)} Vfm${g === 'menge' ? ` – ${MELDUNG_PASST_NICHT}` : g === 'punkt' ? ` – ${MELDUNG_PUNKT_VOLL}` : ''}` };
     };
     const kameraZaehlen = (r) => {
       const b = zuordnen(r.bhd);
@@ -1386,7 +1437,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       zuletzt = b.klasse;
       const ok = !z.sperre(b.v, pt.id);
       auszeichnen({ ...b, kamera: { abstandCm: Math.round(r.abstandCm), quelle: r.abstandQuelle, referenz: r.referenz } });
-      if (ok) toast(`Gezählt: BHD ${r.bhd} cm, ${K(b.klasse)}, ${fmt(b.v, 3)} m³`);
+      if (ok) toast(`Gezählt: BHD ${r.bhd} cm, ${K(b.klasse)}, ${fmt(b.v, 3)} Vfm`);
     };
     let ausweichK = null;
     const karte = (k) => {
@@ -1407,11 +1458,11 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     const klassen = ['duenn', 'mittel', 'dick'];
     let oben = klassen, unten = [];
     if (modus === 'punkt' && Object.keys(soll).length) { oben = klassen.filter((k) => soll[k]); unten = klassen.filter((k) => !soll[k]); }
-    if (modus === 'auffuellen') oben = [pl.hauptklasse, pl.nebenklasse, ...klassen.filter((k) => k !== pl.hauptklasse && k !== pl.nebenklasse)];
+    if (modus === 'auffuellen') oben = [...pl.reihenfolge, ...klassen.filter((k) => !pl.reihenfolge.includes(k))];
     const alleFertig = modus === 'punkt' && Object.keys(soll).length > 0 && Object.entries(soll).every(([k, a]) => hierK(k) >= a);
     const gIst = gJahrzehnt(), gSoll = mindestG();
     const kopf = modus === 'mindest' ? [`Mindestnutzung an Punkt ${pt.id}`, `Hier den schwächsten passenden Baum auszeichnen – dünn vor mittel vor dick. Grundfläche bisher ${fmt(gIst, 3)} von ${fmt(gSoll, 3)} m².`]
-      : modus === 'auffuellen' ? [`Auffüllen an Punkt ${pt.id}`, `Rückweg: zuerst ${K(pl.hauptklasse)}, dann ${K(pl.nebenklasse)} auszeichnen, solange etwas passt.`]
+      : modus === 'auffuellen' ? [`Auffüllen an Punkt ${pt.id}`, `Rückweg: ${pl.reihenfolge.map(K).join(' vor ')} auszeichnen, solange etwas passt.`]
         : [`Rasterpunkt ${pt.id}`, Object.keys(soll).length
           ? `Hier etwa ${Object.entries(soll).map(([k, a]) => `${a} ${a === 1 ? 'Baum' : 'Bäume'} ${K(k)}`).join(' und ')} auszeichnen – im Umkreis von ${st.plan.kreis} m, notfalls bis ${st.plan.ausweichen} m.`
           : 'Hier ist nach der Menge kein Baum nötig.'];
@@ -1425,7 +1476,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       punktVoll ? h('p', { class: 'ok-line' }, h('span', { html: icon.check }), MELDUNG_PUNKT_VOLL) : null,
       passtNichts && modus !== 'mindest' ? h('p', { class: 'warn-line' }, 'Die Menge ist ausgeschöpft – es passt kein Baum mehr.') : null,
       alleFertig && !punktVoll ? h('p', { class: 'ok-line' }, h('span', { html: icon.check }), 'Vorschlag erfüllt – du kannst den Punkt abschließen.') : null,
-      mindestHierFertig ? h('p', { class: 'ok-line' }, h('span', { html: icon.check }), F4.mindestnutzungErfuellt(gIst, (st.plan.planung.flaecheHa ?? st.plan.areaHa)) ? 'Mindestnutzung erreicht.' : 'Baum gezählt – weiter zum nächsten Punkt.') : null,
+      mindestHierFertig ? h('p', { class: 'ok-line' }, h('span', { html: icon.check }), EH.mindestnutzungErfuellt(gIst, (st.plan.planung.flaecheHa ?? st.plan.areaHa)) ? 'Mindestnutzung erreicht.' : 'Baum gezählt – weiter zum nächsten Punkt.') : null,
       ausweichK ? h('p', { class: 'hint warn', role: 'note' }, `Kein Baum der Klasse ${K(ausweichK)} bis ${st.plan.ausweichen} m – bitte den ähnlichsten Baum auszeichnen (Durchmesser am nächsten an der Klasse ${K(ausweichK)}).`) : null,
       punktVoll ? null : advanced() ? sollZeile() : oben.map(karte),
       // Advanced: Kamerafeld direkt am Punkt, Ergebnis und „Baum zählen“ gleich darunter
@@ -1438,14 +1489,14 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
         unten.map(karte)) : null,
       punktVoll || advanced() ? null : h('button', { type: 'button', class: 'btn btn-block bhdk-start', onclick: kameraMessen }, h('span', { html: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' }), advanced() ? 'Baum mit Kamera messen und zählen' : 'BHD mit Kamera messen'),
       letzter ? h('div', { class: 'letzter' },
-        h('span', {}, `Zuletzt: ${letzter.klasse === 'dick' || letzter.stufe == null ? `${K(letzter.klasse)}, BHD ${fmt(letzter.bhd, 0)} cm` : `${pl.stufen[letzter.stufe]?.name}${letzter.bhd ? `, ${fmt(letzter.bhd, 0)} cm` : ''} (${K(letzter.klasse)})`}${letzter.kamera ? ' · Kamera' : ''} · ${fmt(letzter.v, 3)} m³`),
+        h('span', {}, `Zuletzt: ${letzter.klasse === 'dick' || letzter.stufe == null ? `${K(letzter.klasse)}, BHD ${fmt(letzter.bhd, 0)} cm` : `${pl.stufen[letzter.stufe]?.name}${letzter.bhd ? `, ${fmt(letzter.bhd, 0)} cm` : ''} (${K(letzter.klasse)})`}${letzter.kamera ? ' · Kamera' : ''} · ${fmt(letzter.v, 3)} Vfm`),
         h('button', { type: 'button', class: 'btn btn-small', onclick: () => { st.zaehler.rueckgaengig(letzter.id); zuletzt = null; fehlerMeldung = null; zaehlerSpeichern(); renderWorkF4(); } }, 'Rückgängig')) : null,
       hier.length > 1 ? h('details', { class: 'calc' }, h('summary', {}, `Alle ${hier.length} Bäume an diesem Punkt`),
         h('ul', { class: 'baum-liste' }, hier.slice().reverse().map((b) => h('li', {},
-          h('span', {}, b.klasse === 'dick' || b.stufe == null ? `${K(b.klasse)}, BHD ${fmt(b.bhd, 0)} cm` : `${pl.stufen[b.stufe]?.name} (${K(b.klasse)})`, h('small', {}, ` · ${fmt(b.v, 3)} m³`)),
+          h('span', {}, b.klasse === 'dick' || b.stufe == null ? `${K(b.klasse)}, BHD ${fmt(b.bhd, 0)} cm` : `${pl.stufen[b.stufe]?.name} (${K(b.klasse)})`, h('small', {}, ` · ${fmt(b.v, 3)} Vfm`)),
           h('button', { type: 'button', class: 'btn btn-small', 'aria-label': 'Baum rückgängig machen', onclick: () => { st.zaehler.rueckgaengig(b.id); fehlerMeldung = null; zaehlerSpeichern(); renderWorkF4(); } }, 'Rückgängig'))))) : null,
       h('p', { class: 'hint warn' }, advanced() ? 'Referenz genau an den Kanten markieren und das Foto gerade von vorn aufnehmen; bei ovalen Stämmen über Kreuz messen und den größeren Wert nehmen.' : 'Stufe sorgfältig ansprechen, im Zweifel die höhere Stufe wählen; dicke Bäume immer messen.'),
-      h('details', { class: 'calc' }, h('summary', {}, 'Welche Bäume bevorzugt?'), h('p', {}, `${st.plan.auswahl[0].toUpperCase()}${st.plan.auswahl.slice(1)}.`)),
+      st.plan.auswahl ? h('details', { class: 'calc' }, h('summary', {}, 'Welche Bäume bevorzugt?'), h('p', {}, `${st.plan.auswahl[0].toUpperCase()}${st.plan.auswahl.slice(1)}.`)) : null,
       h('div', { class: 'btn-row' },
         h('button', { class: 'btn', onclick: () => { working = null; fehlerMeldung = null; ausweichHinweis = null; page.classList.remove('w-mode'); highlightTarget(); renderHud(); } }, 'Zurück zur Navigation'),
         modus === 'auffuellen' ? h('button', { class: 'btn', onclick: () => { st.auffuellen.fertig = true; nachAuffuellen(); } }, 'Auffüllen beenden') : null,
@@ -1467,7 +1518,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
           ? h('div', { class: 'kpop-voll' }, h('p', { class: 'ok-line' }, h('span', { html: icon.check }), MELDUNG_PUNKT_VOLL),
             h('button', { type: 'button', class: 'btn btn-primary btn-large btn-block', onclick: () => { schliesseKamera(); completePoint(); } }, 'Punkt abschließen'))
           : kameraFeld({ bewerte: kameraBewerten, zaehlen: kameraZaehlen, hoehe: 0.56 }),
-        h('p', { class: 'kpop-stand' }, `${fmt(z.gezaehlt, 2)} von ${fmt(z.grenze, 2)} m³ gezählt · hier ${hier.length} von ${max} Bäumen`),
+        h('p', { class: 'kpop-stand' }, `${fmt(z.gezaehlt, 2)} von ${fmt(z.grenze, 2)} Vfm gezählt · hier ${hier.length} von ${max} Bäumen`),
         punktVoll ? null : h('button', { type: 'button', class: 'btn btn-block', onclick: () => schliesseKamera() }, 'Fertig – zurück zum Punkt'));
     }
   }
@@ -1511,7 +1562,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       working = null;
       if (r.art === 'mindest') {
         if (st.zaehler.amPunkt(pt.id) > (r.vorher?.[pt.id] ?? 0)) r.neuInRunde = (r.neuInRunde || 0) + 1;
-        if (F4.mindestnutzungErfuellt(gJahrzehnt(), st.plan.planung.flaecheHa ?? st.plan.areaHa)) { r.fertig = true; abschlussF4(); return; }
+        if (EH.mindestnutzungErfuellt(gJahrzehnt(), st.plan.planung.flaecheHa ?? st.plan.areaHa)) { r.fertig = true; abschlussF4(); return; }
         if (!rundgangWeiter()) { r.fertig = true; r.nichtErreicht = true; abschlussF4(); return; }
       } else {
         // Auffüllen endet, sobald kein Baum mehr passt oder der Rückweg zu Ende ist
@@ -1542,8 +1593,8 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     const freiePunkte = st.plan.points.filter((p) => p.status === 'done' && z.amPunkt(p.id) < MAX_JE_PUNKT());
     if (!st.auffuellen && z.darfAuszeichnen(klein) && freiePunkte.length) {
       const ja = await dialog({ title: 'Noch Menge übrig – auffüllen?',
-        body: h('div', {}, h('p', {}, `Es sind noch ${fmt(z.rest, 2)} m³ übrig. Die App führt dich auf dem Rückweg über die Punkte in umgekehrter Reihenfolge – nur über Punkte mit weniger als ${MAX_JE_PUNKT()} Bäumen.`),
-          h('p', {}, `Dort zuerst ${F4.KLASSE_NAME[st.plan.planung.hauptklasse]}, dann ${F4.KLASSE_NAME[st.plan.planung.nebenklasse]} auszeichnen. Der Rückweg endet, sobald kein Baum mehr passt.`)),
+        body: h('div', {}, h('p', {}, `Es sind noch ${fmt(z.rest, 2)} Vfm übrig. Die App führt dich auf dem Rückweg über die Punkte in umgekehrter Reihenfolge – nur über Punkte mit weniger als ${MAX_JE_PUNKT()} Bäumen.`),
+          h('p', {}, `Dort ${st.plan.planung.reihenfolge.map((k) => EH.KLASSE_NAME[k]).join(' vor ')} auszeichnen, solange ein Baum in die Restmenge passt. Der Rückweg endet, sobald kein Baum mehr passt.`)),
         actions: [{ label: 'Nein, weiter', value: false }, { label: 'Rückweg starten', value: true, primary: true }] });
       if (ja) {
         st.auffuellen = { art: 'auffuellen', liste: freiePunkte.map((p) => p.id).reverse(), pos: 0 };
@@ -1558,17 +1609,17 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
   /**
    * Mindestnutzung 0,5 m²/ha je Jahrzehnt: Nach dem letzten Eingriff des Jahrzehnts reihum über die Rasterpunkte,
    * je Punkt (mit weniger als 3 Bäumen) den schwächsten passenden Baum – bis die Grundfläche erreicht ist.
-   * Das Budget darf dabei überschritten werden, 50 m³/ha × Fläche nie.
+   * Das Budget darf dabei überschritten werden, 50 Vfm/ha × Fläche nie.
    * FESTLEGUNG: Gezählt wird die Grundfläche aller Eingriffe des Jahrzehnts (frühere Eingriffe der Serie + dieser).
    */
   async function nachAuffuellen() {
     const ha = st.plan.planung.flaecheHa ?? st.plan.areaHa;
     const letzter = st.plan.planung.letzterEingriff ?? ((st.plan.eingriffe?.nr || 1) >= (st.plan.eingriffe?.anzahl || 1));
     const frei = st.plan.points.filter((p) => st.zaehler.amPunkt(p.id) < MAX_JE_PUNKT()).map((p) => p.id);
-    if (letzter && st.auffuellen?.art !== 'mindest' && !F4.mindestnutzungErfuellt(gJahrzehnt(), ha) && frei.length) {
+    if (letzter && st.auffuellen?.art !== 'mindest' && !EH.mindestnutzungErfuellt(gJahrzehnt(), ha) && frei.length) {
       await dialog({ title: 'Mindestnutzung',
-        body: h('div', {}, h('p', {}, `Im Jahrzehnt soll mindestens ${fmt(F4.parameter().mindestnutzung.grundflaeche_m2ha_je_jahrzehnt, 1)} m²/ha Grundfläche genutzt werden – hier ${fmt(mindestG(), 3)} m². Bisher gezählt: ${fmt(gJahrzehnt(), 3)} m².`),
-          h('p', {}, 'Die App führt dich reihum über die Rasterpunkte. Zeichne je Punkt den schwächsten passenden Baum aus – dünn vor mittel vor dick. Dabei darf die Menge dieses Eingriffs überschritten werden, aber nie 50 m³/ha.')),
+        body: h('div', {}, h('p', {}, `Im Jahrzehnt soll mindestens ${fmt(EH.MIN_G, 1)} m²/ha Grundfläche genutzt werden – hier ${fmt(mindestG(), 3)} m². Bisher gezählt: ${fmt(gJahrzehnt(), 3)} m².`),
+          h('p', {}, 'Die App führt dich reihum über die Rasterpunkte. Zeichne je Punkt den schwächsten passenden Baum aus – dünn vor mittel vor dick. Dabei darf die Menge dieses Eingriffs überschritten werden, aber nie 50 Vfm/ha.')),
         actions: [{ label: 'Los geht’s', value: true, primary: true }] });
       st.zaehler.mindest = true;
       st.auffuellen = { art: 'mindest', liste: frei, pos: 0, runde: 1, neuInRunde: 0, vorher: { [frei[0]]: st.zaehler.amPunkt(frei[0]) } };
@@ -1577,7 +1628,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       prompted.clear(); drawGrid(st.plan.points, { numbers: true }); highlightTarget(); startNav(); renderHud();
       return;
     }
-    if (letzter && st.auffuellen?.art !== 'mindest' && !F4.mindestnutzungErfuellt(gJahrzehnt(), ha)) st.auffuellen = { art: 'mindest', liste: [], pos: 0, fertig: true, nichtErreicht: true };
+    if (letzter && st.auffuellen?.art !== 'mindest' && !EH.mindestnutzungErfuellt(gJahrzehnt(), ha)) st.auffuellen = { art: 'mindest', liste: [], pos: 0, fertig: true, nichtErreicht: true };
     abschlussF4();
   }
   /** Schritt 7: Abschluss – Ergebnis speichern, Protokoll als Anhang */
@@ -1588,11 +1639,11 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     working = null; st.auffuellen = st.auffuellen ? { ...st.auffuellen, fertig: true } : null; st.mindest = false;
     const z = st.zaehler, pl = st.plan.planung;
     const ergebnis = auswertungF4();
-    if (st.auffuellen?.art === 'mindest') { ergebnis.mindestnutzung = F4.mindestnutzungErfuellt(gJahrzehnt(), pl.flaecheHa ?? st.plan.areaHa) ? 'erreicht' : 'nicht ganz erreicht'; }
+    if (st.auffuellen?.art === 'mindest') { ergebnis.mindestnutzung = EH.mindestnutzungErfuellt(gJahrzehnt(), pl.flaecheHa ?? st.plan.areaHa) ? 'erreicht' : 'nicht ganz erreicht'; }
     saveMeasure({ status: 'fertig', finishedAt: Date.now() });
     store.update((x) => { const m = x.measures.find((y) => y.id === st.measureId); m.thinning.f4 = ergebnis; });
     zaehlerSpeichern();
-    protokoll(st.measureId, `Durchforstung abgeschlossen: ${fmt(z.gezaehlt, 2)} m³ gezählt (${fmt(ergebnis.gezaehltHa, 1)} m³/ha von ${fmt(pl.mengeHa, 1)} m³/ha)`);
+    protokoll(st.measureId, `Durchforstung abgeschlossen: ${fmt(z.gezaehlt, 2)} Vfm gezählt (${fmt(ergebnis.gezaehltHa, 1)} Vfm/ha von ${fmt(pl.mengeHa, 1)} Vfm/ha)`);
     legeFolgeAn();
     buzz('done');
     renderFertigF4();
@@ -1606,7 +1657,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
   }
   function auswertungF4() {
     const z = st.zaehler, pl = st.plan.planung;
-    const stufeVon = (b) => (b.klasse === 'dick' ? null : b.stufe ?? F4.stufeZuBhd(b.bhd));
+    const stufeVon = (b) => (b.klasse === 'dick' ? null : b.stufe ?? EH.stufeZuBhd(b.bhd));
     const jeStufe = pl.stufen.map((x) => { const bs = z.baeume.filter((b) => stufeVon(b) === x.id); return { stufe: x.name, klasse: x.klasse, anzahl: bs.length, m3: bs.reduce((a, b) => a + b.v, 0) }; });
     const dicke = z.baeume.filter((b) => b.klasse === 'dick');
     const jeKlasse = ['duenn', 'mittel', 'dick'].map((k) => { const bs = z.baeume.filter((b) => b.klasse === k); return { klasse: k, anzahl: bs.length, m3: bs.reduce((a, b) => a + b.v, 0) }; });
@@ -1620,9 +1671,19 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       h('div', { class: 'finished' },
         h('div', { class: 'finished-bug', html: WANZE_SVG }),
         h('div', {}, h('h2', {}, 'Eingriff abgeschlossen'),
-          h('p', {}, `${fmt(e.gezaehlt, 2)} m³ gezählt (${fmt(e.gezaehltHa, 1)} m³/ha) von ${fmt(e.budget, 2)} m³ · ${e.baeume} ${e.baeume === 1 ? 'Baum' : 'Bäume'} · ${pts.filter((p) => p.status === 'done').length} Punkte angelaufen${pts.some((p) => p.status === 'leer') ? `, ${pts.filter((p) => p.status === 'leer').length} ohne Baum ausgelassen` : ''}`))),
-      h('ul', { class: 'mat-kurz' }, e.jeKlasse.filter((x) => x.anzahl).map((x) => h('li', {}, `${F4.KLASSE_NAME[x.klasse]}: ${x.anzahl} ${x.anzahl === 1 ? 'Baum' : 'Bäume'}, ${fmt(x.m3, 2)} m³`))),
-      h('p', { class: 'hint' }, 'Gezählt ist eine vorsichtige Schätzung. Das tatsächlich geerntete Volumen liegt meist etwas darunter.'),
+          h('p', {}, `${fmt(e.gezaehlt, 2)} Vfm gezählt (${fmt(e.gezaehltHa, 1)} Vfm/ha) von ${fmt(e.budget, 2)} Vfm · ${e.baeume} ${e.baeume === 1 ? 'Baum' : 'Bäume'} · ${pts.filter((p) => p.status === 'done').length} Punkte angelaufen${pts.some((p) => p.status === 'leer') ? `, ${pts.filter((p) => p.status === 'leer').length} ohne Baum ausgelassen` : ''}`))),
+      h('ul', { class: 'mat-kurz' }, e.jeKlasse.filter((x) => x.anzahl).map((x) => h('li', {}, `${EH.KLASSE_NAME[x.klasse]}: ${x.anzahl} ${x.anzahl === 1 ? 'Baum' : 'Bäume'}, ${fmt(x.m3, 2)} Vfm`))),
+      (() => {
+        const pl = st.plan.planung, ei = st.plan.eingriffe || {};
+        const rest = Math.max(0, (pl.zielmenge || 0) - (pl.bisherGezaehltHa || 0) - (e.gezaehltHa || 0));
+        const efm = pl.efmFaktor ? ` (≈ ${fmt(e.gezaehltHa * pl.efmFaktor, 1)} Efm/ha)` : '';
+        return h('ul', { class: 'mat-kurz' },
+          h('li', {}, `Gezählt: ${fmt(e.gezaehltHa, 1)} Vfm/ha${efm}`),
+          h('li', {}, `Grundfläche: ${fmt(e.gezaehltG, 3)} m² in diesem Eingriff, ${fmt(e.gJahrzehnt ?? e.gezaehltG, 3)} m² im Jahrzehnt`),
+          (ei.nr || 1) >= (ei.anzahl || 1) ? h('li', {}, `Mindestnutzung (${fmt(EH.MIN_G, 1)} m²/ha): ${(e.gJahrzehnt ?? e.gezaehltG) >= (e.mindestG ?? 0) - 1e-12 ? 'erreicht' : 'nicht ganz erreicht'}`) : null,
+          (ei.nr || 1) < (ei.anzahl || 1) ? h('li', {}, `Restmenge für den Folgeeingriff: ${fmt(rest, 1)} Vfm/ha (höchstens ${EH.MAX_JE_EINGRIFF} Vfm/ha je Eingriff)`) : null);
+      })(),
+      h('p', { class: 'hint' }, 'Die gezählte Menge ist bewusst vorsichtig. Tatsächlich entnommen werden erfahrungsgemäß etwa 70–75 % des Gezählten.'),
       h('div', { class: 'btn-row' },
         h('button', { class: 'btn', onclick: async () => herunterladen(await protokollPdf(), protokollName('pdf'), { titel: 'Durchforstungsprotokoll' }) }, 'Protokoll als PDF'),
         h('button', { class: 'btn', onclick: () => herunterladen(new Blob(['﻿' + protokollCsv()], { type: 'text/csv;charset=utf-8' }), protokollName('csv')) }, 'Protokoll als CSV')),
@@ -1639,16 +1700,17 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     const zeilen = [
       ['Durchforstungsprotokoll', `Durchforstungshilfe ${st.plan.version}`],
       ['Datum', new Date().toLocaleString('de-DE')], ['Bestand', st.sel?.label || ''], ['Fläche (ha)', zahl(st.plan.areaHa, 4)],
-      ['Zählweise', advanced() ? 'Advanced – jeder Baum per Kamera gemessen, Volumen aus dem exakten BHD' : 'Original – Stufen'], ['Hauptbaumart', f.art], ['Baumartengruppe', pl.gruppe], ['Oberhöhe ho (m)', zahl(f.ho, 1)], ['Alter (Jahre)', f.alter ?? st.auto?.bestand?.alter ?? ''], ['B°', zahl(f.b, 2)],
-      ['Überwiegende Stärke', { 1: 'dick', 2: 'mittel', 3: 'dünn' }[f.sz] || ''],
-      ['Feld', `${pl.gruppe} | ${pl.hoehenklasse} | ${pl.bstufe} | ${pl.szenario}`], ['Zielmenge (m³/ha)', zahl(pl.zielmenge, 1)], ['Eingriff', `${st.plan.eingriffe.nr} von ${pl.eingriffe}`],
-      ['Menge (m³/ha)', zahl(pl.mengeHa, 3)], ['Budget (m³)', zahl(z.budget, 3)], ['Gezählt (m³)', zahl(z.gezaehlt, 3)], ['Grundfläche gezählt (m²)', zahl(z.grundflaecheGezaehlt(), 4)], ['Grundfläche im Jahrzehnt (m²) / Mindestnutzung', `${zahl(gJahrzehnt(), 4)} / ${zahl(mindestG(), 4)}${measure()?.thinning?.f4?.mindestnutzung ? ` (${measure().thinning.f4.mindestnutzung})` : ''}`], ['Gezählt (m³/ha)', zahl(e.gezaehltHa, 3)],
-      ['Hinweis', 'Gezählt ist eine vorsichtige Schätzung. Das tatsächlich geerntete Volumen liegt meist etwas darunter.'],
+      ['Zählweise', advanced() ? 'Advanced – jeder Baum per Kamera gemessen, unter 50 cm als Stufe gezählt' : 'Original – Stufen'], ['Hauptbaumart', f.art], ['Baumartengruppe', pl.gruppe], ['Oberhöhe ho (m)', zahl(f.ho, 1)], ['Alter (Jahre)', f.alter ?? st.auto?.bestand?.alter ?? ''], ['B°', zahl(f.b, 2)],
+      ['Überwiegende Stärke', { 1: 'dick', 2: 'mittel', 3: 'dünn' }[f.sz] || ''], ['Schichtung', pl.schichtung || ''],
+      ['Rechnung', pl.modus === 'einzel' ? `Einzelrechnung (hg ${zahl(f.hg, 1)} m, G ${zahl(f.G, 1)} m²/ha${f.V ? `, V ${zahl(f.V, 0)} Vfm/ha` : ''}, Bonität u ${zahl(pl.einzel?.u, 3)})` : 'Feldtabelle'],
+      ['Feld', `${pl.gruppe} | ${pl.hoehenklasse} | ${pl.bstufe} | ${pl.szenario}`], ['Zielmenge (Vfm/ha)', zahl(pl.zielmenge, 1)], ['Eingriff', `${st.plan.eingriffe.nr} von ${pl.eingriffe}`],
+      ['Menge (Vfm/ha)', zahl(pl.mengeHa, 3)], ['Budget (Vfm)', zahl(z.budget, 3)], ['Gezählt (Vfm)', zahl(z.gezaehlt, 3)], ['Grundfläche gezählt (m²)', zahl(z.grundflaecheGezaehlt(), 4)], ['Grundfläche im Jahrzehnt (m²) / Mindestnutzung', `${zahl(gJahrzehnt(), 4)} / ${zahl(mindestG(), 4)}${measure()?.thinning?.f4?.mindestnutzung ? ` (${measure().thinning.f4.mindestnutzung})` : ''}`], ['Gezählt (Vfm/ha)', zahl(e.gezaehltHa, 3)],
+      ['Hinweis', 'Die gezählte Menge ist bewusst vorsichtig. Tatsächlich entnommen werden erfahrungsgemäß etwa 70–75 % des Gezählten.'],
       [],
-      ['Nr', 'Rasterpunkt', 'Stufe bzw. BHD (cm)', 'Klasse', 'Zählvolumen (m³)', 'Zeit'],
-      ...z.baeume.map((b, i) => [i + 1, b.punkt ?? 'Mindestnutzung', `${b.klasse === 'dick' || b.stufe == null ? zahl(b.bhd, 0) : `${pl.stufen[b.stufe]?.name}${b.bhd ? ` (gemessen ${zahl(b.bhd, 0)})` : ''}`}${b.kamera ? ' Kamera' : ''}`, F4.KLASSE_NAME[b.klasse], zahl(b.v), new Date(b.t).toLocaleString('de-DE')]),
+      ['Nr', 'Rasterpunkt', 'Stufe bzw. BHD (cm)', 'Klasse', 'Zählvolumen (Vfm)', 'Zeit'],
+      ...z.baeume.map((b, i) => [i + 1, b.punkt ?? 'Mindestnutzung', `${b.klasse === 'dick' || b.stufe == null ? zahl(b.bhd, 0) : `${pl.stufen[b.stufe]?.name}${b.bhd ? ` (gemessen ${zahl(b.bhd, 0)})` : ''}`}${b.kamera ? ' Kamera' : ''}`, EH.KLASSE_NAME[b.klasse], zahl(b.v), new Date(b.t).toLocaleString('de-DE')]),
       [],
-      ['Rasterpunkt', 'Breite', 'Länge', 'Status', 'Bäume', 'm³'],
+      ['Rasterpunkt', 'Breite', 'Länge', 'Status', 'Bäume', 'Vfm'],
       ...st.plan.points.map((p) => { const bs = z.baeume.filter((b) => b.punkt === p.id); return [p.id, p.at[0].toFixed(6), p.at[1].toFixed(6), { done: 'erledigt', skipped: 'übersprungen', open: 'offen', leer: 'ohne Baum, nicht angelaufen' }[p.status], bs.length, zahl(bs.reduce((a, b) => a + b.v, 0))]; }),
       [],
       ['GPS-Spur Breite', 'Länge', 'Zeit'],
@@ -1665,25 +1727,26 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     doc.text(L0, y, 'Durchforstungsprotokoll', { bold: true, size: 18, farbe: [27, 77, 46] }); y += 18;
     doc.text(L0, y, `${st.sel?.label || 'Bestand'} · ${new Date().toLocaleDateString('de-DE')} · Durchforstungshilfe ${st.plan.version}`, { size: 9.5 }); y += 18;
     doc.text(L0, y, 'Eingaben', { bold: true, size: 11 }); y += 14;
-    zeile('Zählweise', advanced() ? `Advanced: jeder Baum per Kamera gemessen, Volumen aus dem exakten BHD (Tarif × ${String(F4.parameter().tarif_dick_gemessen.sicherheit).replace('.', ',')})` : 'Original: BHD-Stufen, dicke Bäume gemessen');
+    zeile('Zählweise', advanced() ? 'Advanced: jeder Baum per Kamera gemessen; unter 50 cm zählt die passende Stufe, darüber der gemessene BHD' : 'Original: BHD-Stufen, dicke Bäume gemessen');
     zeile('Fläche', `${formatHa(st.plan.areaHa)}`); zeile('Hauptbaumart / Gruppe', `${f.art} / ${pl.gruppe}`);
     zeile('Oberhöhe ho', `${fmt(f.ho, 1)} m (${f.hoQuelle === 'lidar' ? 'LiDAR' : f.hoQuelle === 'alter' ? 'aus dem Alter geschätzt' : 'eigene Angabe'})`);
     zeile('Alter', f.alter ?? st.auto?.bestand?.alter ?? 'unbekannt'); zeile('Bestockungsgrad B°', `${fmt(f.b, 2)} (Stufe ${pl.bstufe})`);
     zeile('Überwiegende Stärke', `${{ 1: 'dick', 2: 'mittel', 3: 'dünn' }[f.sz] || '–'} (vor Ort eingeschätzt)`);
-    zeile('Szenario', `${pl.szenario}`);
+    zeile('Szenario', `${pl.szenario}`); zeile('Schichtung', pl.schichtung || '–');
+    zeile('Rechnung', pl.modus === 'einzel' ? `Einzelrechnung: hg ${fmt(f.hg, 1)} m, G ${fmt(f.G, 1)} m²/ha${f.V ? `, V ${fmt(f.V, 0)} Vfm/ha` : ''}, Bonität u ${fmt(pl.einzel?.u, 3)}` : 'Feldtabelle');
     y += 6; doc.text(L0, y, 'Feld und Menge', { bold: true, size: 11 }); y += 14;
-    zeile('Feld', `${pl.gruppe} · ${pl.hoehenklasse} · ${pl.bstufe} · Szenario ${pl.szenario}`);
-    zeile('Zielmenge im Jahrzehnt', `${fmt(pl.zielmenge, 1)} m³/ha, ${pl.eingriffe} Eingriff${pl.eingriffe > 1 ? 'e' : ''}`);
-    zeile('Dieser Eingriff', `${st.plan.eingriffe.nr} von ${pl.eingriffe}: ${fmt(pl.mengeHa, 2)} m³/ha = ${fmt(z.budget, 2)} m³ im Bestand`);
-    zeile('Gezählt', `${fmt(z.gezaehlt, 2)} m³ = ${fmt(e.gezaehltHa, 2)} m³/ha (${z.budget > 0 ? Math.round((z.gezaehlt / z.budget) * 100) : 0} % der Menge)`);
+    zeile(pl.modus === 'einzel' ? 'Einzelrechnung' : 'Feld', pl.modus === 'einzel' ? `B° = G / G_ET ${fmt(pl.einzel?.B, 2)}, Z10 ${fmt(pl.einzel?.Z10, 1)} Vfm/ha, Leitwert ${fmt(pl.einzel?.LW, 1)} m²/ha` : `${pl.gruppe} · ${pl.hoehenklasse} · ${pl.bstufe} · Szenario ${pl.szenario}`);
+    zeile('Zielmenge im Jahrzehnt', `${fmt(pl.zielmenge, 1)} Vfm/ha, ${pl.eingriffe} Eingriff${pl.eingriffe > 1 ? 'e' : ''}`);
+    zeile('Dieser Eingriff', `${st.plan.eingriffe.nr} von ${pl.eingriffe}: ${fmt(pl.mengeHa, 2)} Vfm/ha = ${fmt(z.budget, 2)} Vfm im Bestand`);
+    zeile('Gezählt', `${fmt(z.gezaehlt, 2)} Vfm = ${fmt(e.gezaehltHa, 2)} Vfm/ha (${z.budget > 0 ? Math.round((z.gezaehlt / z.budget) * 100) : 0} % der Menge)`);
     zeile('Grundfläche', `${fmt(z.grundflaecheGezaehlt(), 3)} m² in diesem Eingriff, ${fmt(gJahrzehnt(), 3)} m² im Jahrzehnt (Mindestnutzung ${fmt(mindestG(), 3)} m²)${e.mindestnutzung || measure()?.thinning?.f4?.mindestnutzung ? ` – ${e.mindestnutzung || measure().thinning.f4.mindestnutzung}` : ''}`);
     zeile('Rasterpunkte', `${st.plan.points.filter((p) => p.status === 'done').length} erledigt, ${st.plan.points.filter((p) => p.status === 'leer').length} ohne Baum ausgelassen, ${st.plan.points.length} gesamt, Raster ${rasterM(st.plan.raster)} m`);
     zeile('GPS-Spur', `${st.spur.length} Punkte`);
     y += 6; doc.text(L0, y, 'Bäume je Stufe bzw. Klasse', { bold: true, size: 11 }); y += 14;
-    e.jeStufe.forEach((x) => zeile(`${x.stufe} (${F4.KLASSE_NAME[x.klasse]})`, `${x.anzahl} Bäume, ${fmt(x.m3, 3)} m³`));
-    zeile('über 50 cm (gemessen)', `${e.bhd.length} Bäume${e.bhd.length ? `, BHD ${e.bhd.map((b) => fmt(b, 0)).join(', ')} cm` : ''}, ${fmt(e.jeKlasse.find((x) => x.klasse === 'dick').m3, 3)} m³`);
+    e.jeStufe.forEach((x) => zeile(`${x.stufe} (${EH.KLASSE_NAME[x.klasse]})`, `${x.anzahl} Bäume, ${fmt(x.m3, 3)} Vfm`));
+    zeile('über 50 cm (gemessen)', `${e.bhd.length} Bäume${e.bhd.length ? `, BHD ${e.bhd.map((b) => fmt(b, 0)).join(', ')} cm` : ''}, ${fmt(e.jeKlasse.find((x) => x.klasse === 'dick').m3, 3)} Vfm`);
     y += 4;
-    doc.text(L0, y, 'Gezählt ist eine vorsichtige Schätzung. Das tatsächlich geerntete Volumen liegt meist etwas darunter.', { size: 8.5, bold: true }); y += 16;
+    doc.text(L0, y, 'Die gezählte Menge ist bewusst vorsichtig. Tatsächlich entnommen werden erfahrungsgemäß etwa 70–75 % des Gezählten.', { size: 8.5, bold: true }); y += 16;
     // Karte: Fläche, Rasterpunkte, GPS-Spur
     if (y > 520) { doc.neueSeite(); y = 50; }
     const alle = [...st.sel.ring, ...st.spur.map((q) => [q[0], q[1]])];
@@ -1709,7 +1772,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     // Bäume
     doc.neueSeite(); y = 50;
     doc.text(L0, y, 'Ausgezeichnete Bäume', { bold: true, size: 11 }); y += 16;
-    z.baeume.forEach((b, i) => { if (y > 800) { doc.neueSeite(); y = 50; } doc.text(L0, y, `${i + 1}. Punkt ${b.punkt ?? '–'} · ${b.klasse === 'dick' || b.stufe == null ? `${F4.KLASSE_NAME[b.klasse]}, BHD ${fmt(b.bhd, 0)} cm` : `${pl.stufen[b.stufe]?.name}${b.bhd ? `, gemessen ${fmt(b.bhd, 0)} cm` : ''} (${F4.KLASSE_NAME[b.klasse]})`} · ${fmt(b.v, 3)} m³ · ${new Date(b.t).toLocaleString('de-DE')}`, { size: 8.5 }); y += 11; });
+    z.baeume.forEach((b, i) => { if (y > 800) { doc.neueSeite(); y = 50; } doc.text(L0, y, `${i + 1}. Punkt ${b.punkt ?? '–'} · ${b.klasse === 'dick' || b.stufe == null ? `${EH.KLASSE_NAME[b.klasse]}, BHD ${fmt(b.bhd, 0)} cm` : `${pl.stufen[b.stufe]?.name}${b.bhd ? `, gemessen ${fmt(b.bhd, 0)} cm` : ''} (${EH.KLASSE_NAME[b.klasse]})`} · ${fmt(b.v, 3)} Vfm · ${new Date(b.t).toLocaleString('de-DE')}`, { size: 8.5 }); y += 11; });
     return doc.blob();
   }
   function alsJpeg(blob) {

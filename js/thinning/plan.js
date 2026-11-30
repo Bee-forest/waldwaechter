@@ -131,8 +131,8 @@ export function computePlanMethode(sel, p, wald = null) {
   };
 }
 
-// ---------- Fassung 4: Mengenzähler (siehe f4.js) ----------
-import { parameter, planung as planungF4, rasterAbstand } from './f4.js';
+// ---------- Entscheidungshilfe (Masterarbeit Kap. 6/7): Mengenzähler, siehe eh.js ----------
+import { planung as planungEH, rasterAbstand, RASTER, VERSION as VERSION_EH } from './eh.js';
 
 /** Fläche (ha) der Auswahl: amtlich, Waldanteil oder geometrisch */
 export function flaecheDerAuswahl(sel, wald = null) {
@@ -146,9 +146,8 @@ export function flaecheDerAuswahl(sel, wald = null) {
 }
 
 /** Rasterpunkte nach Fassung 4: quadratisches Raster, zufälliger Versatz 0–Abstand in x und y, Schlangenlinie, nur Punkte im Polygon */
-export function rasterF4(sel, wald, offsetRel, sz = null) {
+export function rasterEH(sel, wald, offsetRel, sz = null) {
   const { sh, polys, clip } = flaecheDerAuswahl(sel, wald);
-  const R = parameter().raster;
   const punkteBei = (abstand) => {
     let g = generateGrid(sh.ring, abstand, { offset: offsetRel.map((v) => v * abstand), polys });
     if (clip) g = g.filter((pt) => inPolys(pt, clip));
@@ -196,20 +195,20 @@ export function gassenInAuswahl(sel) {
   return { anzahl, laengeM: laenge, ha: m2 / 10000 };
 }
 
-export function computePlanF4(sel, f, wald = null) {
+export function computePlanEH(sel, f, wald = null) {
   const { flaeche, ha, geoHa, sh, clip } = flaecheDerAuswahl(sel, wald);
   f.eingriffNr ??= 1;
   // Versatz in x und y zufällig zwischen 0 und Rasterabstand, je Eingriff neu – einmal gewählt bleibt er für diesen Eingriff fest
   f.offset ??= [Math.random(), Math.random()];
-  const r = rasterF4(sel, wald, f.offset, f.sz);
+  const r = rasterEH(sel, wald, f.offset, f.sz);
   // Rückegassen: dort stehen keine Bäume – ihre Fläche wird von der Bestandsfläche abgezogen (abschaltbar)
   const gassen = gassenInAuswahl(sel);
   const abzug = f.gassenAbzug !== false && gassen.ha > 0 ? Math.min(gassen.ha, ha * 0.5) : 0;
-  const pl = planungF4({ art: f.art, nadel: f.nadel, ho: f.ho, b: f.b, sz: f.sz, flaecheHa: ha - abzug, eingriffNr: f.eingriffNr, bisherGezaehltHa: f.bisherGezaehltHa || 0 });
-  const R = parameter().raster;
+  const pl = planungEH({ art: f.art, ho: f.ho, b: f.b, sz: f.sz, schichtung: f.schichtung, flaecheHa: ha - abzug, eingriffNr: f.eingriffNr, bisherGezaehltHa: f.bisherGezaehltHa || 0,
+    zielmengeVorgabe: f.eingriffNr > 1 ? f.zielmengeJahrzehnt ?? null : null, alter: f.alter, hg: f.hg, G: f.G, V: f.V });
   return {
-    methode: 'f4',
-    version: parameter().version,
+    methode: 'eh',
+    version: VERSION_EH,
     areaHa: ha,
     areaAmtlich: !clip && sh.flaecheHa != null && wald?.status !== 'teil',
     flaecheGesamtHa: flaeche,
@@ -218,9 +217,8 @@ export function computePlanF4(sel, f, wald = null) {
     planung: pl,
     gassen: { ...gassen, abzugHa: abzug, aktiv: f.gassenAbzug !== false },
     eingriffe: { nr: f.eingriffNr, anzahl: pl.eingriffe, abstandJahre: pl.abstandJahre },
-    raster: r.abstand, rasterVerkleinert: r.verkleinert, kreis: R.pruefkreis_m, ausweichen: R.ausweich_m,
+    raster: r.abstand, rasterVerkleinert: r.verkleinert, kreis: RASTER.pruefkreis, ausweichen: RASTER.ausweichen,
     offset: f.offset,
     points: r.grid.map((at, i) => ({ id: i + 1, at, status: 'open' })),
-    auswahl: parameter().auswahl_rangfolge_baumart,
   };
 }

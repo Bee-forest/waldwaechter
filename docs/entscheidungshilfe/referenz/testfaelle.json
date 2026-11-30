@@ -1,0 +1,1533 @@
+{
+ "_info": "Jede Portierung muss diese Werte auf ±0,01 reproduzieren (Einzelrechnung mit gerundeten Eingaben neu gerechnet).",
+ "faelle": [
+  {
+   "typ": "einzelrechnung",
+   "name": "Rechenbeispiel 6.5 Teil B",
+   "eingabe": {
+    "baumart": "Fichte",
+    "alter": 70,
+    "hg": 26.1,
+    "ho": 28.5,
+    "G": 33.0,
+    "szenario": 2,
+    "V": 430
+   },
+   "erwartet": {
+    "u": 0.235,
+    "G_ET": 45.512,
+    "B": 0.7251,
+    "f_BA": 0.7251,
+    "Z10": 110.5027,
+    "LW": 34.3634,
+    "V": 430,
+    "zielmenge": 63.671
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "Rechenbeispiel 6.5 Teil A",
+   "eingabe": {
+    "baumart": "Fichte",
+    "ho": 27.5,
+    "B": 0.75,
+    "szenario": 2
+   },
+   "erwartet": {
+    "zielmenge": 55.8
+   }
+  },
+  {
+   "typ": "eingriffe",
+   "eingabe": {
+    "zielmenge": 55.8
+   },
+   "erwartet": {
+    "anzahl": 2,
+    "abstand_jahre": 5.0,
+    "menge_1": 27.9
+   }
+  },
+  {
+   "typ": "eingriffe",
+   "eingabe": {
+    "zielmenge": 33.0
+   },
+   "erwartet": {
+    "anzahl": 1,
+    "abstand_jahre": 10.0,
+    "menge_1": 33.0
+   }
+  },
+  {
+   "typ": "folgeeingriff",
+   "eingabe": {
+    "zielmenge": 55.8,
+    "bisher_gezaehlt": 26.8,
+    "verbleibende_eingriffe": 1
+   },
+   "erwartet": {
+    "menge": 29.0
+   }
+  },
+  {
+   "typ": "zaehlvolumen",
+   "name": "Tabelle 6.4.3",
+   "eingabe": {
+    "baumart": "Fichte",
+    "alter": 70,
+    "hg": 26.1
+   },
+   "erwartet": {
+    "stufen": [
+     0.1383,
+     0.5818,
+     1.3658,
+     3.0901
+    ],
+    "bhd55": 3.739,
+    "bhd70": 6.0565
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 752",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "alter": 196.7,
+    "hg": 34.6,
+    "ho": 33.75,
+    "G": 23.592,
+    "szenario": 1,
+    "V": 453.79
+   },
+   "erwartet": {
+    "u": 0.0412,
+    "G_ET": 27.7777,
+    "B": 0.8493,
+    "f_BA": 0.9696,
+    "Z10": 39.5255,
+    "LW": 25,
+    "V": 453.79,
+    "zielmenge": 41.0293
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 752",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "ho": 33.75,
+    "B": 0.7634,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 50.4
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 1415",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 118.76,
+    "hg": 29.38,
+    "ho": 29.42,
+    "G": 25.85,
+    "szenario": 3,
+    "V": 335.69
+   },
+   "erwartet": {
+    "u": 0.6004,
+    "G_ET": 30.4992,
+    "B": 0.8476,
+    "f_BA": 0.9238,
+    "Z10": 78.6574,
+    "LW": 25.0445,
+    "V": 335.69,
+    "zielmenge": 39.3287
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 1415",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 29.42,
+    "B": 0.9077,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 52.2
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 2435",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "alter": 89.8,
+    "hg": 25.37,
+    "ho": 26.38,
+    "G": 16.497,
+    "szenario": 2,
+    "V": 185.23
+   },
+   "erwartet": {
+    "u": 0.3318,
+    "G_ET": 38.0891,
+    "B": 0.4331,
+    "f_BA": 0.4831,
+    "Z10": 33.606,
+    "LW": 31.835,
+    "V": 185.23,
+    "zielmenge": 10.4488
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 2435",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "ho": 26.38,
+    "B": 0.5502,
+    "szenario": 2
+   },
+   "erwartet": {
+    "zielmenge": 27.1
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 706",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 183.7,
+    "hg": 31.45,
+    "ho": 34.27,
+    "G": 26.839,
+    "szenario": 1,
+    "V": 430.74
+   },
+   "erwartet": {
+    "u": 0.6693,
+    "G_ET": 32.0521,
+    "B": 0.8374,
+    "f_BA": 0.9187,
+    "Z10": 62.3553,
+    "LW": 25.0207,
+    "V": 430.74,
+    "zielmenge": 55.0
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 706",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 34.27,
+    "B": 0.7432,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 51.6
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 3044",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "alter": 66.6,
+    "hg": 11.45,
+    "ho": 12.83,
+    "G": 27.267,
+    "szenario": 3,
+    "V": 159.18
+   },
+   "erwartet": {
+    "u": 0.8522,
+    "G_ET": 26.9809,
+    "B": 1.0106,
+    "f_BA": 1.0053,
+    "Z10": 45.8534,
+    "LW": 27.5955,
+    "V": 159.18,
+    "zielmenge": 22.6538
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 3044",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "ho": 12.83,
+    "B": 1.1117,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 58.9
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 2654",
+   "eingabe": {
+    "baumart": "Bergahorn",
+    "alter": 192.27,
+    "hg": 31.87,
+    "ho": 32.55,
+    "G": 13.049,
+    "szenario": 1,
+    "V": 237.95
+   },
+   "erwartet": {
+    "u": 0.0,
+    "G_ET": 29.4,
+    "B": 0.4438,
+    "f_BA": 0.4438,
+    "Z10": 12.4276,
+    "LW": 22.5475,
+    "V": 237.95,
+    "zielmenge": 7.9115
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 2654",
+   "eingabe": {
+    "baumart": "Bergahorn",
+    "ho": 32.55,
+    "B": 0.3976,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 30.9
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 3360",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 83.0,
+    "hg": 22.84,
+    "ho": 22.84,
+    "G": 24.734,
+    "szenario": 3,
+    "V": 234.44
+   },
+   "erwartet": {
+    "u": 0.6056,
+    "G_ET": 26.0733,
+    "B": 0.9486,
+    "f_BA": 0.9743,
+    "Z10": 92.6878,
+    "LW": 24.2678,
+    "V": 234.44,
+    "zielmenge": 46.3439
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 3360",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 22.84,
+    "B": 1.0377,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 52.3
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 1445",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 138.59,
+    "hg": 31.34,
+    "ho": 30.36,
+    "G": 34.251,
+    "szenario": 2,
+    "V": 461.1
+   },
+   "erwartet": {
+    "u": 0.6148,
+    "G_ET": 31.7664,
+    "B": 1.0782,
+    "f_BA": 1.0313,
+    "Z10": 79.6295,
+    "LW": 25.0613,
+    "V": 461.1,
+    "zielmenge": 55.0
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 1445",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 30.36,
+    "B": 1.0754,
+    "szenario": 2
+   },
+   "erwartet": {
+    "zielmenge": 55.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 1569",
+   "eingabe": {
+    "baumart": "Douglasie",
+    "alter": 134.9,
+    "hg": 43.71,
+    "ho": 42.2,
+    "G": 45.666,
+    "szenario": 1,
+    "V": 790.84
+   },
+   "erwartet": {
+    "u": 0.0088,
+    "G_ET": 52.4135,
+    "B": 0.8713,
+    "f_BA": 1.0,
+    "Z10": 136.3824,
+    "LW": 32,
+    "V": 790.84,
+    "zielmenge": 80.0
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 1569",
+   "eingabe": {
+    "baumart": "Douglasie",
+    "ho": 42.2,
+    "B": 0.9101,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 80.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 1448",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 184.97,
+    "hg": 24.22,
+    "ho": 26.79,
+    "G": 22.604,
+    "szenario": 3,
+    "V": 256.79
+   },
+   "erwartet": {
+    "u": 1.0,
+    "G_ET": 30.1,
+    "B": 0.751,
+    "f_BA": 0.8657,
+    "Z10": 40.6867,
+    "LW": 24.8967,
+    "V": 256.79,
+    "zielmenge": 18.4699
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 1448",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 26.79,
+    "B": 0.7274,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 39.3
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 2408",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "alter": 215.6,
+    "hg": 30.74,
+    "ho": 30.79,
+    "G": 21.673,
+    "szenario": 1,
+    "V": 369.86
+   },
+   "erwartet": {
+    "u": 0.3304,
+    "G_ET": 26.2157,
+    "B": 0.8267,
+    "f_BA": 0.956,
+    "Z10": 30.6762,
+    "LW": 25,
+    "V": 369.86,
+    "zielmenge": 29.2531
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 2408",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "ho": 30.79,
+    "B": 0.737,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 50.4
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 88",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "alter": 40.2,
+    "hg": 16.45,
+    "ho": 18.65,
+    "G": 32.879,
+    "szenario": 3,
+    "V": 265.19
+   },
+   "erwartet": {
+    "u": 0.2087,
+    "G_ET": 33.1909,
+    "B": 0.9906,
+    "f_BA": 0.9944,
+    "Z10": 123.8708,
+    "LW": 32.525,
+    "V": 265.19,
+    "zielmenge": 61.9354
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 88",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "ho": 18.65,
+    "B": 1.0378,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 46.9
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 2587",
+   "eingabe": {
+    "baumart": "Europäische Lärche",
+    "alter": 195.44,
+    "hg": 29.11,
+    "ho": 28.81,
+    "G": 14.109,
+    "szenario": 2,
+    "V": 189.69
+   },
+   "erwartet": {
+    "u": 0.8357,
+    "G_ET": 29.28,
+    "B": 0.4819,
+    "f_BA": 0.5464,
+    "Z10": 9.4609,
+    "LW": 30.706,
+    "V": 189.69,
+    "zielmenge": 2.6083
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 2587",
+   "eingabe": {
+    "baumart": "Europäische Lärche",
+    "ho": 28.81,
+    "B": 0.4671,
+    "szenario": 2
+   },
+   "erwartet": {
+    "zielmenge": 17.9
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 1083",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 259.64,
+    "hg": 27.26,
+    "ho": 30.61,
+    "G": 35.061,
+    "szenario": 1,
+    "V": 511.79
+   },
+   "erwartet": {
+    "u": 0.8927,
+    "G_ET": 30.7008,
+    "B": 1.142,
+    "f_BA": 1.04,
+    "Z10": 55.1287,
+    "LW": 25.0633,
+    "V": 511.79,
+    "zielmenge": 55.0
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 1083",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 30.61,
+    "B": 1.1062,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 55.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 2278",
+   "eingabe": {
+    "baumart": "Fichte",
+    "alter": 125.7,
+    "hg": 33.25,
+    "ho": 32.88,
+    "G": 15.979,
+    "szenario": 2,
+    "V": 240.33
+   },
+   "erwartet": {
+    "u": 0.3493,
+    "G_ET": 50.0471,
+    "B": 0.3193,
+    "f_BA": 0.4,
+    "Z10": 32.6941,
+    "LW": 32,
+    "V": 240.33,
+    "zielmenge": 9.7954
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 2278",
+   "eingabe": {
+    "baumart": "Fichte",
+    "ho": 32.88,
+    "B": 0.397,
+    "szenario": 2
+   },
+   "erwartet": {
+    "zielmenge": 20.6
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 3488",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "alter": 153.2,
+    "hg": 22.01,
+    "ho": 24.44,
+    "G": 41.91,
+    "szenario": 3,
+    "V": 395.84
+   },
+   "erwartet": {
+    "u": 0.6483,
+    "G_ET": 31.3891,
+    "B": 1.3352,
+    "f_BA": 1.05,
+    "Z10": 35.2848,
+    "LW": 32.5387,
+    "V": 395.84,
+    "zielmenge": 80.0
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 3488",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "ho": 24.44,
+    "B": 1.2195,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 80.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 3302",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "alter": 97.9,
+    "hg": 24.04,
+    "ho": 24.43,
+    "G": 22.14,
+    "szenario": 3,
+    "V": 219.36
+   },
+   "erwartet": {
+    "u": 0.4413,
+    "G_ET": 36.1482,
+    "B": 0.6125,
+    "f_BA": 0.6925,
+    "Z10": 40.0832,
+    "LW": 32.5417,
+    "V": 219.36,
+    "zielmenge": 13.6355
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 3302",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "ho": 24.43,
+    "B": 0.6442,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 22.8
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 1891",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "alter": 158.8,
+    "hg": 36.94,
+    "ho": 36.5,
+    "G": 22.613,
+    "szenario": 1,
+    "V": 352.14
+   },
+   "erwartet": {
+    "u": 0.0026,
+    "G_ET": 42.9543,
+    "B": 0.5264,
+    "f_BA": 0.5991,
+    "Z10": 38.8722,
+    "LW": 28.0243,
+    "V": 352.14,
+    "zielmenge": 34.5029
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 1891",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "ho": 36.5,
+    "B": 0.7245,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 75.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 738",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 114.2,
+    "hg": 34.78,
+    "ho": 31.11,
+    "G": 15.283,
+    "szenario": 2,
+    "V": 245.5
+   },
+   "erwartet": {
+    "u": 0.2426,
+    "G_ET": 31.8554,
+    "B": 0.4798,
+    "f_BA": 0.6638,
+    "Z10": 73.5842,
+    "LW": 25.0647,
+    "V": 245.5,
+    "zielmenge": 26.9204
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 738",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 31.11,
+    "B": 0.5385,
+    "szenario": 2
+   },
+   "erwartet": {
+    "zielmenge": 33.1
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 245",
+   "eingabe": {
+    "baumart": "Weißtanne",
+    "alter": 90.7,
+    "hg": 28.93,
+    "ho": 30.48,
+    "G": 38.62,
+    "szenario": 2,
+    "V": 504.86
+   },
+   "erwartet": {
+    "u": 0.3351,
+    "G_ET": 48.022,
+    "B": 0.8042,
+    "f_BA": 0.8042,
+    "Z10": 91.8734,
+    "LW": 33.1073,
+    "V": 504.86,
+    "zielmenge": 72.065
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 245",
+   "eingabe": {
+    "baumart": "Weißtanne",
+    "ho": 30.48,
+    "B": 0.9011,
+    "szenario": 2
+   },
+   "erwartet": {
+    "zielmenge": 80.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 2212",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "alter": 154.5,
+    "hg": 34.81,
+    "ho": 34.82,
+    "G": 22.668,
+    "szenario": 1,
+    "V": 384.84
+   },
+   "erwartet": {
+    "u": 0.0946,
+    "G_ET": 41.3386,
+    "B": 0.5483,
+    "f_BA": 0.6232,
+    "Z10": 37.9122,
+    "LW": 28.2229,
+    "V": 384.84,
+    "zielmenge": 33.4953
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 2212",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "ho": 34.82,
+    "B": 0.749,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 75.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 2952",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 199.35,
+    "hg": 32.57,
+    "ho": 30.21,
+    "G": 13.856,
+    "szenario": 1,
+    "V": 236.75
+   },
+   "erwartet": {
+    "u": 0.6109,
+    "G_ET": 32.3787,
+    "B": 0.4279,
+    "f_BA": 0.6223,
+    "Z10": 44.1945,
+    "LW": 25.0596,
+    "V": 236.75,
+    "zielmenge": 26.8797
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 2952",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 30.21,
+    "B": 0.4662,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 30.9
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 749",
+   "eingabe": {
+    "baumart": "Stieleiche",
+    "alter": 53.2,
+    "hg": 17.0,
+    "ho": 21.84,
+    "G": 14.646,
+    "szenario": 3,
+    "V": 135.96
+   },
+   "erwartet": {
+    "u": 0.1209,
+    "G_ET": 21.5663,
+    "B": 0.6791,
+    "f_BA": 0.8791,
+    "Z10": 75.8253,
+    "LW": 25.7768,
+    "V": 135.96,
+    "zielmenge": 21.5414
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 749",
+   "eingabe": {
+    "baumart": "Stieleiche",
+    "ho": 21.84,
+    "B": 0.4877,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 7.3
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 2007",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "alter": 206.8,
+    "hg": 30.46,
+    "ho": 30.03,
+    "G": 19.605,
+    "szenario": 1,
+    "V": 329.17
+   },
+   "erwartet": {
+    "u": 0.3524,
+    "G_ET": 26.1086,
+    "B": 0.7509,
+    "f_BA": 0.9204,
+    "Z10": 29.136,
+    "LW": 25,
+    "V": 329.17,
+    "zielmenge": 25.1333
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 2007",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "ho": 30.03,
+    "B": 0.7011,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 50.4
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 984",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 188.6,
+    "hg": 37.21,
+    "ho": 33.17,
+    "G": 16.784,
+    "szenario": 1,
+    "V": 298.86
+   },
+   "erwartet": {
+    "u": 0.369,
+    "G_ET": 33.7335,
+    "B": 0.4975,
+    "f_BA": 0.678,
+    "Z10": 59.2487,
+    "LW": 25.0426,
+    "V": 298.86,
+    "zielmenge": 34.2064
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 984",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 33.17,
+    "B": 0.5256,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 37.8
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 2729",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 200.9,
+    "hg": 33.77,
+    "ho": 35.28,
+    "G": 27.199,
+    "szenario": 1,
+    "V": 468.65
+   },
+   "erwartet": {
+    "u": 0.5484,
+    "G_ET": 32.7287,
+    "B": 0.831,
+    "f_BA": 0.9155,
+    "Z10": 69.1333,
+    "LW": 25.0004,
+    "V": 468.65,
+    "zielmenge": 55.0
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 2729",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 35.28,
+    "B": 0.7633,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 51.6
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 2243",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 182.2,
+    "hg": 33.12,
+    "ho": 34.25,
+    "G": 30.048,
+    "szenario": 1,
+    "V": 524.43
+   },
+   "erwartet": {
+    "u": 0.5823,
+    "G_ET": 32.5392,
+    "B": 0.9234,
+    "f_BA": 0.9617,
+    "Z10": 70.2777,
+    "LW": 25.0211,
+    "V": 524.43,
+    "zielmenge": 55.0
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 2243",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 34.25,
+    "B": 1.0187,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 55.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 1442",
+   "eingabe": {
+    "baumart": "Fichte",
+    "alter": 181.06,
+    "hg": 31.79,
+    "ho": 27.8,
+    "G": 15.129,
+    "szenario": 1,
+    "V": 201.68
+   },
+   "erwartet": {
+    "u": 0.5633,
+    "G_ET": 48.1913,
+    "B": 0.3139,
+    "f_BA": 0.4,
+    "Z10": 34.2275,
+    "LW": 34.8084,
+    "V": 201.68,
+    "zielmenge": 16.3642
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 1442",
+   "eingabe": {
+    "baumart": "Fichte",
+    "ho": 27.8,
+    "B": 0.5179,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 55.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 1700",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "alter": 157.8,
+    "hg": 35.81,
+    "ho": 36.86,
+    "G": 32.776,
+    "szenario": 1,
+    "V": 537.87
+   },
+   "erwartet": {
+    "u": 0.0515,
+    "G_ET": 42.0933,
+    "B": 0.7787,
+    "f_BA": 0.8429,
+    "Z10": 52.8792,
+    "LW": 28.0306,
+    "V": 537.87,
+    "zielmenge": 77.8651
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 1700",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "ho": 36.86,
+    "B": 1.0325,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 80.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 1079",
+   "eingabe": {
+    "baumart": "Fichte",
+    "alter": 153.66,
+    "hg": 33.51,
+    "ho": 33.54,
+    "G": 53.54899999999999,
+    "szenario": 2,
+    "V": 731.26
+   },
+   "erwartet": {
+    "u": 0.3301,
+    "G_ET": 50.2306,
+    "B": 1.0661,
+    "f_BA": 1.0,
+    "Z10": 80.0529,
+    "LW": 32,
+    "V": 731.26,
+    "zielmenge": 80.0
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 1079",
+   "eingabe": {
+    "baumart": "Fichte",
+    "ho": 33.54,
+    "B": 1.2459,
+    "szenario": 2
+   },
+   "erwartet": {
+    "zielmenge": 80.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 1716",
+   "eingabe": {
+    "baumart": "Fichte",
+    "alter": 59.9,
+    "hg": 17.29,
+    "ho": 20.23,
+    "G": 32.761,
+    "szenario": 3,
+    "V": 295.92
+   },
+   "erwartet": {
+    "u": 0.5643,
+    "G_ET": 31.9373,
+    "B": 1.0258,
+    "f_BA": 1.0,
+    "Z10": 148.7157,
+    "LW": 31.8009,
+    "V": 295.92,
+    "zielmenge": 74.3578
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 1716",
+   "eingabe": {
+    "baumart": "Fichte",
+    "ho": 20.23,
+    "B": 0.9316,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 72.4
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 3121",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "alter": 76.3,
+    "hg": 18.33,
+    "ho": 19.72,
+    "G": 8.411,
+    "szenario": 3,
+    "V": 78.68
+   },
+   "erwartet": {
+    "u": 0.5116,
+    "G_ET": 22.6642,
+    "B": 0.3711,
+    "f_BA": 0.5,
+    "Z10": 30.6953,
+    "LW": 24.4847,
+    "V": 78.68,
+    "zielmenge": 5.2722
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 3121",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "ho": 19.72,
+    "B": 0.3564,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 7.3
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 528",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "alter": 159.5,
+    "hg": 33.42,
+    "ho": 33.32,
+    "G": 19.167,
+    "szenario": 1,
+    "V": 299.17
+   },
+   "erwartet": {
+    "u": 0.1521,
+    "G_ET": 40.3909,
+    "B": 0.4745,
+    "f_BA": 0.5369,
+    "Z10": 31.3061,
+    "LW": 28.6561,
+    "V": 299.17,
+    "zielmenge": 23.0334
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 528",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "ho": 33.32,
+    "B": 0.5916,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 54.3
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 572",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "alter": 197.8,
+    "hg": 33.56,
+    "ho": 34.0,
+    "G": 30.442,
+    "szenario": 1,
+    "V": 562.65
+   },
+   "erwartet": {
+    "u": 0.1197,
+    "G_ET": 27.3536,
+    "B": 1.1129,
+    "f_BA": 1.0,
+    "Z10": 38.4087,
+    "LW": 25,
+    "V": 562.65,
+    "zielmenge": 55.0
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 572",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "ho": 34.0,
+    "B": 0.9807,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 55.0
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 2327",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "alter": 91.4,
+    "hg": 18.27,
+    "ho": 19.88,
+    "G": 19.743,
+    "szenario": 3,
+    "V": 168.86
+   },
+   "erwartet": {
+    "u": 0.674,
+    "G_ET": 31.8658,
+    "B": 0.6196,
+    "f_BA": 0.6996,
+    "Z10": 33.1389,
+    "LW": 32.8691,
+    "V": 168.86,
+    "zielmenge": 9.9525
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 2327",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "ho": 19.88,
+    "B": 0.6175,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 22.8
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 1381",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 226.09,
+    "hg": 31.22,
+    "ho": 28.77,
+    "G": 14.441,
+    "szenario": 1,
+    "V": 227.92
+   },
+   "erwartet": {
+    "u": 0.6812,
+    "G_ET": 31.985,
+    "B": 0.4515,
+    "f_BA": 0.6412,
+    "Z10": 43.1524,
+    "LW": 25.0231,
+    "V": 227.92,
+    "zielmenge": 27.3938
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 1381",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 28.77,
+    "B": 0.5088,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 37.8
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 653",
+   "eingabe": {
+    "baumart": "Stieleiche",
+    "alter": 99.9,
+    "hg": 23.31,
+    "ho": 24.47,
+    "G": 19.441,
+    "szenario": 3,
+    "V": 221.56
+   },
+   "erwartet": {
+    "u": 0.341,
+    "G_ET": 24.7685,
+    "B": 0.7849,
+    "f_BA": 0.934,
+    "Z10": 56.7548,
+    "LW": 25.2182,
+    "V": 221.56,
+    "zielmenge": 21.8764
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 653",
+   "eingabe": {
+    "baumart": "Stieleiche",
+    "ho": 24.47,
+    "B": 0.7755,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 19.4
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 413",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "alter": 72.5,
+    "hg": 18.11,
+    "ho": 22.06,
+    "G": 25.383,
+    "szenario": 3,
+    "V": 246.69
+   },
+   "erwartet": {
+    "u": 0.4544,
+    "G_ET": 22.514,
+    "B": 1.1274,
+    "f_BA": 1.0,
+    "Z10": 65.6867,
+    "LW": 25.8463,
+    "V": 246.69,
+    "zielmenge": 32.2546
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 413",
+   "eingabe": {
+    "baumart": "Traubeneiche",
+    "ho": 22.06,
+    "B": 1.1821,
+    "szenario": 3
+   },
+   "erwartet": {
+    "zielmenge": 29.5
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 96",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "alter": 156.6,
+    "hg": 37.48,
+    "ho": 34.56,
+    "G": 17.671,
+    "szenario": 1,
+    "V": 286.23
+   },
+   "erwartet": {
+    "u": 0.0,
+    "G_ET": 43.0,
+    "B": 0.411,
+    "f_BA": 0.4542,
+    "Z10": 29.5256,
+    "LW": 28.2829,
+    "V": 286.23,
+    "zielmenge": 20.2922
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 96",
+   "eingabe": {
+    "baumart": "Kiefer",
+    "ho": 34.56,
+    "B": 0.5816,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 54.3
+   }
+  },
+  {
+   "typ": "einzelrechnung",
+   "name": "KI-Bestand 3334",
+   "eingabe": {
+    "baumart": "Buche",
+    "alter": 174.6,
+    "hg": 32.63,
+    "ho": 30.48,
+    "G": 13.731,
+    "szenario": 1,
+    "V": 226.52
+   },
+   "erwartet": {
+    "u": 0.6078,
+    "G_ET": 32.3963,
+    "B": 0.4238,
+    "f_BA": 0.6191,
+    "Z10": 44.1014,
+    "LW": 25.0624,
+    "V": 226.52,
+    "zielmenge": 26.5782
+   }
+  },
+  {
+   "typ": "feldtabelle",
+   "name": "KI-Bestand 3334",
+   "eingabe": {
+    "baumart": "Buche",
+    "ho": 30.48,
+    "B": 0.4854,
+    "szenario": 1
+   },
+   "erwartet": {
+    "zielmenge": 30.9
+   }
+  }
+ ]
+}

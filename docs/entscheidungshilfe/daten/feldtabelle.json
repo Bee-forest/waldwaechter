@@ -1,0 +1,2273 @@
+{
+ "_info": "Zielmenge je Jahrzehnt in Vfm/ha (Kapitel 6.3.5). Höhenklasse = Oberhöhe ho: <25 m, 25-30 m, >=30 m. B°-Stufe: <0,5 | 0,5 | 0,6 | … | 1,1 | >=1,2 (Stufe 0,7 = 0,70–0,79).",
+ "felder": [
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 35.7
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 19.5
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 16.2
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 53.4
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 29.1
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 24.3
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 65.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 40.7
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 33.9
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 75.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 54.1
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 45.1
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 69.6
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 58.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 72.4
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 77.4
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 77.4
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 36.8
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 20.1
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 16.7
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 30.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 25.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 65.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 41.9
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 34.9
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 75.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 55.8
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 46.5
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 67.5
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 56.3
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 77.4
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 77.4
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 37.7
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 20.6
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 17.2
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 30.8
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 25.6
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 65.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 42.9
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 35.8
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 75.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 68.3
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 68.3
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Fi/Ta/Dgl",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 24.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 13.1
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 10.9
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 36.4
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 19.8
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 16.5
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 50.2
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 27.4
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 22.8
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 62.3
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 35.5
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 29.6
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 70.8
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 44.1
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 36.8
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 77.1
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 52.8
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 44.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 56.2
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 46.9
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 61.9
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 58.9
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 32.8
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 17.9
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 14.9
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 45.8
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 27.1
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 22.6
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 57.8
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 37.4
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 31.1
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 70.3
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 48.2
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 40.2
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 78.1
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 54.1
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 45.1
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 76.5
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 76.5
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 35.9
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 19.6
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 16.3
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 54.3
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 29.6
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 24.7
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 65.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 40.9
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 34.1
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 75.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 56.4
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 56.4
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Ki/Lä",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 80.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 30.9
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 17.1
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 14.2
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 37.8
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 23.5
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 19.6
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 44.7
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 30.7
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 25.6
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 51.6
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 38.5
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 32.1
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 46.7
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 38.9
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 45.8
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 52.3
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 30.9
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 20.9
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 17.4
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 37.8
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 28.8
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 24.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 44.7
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 37.5
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 31.3
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 51.6
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 47.1
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 39.3
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 54.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 47.6
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 52.2
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 30.9
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 24.1
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 20.1
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 37.8
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 33.1
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 27.6
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 44.7
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 43.2
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 36.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 51.6
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 51.6
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 45.2
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 54.2
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Bu/Laub",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 16.1
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 8.8
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 7.3
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 24.8
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 13.5
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 11.3
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 34.2
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 18.6
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 15.5
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 42.7
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 23.3
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 19.4
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 51.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 27.8
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 23.2
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 32.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 26.7
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 35.4
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 29.5
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 35.4
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 29.5
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 48.2
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "<25",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 47.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 16.8
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 9.1
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 7.6
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 25.8
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 14.1
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 11.7
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 35.5
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 19.4
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 16.1
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 44.3
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 24.2
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 20.2
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 53.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 28.9
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 24.1
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 33.3
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 27.7
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 33.9
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 31.8
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": "25-30",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 1,
+   "zielmenge": 19.1
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 2,
+   "zielmenge": 10.4
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "<0,5",
+   "szenario": 3,
+   "zielmenge": 8.7
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 1,
+   "zielmenge": 29.4
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 2,
+   "zielmenge": 16.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,5",
+   "szenario": 3,
+   "zielmenge": 13.3
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 1,
+   "zielmenge": 40.4
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 2,
+   "zielmenge": 22.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,6",
+   "szenario": 3,
+   "zielmenge": 18.4
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 1,
+   "zielmenge": 50.4
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 2,
+   "zielmenge": 27.5
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,7",
+   "szenario": 3,
+   "zielmenge": 22.9
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 2,
+   "zielmenge": 32.9
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,8",
+   "szenario": 3,
+   "zielmenge": 27.4
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 2,
+   "zielmenge": 36.2
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "0,9",
+   "szenario": 3,
+   "zielmenge": 30.1
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,0",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": "1,1",
+   "szenario": 3,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 1,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 2,
+   "zielmenge": 55.0
+  },
+  {
+   "gruppe": "Eiche",
+   "hoehenklasse": ">=30",
+   "bstufe": ">=1,2",
+   "szenario": 3,
+   "zielmenge": 55.0
+  }
+ ]
+}

@@ -1,20 +1,46 @@
-z13  256px: Median 0.79 s, max 1.98 s, je Fläche einer 256er-Kachel 0.79 s, 15 KB
-z13  512px: Median 0.88 s, max 0.97 s, je Fläche einer 256er-Kachel 0.22 s, 59 KB
-z13 1024px: Median 2.03 s, max 2.07 s, je Fläche einer 256er-Kachel 0.13 s, 230 KB
-z15  256px: Median 0.62 s, max 0.75 s, je Fläche einer 256er-Kachel 0.62 s, 19 KB
-z15  512px: Median 0.89 s, max 0.93 s, je Fläche einer 256er-Kachel 0.22 s, 68 KB
-z15 1024px: Median 1.66 s, max 1.99 s, je Fläche einer 256er-Kachel 0.10 s, 244 KB
-z17  256px: Median 0.61 s, max 0.91 s, je Fläche einer 256er-Kachel 0.61 s, 17 KB
-z17  512px: Median 0.67 s, max 0.91 s, je Fläche einer 256er-Kachel 0.17 s, 63 KB
-z17 1024px: Median 1.27 s, max 1.33 s, je Fläche einer 256er-Kachel 0.08 s, 253 KB
-z19  256px: Median 0.59 s, max 0.88 s, je Fläche einer 256er-Kachel 0.59 s, 12 KB
-z19  512px: Median 0.73 s, max 0.83 s, je Fläche einer 256er-Kachel 0.18 s, 46 KB
-z19 1024px: Median 1.12 s, max 1.30 s, je Fläche einer 256er-Kachel 0.07 s, 183 KB
+z13  256px: Median 0.58 s, max 0.62 s, je Fläche einer 256er-Kachel 0.58 s, 15 KB
+z13  512px: Median 0.69 s, max 0.84 s, je Fläche einer 256er-Kachel 0.17 s, 59 KB
+z13 1024px: Median 1.67 s, max 2.16 s, je Fläche einer 256er-Kachel 0.10 s, 230 KB
+z15  256px: Median 0.48 s, max 0.62 s, je Fläche einer 256er-Kachel 0.48 s, 19 KB
+z15  512px: Median 0.76 s, max 0.78 s, je Fläche einer 256er-Kachel 0.19 s, 68 KB
+z15 1024px: Median 1.14 s, max 1.40 s, je Fläche einer 256er-Kachel 0.07 s, 244 KB
+z17  256px: Median 0.56 s, max 0.63 s, je Fläche einer 256er-Kachel 0.56 s, 17 KB
+z17  512px: Median 0.57 s, max 0.91 s, je Fläche einer 256er-Kachel 0.14 s, 63 KB
+z17 1024px: Median 0.99 s, max 1.16 s, je Fläche einer 256er-Kachel 0.06 s, 253 KB
+z19  256px: Median 0.54 s, max 1.02 s, je Fläche einer 256er-Kachel 0.54 s, 12 KB
+z19  512px: Median 0.64 s, max 0.76 s, je Fläche einer 256er-Kachel 0.16 s, 46 KB
+z19 1024px: Median 1.10 s, max 1.18 s, je Fläche einer 256er-Kachel 0.07 s, 183 KB
 Header: Server: , Cache-Control: no-cache, Cache-Control: no-cache, no-store, Access-Control-Allow-Origin: *, Content-Type: image/jpeg
 HTTP-Version: 1.1
 WMTS https://www.geoproxy.geoportal-th.de/geoproxy/services/DOP: <!DOCTYPE ServiceExceptionReport SYSTEM "http://schemas.opengis.net/wms/1.1.1/WMS_exception_1_1_1.dtd"><ServiceExceptionReport version="1.1.1"><ServiceException>Unsupported/invalid service type: WMTS.</ServiceException></ServiceExceptionReport>
 WMTS https://www.geoproxy.geoportal-th.de/geoproxy/services/DOP/wmts: HTTP Error 500: Internal Server Error
 WMTS https://www.geoproxy.geoportal-th.de/geoproxy/services/DOP_WMTS: HTTP Error 500: Internal Server Error
-WMTS https://www.geoproxy.geoportal-th.de/geoproxy/services/dop_wmts: HTTP Error 500: Internal Server Error
-gleiche Fläche, 6 parallel: 16× 256px → 1.79 s
-gleiche Fläche, 6 parallel: 4× 512px → 0.68 s
+WMTS https://www.geoproxy.geoportal-th.de/geoproxy/services/dop_wmts: <?xml version='1.0' encoding='UTF-8'?><ows:ExceptionReport xmlns:ows="http://www.opengis.net/ows" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/ows http://schemas.opengis.net/ows/1.0.0/owsExceptionReport.xsd" version="1.0.0">
+  <ows:Exception except
+gleiche Fläche, 6 parallel: 16× 256px → 1.96 s
+gleiche Fläche, 6 parallel: 4× 512px → 0.51 s
+weit z8 256px th_dop200rgb: 0.85 s, 1 KB, Helligkeit (255, 255)
+weit z8 256px th_dop: 0.34 s, 1 KB, Helligkeit (255, 255)
+weit z8 512px th_dop200rgb: 0.35 s, 4 KB, Helligkeit (255, 255)
+weit z8 512px th_dop: 0.38 s, 4 KB, Helligkeit (255, 255)
+weit z9 256px th_dop200rgb: 0.38 s, 17 KB, Helligkeit (7, 252)
+weit z9 256px th_dop: 0.78 s, 17 KB, Helligkeit (7, 252)
+weit z9 512px th_dop200rgb: 0.45 s, 61 KB, Helligkeit (4, 255)
+weit z9 512px th_dop: 0.52 s, 61 KB, Helligkeit (4, 255)
+weit z10 256px th_dop200rgb: 0.37 s, 18 KB, Helligkeit (9, 254)
+weit z10 256px th_dop: 0.38 s, 18 KB, Helligkeit (9, 254)
+weit z10 512px th_dop200rgb: 1.20 s, 65 KB, Helligkeit (8, 255)
+weit z10 512px th_dop: 0.71 s, 65 KB, Helligkeit (8, 255)
+weit z11 256px th_dop200rgb: 0.68 s, 16 KB, Helligkeit (8, 236)
+weit z11 256px th_dop: 0.40 s, 16 KB, Helligkeit (8, 236)
+weit z11 512px th_dop200rgb: 0.63 s, 65 KB, Helligkeit (10, 255)
+weit z11 512px th_dop: 0.53 s, 65 KB, Helligkeit (10, 255)
+weit z12 256px th_dop200rgb: 0.56 s, 14 KB, Helligkeit (26, 252)
+weit z12 256px th_dop: 0.46 s, 14 KB, Helligkeit (26, 252)
+weit z12 512px th_dop200rgb: 0.77 s, 55 KB, Helligkeit (4, 254)
+weit z12 512px th_dop: 1.12 s, 55 KB, Helligkeit (4, 254)
+weit z13 256px th_dop200rgb: 0.67 s, 15 KB, Helligkeit (19, 254)
+weit z13 256px th_dop: 0.52 s, 15 KB, Helligkeit (19, 254)
+weit z13 512px th_dop200rgb: 0.63 s, 55 KB, Helligkeit (16, 255)
+weit z13 512px th_dop: 0.53 s, 55 KB, Helligkeit (16, 255)
+Last z18 24×512 (12 parallel): 2.7 s gesamt, Fehler 0, langsamste 2.7 s

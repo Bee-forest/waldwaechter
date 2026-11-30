@@ -761,7 +761,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       h('p', { class: 'sheet-label' }, 'Zählweise'),
       h('div', { class: 'q-cards' },
         opt('original', 'Original', 'Bäume unter 50 cm über die BHD-Stufe nach Augenmaß antippen, dicke Bäume (ab 50 cm) messen – so wie die Entscheidungshilfe es vorsieht.'),
-        opt('advanced', 'Advanced: jeden Baum per Kamera messen', 'Jeder Baum wird mit der Kamera gemessen. Unter 50 cm wird er der passenden Stufe zugeordnet und mit deren Zählvolumen gezählt, darüber mit dem gemessenen BHD. Langsamer, dafür keine Fehlansprache der Stufe.')),
+        opt('advanced', 'Advanced: jeden Baum per Kamera messen', 'Jeder Baum wird mit der Kamera gemessen und sein Volumen einzeln aus dem gemessenen BHD berechnet (Ertragstafelhöhe und Formhöhe wie bei dicken Bäumen). Genauer, aber langsamer; in der Masterarbeit nicht simuliert.')),
       schonGezaehlt ? h('small', { class: 'muted' }, 'Es sind schon Bäume gezählt – die Zählweise bleibt für diesen Eingriff.') : null);
   }
   const advanced = () => (st.plan?.zaehlweise || st.params?.zaehlweise) === 'advanced';
@@ -1390,7 +1390,9 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     /** BHD per Foto messen; bis 50 cm zählt die passende Stufe, darüber das Volumen aus dem BHD */
     const zuordnen = (bhd) => {
       if (bhd < pl.stufen[0].von) return null;
-            if (bhd > 50) return { v: EH.zaehlvolumenBhd(pl, bhd), klasse: 'dick', bhd };
+      // Advanced: Einzelbaumvolumen aus dem gemessenen BHD (Formel 10/11 mit gemessenem d), Klasse nach der Stufe; Grundfläche ebenfalls aus dem BHD
+      if (advanced()) { const x = bhd > 50 ? null : pl.stufen.find((y) => y.id === EH.stufeZuBhd(bhd)); return { v: EH.zaehlvolumenBhd(pl, bhd), klasse: x ? x.klasse : 'dick', bhd }; }
+      if (bhd > 50) return { v: EH.zaehlvolumenBhd(pl, bhd), klasse: 'dick', bhd };
       const x = pl.stufen.find((y) => y.id === EH.stufeZuBhd(bhd));
       return x ? { v: x.v, klasse: x.klasse, stufe: x.id, bhd } : null;
     };
@@ -1399,7 +1401,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
         pruefe: (bhd) => {
           const b = zuordnen(bhd);
           if (!b) return `Unter ${pl.stufen[0].von} cm BHD – wird nicht gezählt.`;
-          const was = b.klasse === 'dick' || b.stufe == null ? `${K(b.klasse)}, ${fmt(b.v, 3)} Vfm` : `Stufe ${pl.stufen[b.stufe].name} (${K(b.klasse)}), ${fmt(b.v, 3)} Vfm`;
+          const was = b.klasse === 'dick' || b.stufe == null ? `${K(b.klasse)}, ${fmt(b.v, 3)} Vfm${advanced() ? ' (Einzelbaumvolumen)' : ''}` : `Stufe ${pl.stufen[b.stufe].name} (${K(b.klasse)}), ${fmt(b.v, 3)} Vfm`;
           const g = z.sperre(b.v, pt.id);
           return `Wird gezählt als ${was}.${g === 'menge' ? ` ${MELDUNG_PASST_NICHT}` : g === 'punkt' ? ` ${MELDUNG_PUNKT_VOLL}` : ''}`;
         },
@@ -1411,7 +1413,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
           if (g) return { ok: false, text: g === 'punkt' ? MELDUNG_PUNKT_VOLL : MELDUNG_PASST_NICHT };
           zuletzt = b.klasse === 'dick' || b.stufe == null ? b.klasse : `s${b.stufe}`;
           auszeichnen({ ...b, kamera: { abstandCm: Math.round(r.abstandCm), quelle: r.abstandQuelle, referenz: r.referenz } });
-          const was = b.klasse === 'dick' || b.stufe == null ? `${K(b.klasse)}, ${fmt(b.v, 3)} Vfm` : `Stufe ${pl.stufen[b.stufe].name} (${K(b.klasse)}), ${fmt(b.v, 3)} Vfm`;
+          const was = b.klasse === 'dick' || b.stufe == null ? `${K(b.klasse)}, ${fmt(b.v, 3)} Vfm${advanced() ? ' (Einzelbaumvolumen)' : ''}` : `Stufe ${pl.stufen[b.stufe].name} (${K(b.klasse)}), ${fmt(b.v, 3)} Vfm`;
           const hierJetzt = z.amPunkt(pt.id);
           return { ok: true, text: `Als ${was} zu den gezählten Bäumen hinzugefügt.`,
             stand: `Gezählt ${fmt(z.gezaehlt, 2)} von ${fmt(z.grenze, 2)} Vfm · an diesem Punkt ${hierJetzt} von ${MAX_JE_PUNKT()} Bäumen`,
@@ -1700,7 +1702,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     const zeilen = [
       ['Durchforstungsprotokoll', `Durchforstungshilfe ${st.plan.version}`],
       ['Datum', new Date().toLocaleString('de-DE')], ['Bestand', st.sel?.label || ''], ['Fläche (ha)', zahl(st.plan.areaHa, 4)],
-      ['Zählweise', advanced() ? 'Advanced – jeder Baum per Kamera gemessen, unter 50 cm als Stufe gezählt' : 'Original – Stufen'], ['Hauptbaumart', f.art], ['Baumartengruppe', pl.gruppe], ['Oberhöhe ho (m)', zahl(f.ho, 1)], ['Alter (Jahre)', f.alter ?? st.auto?.bestand?.alter ?? ''], ['B°', zahl(f.b, 2)],
+      ['Zählweise', advanced() ? 'Advanced – jeder Baum per Kamera gemessen, Einzelbaumvolumen aus dem gemessenen BHD' : 'Original – Stufen'], ['Hauptbaumart', f.art], ['Baumartengruppe', pl.gruppe], ['Oberhöhe ho (m)', zahl(f.ho, 1)], ['Alter (Jahre)', f.alter ?? st.auto?.bestand?.alter ?? ''], ['B°', zahl(f.b, 2)],
       ['Überwiegende Stärke', { 1: 'dick', 2: 'mittel', 3: 'dünn' }[f.sz] || ''], ['Schichtung', pl.schichtung || ''],
       ['Rechnung', pl.modus === 'einzel' ? `Einzelrechnung (hg ${zahl(f.hg, 1)} m, G ${zahl(f.G, 1)} m²/ha${f.V ? `, V ${zahl(f.V, 0)} Vfm/ha` : ''}, Bonität u ${zahl(pl.einzel?.u, 3)})` : 'Feldtabelle'],
       ['Feld', `${pl.gruppe} | ${pl.hoehenklasse} | ${pl.bstufe} | ${pl.szenario}`], ['Zielmenge (Vfm/ha)', zahl(pl.zielmenge, 1)], ['Eingriff', `${st.plan.eingriffe.nr} von ${pl.eingriffe}`],
@@ -1727,7 +1729,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     doc.text(L0, y, 'Durchforstungsprotokoll', { bold: true, size: 18, farbe: [27, 77, 46] }); y += 18;
     doc.text(L0, y, `${st.sel?.label || 'Bestand'} · ${new Date().toLocaleDateString('de-DE')} · Durchforstungshilfe ${st.plan.version}`, { size: 9.5 }); y += 18;
     doc.text(L0, y, 'Eingaben', { bold: true, size: 11 }); y += 14;
-    zeile('Zählweise', advanced() ? 'Advanced: jeder Baum per Kamera gemessen; unter 50 cm zählt die passende Stufe, darüber der gemessene BHD' : 'Original: BHD-Stufen, dicke Bäume gemessen');
+    zeile('Zählweise', advanced() ? 'Advanced: jeder Baum per Kamera gemessen, Einzelbaumvolumen aus dem gemessenen BHD' : 'Original: BHD-Stufen, dicke Bäume gemessen');
     zeile('Fläche', `${formatHa(st.plan.areaHa)}`); zeile('Hauptbaumart / Gruppe', `${f.art} / ${pl.gruppe}`);
     zeile('Oberhöhe ho', `${fmt(f.ho, 1)} m (${f.hoQuelle === 'lidar' ? 'LiDAR' : f.hoQuelle === 'alter' ? 'aus dem Alter geschätzt' : 'eigene Angabe'})`);
     zeile('Alter', f.alter ?? st.auto?.bestand?.alter ?? 'unbekannt'); zeile('Bestockungsgrad B°', `${fmt(f.b, 2)} (Stufe ${pl.bstufe})`);

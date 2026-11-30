@@ -1,0 +1,15 @@
+400 zufällige Bestände (Waldverzeichnis, 2798 Kacheln)
+ 400  100.0 %  keine Standortskartierung am Punkt
+
+Standortseinheiten ohne Eintrag (Einheit, Gruppe, Wuchseinheit):
+
+Beispiele:
+-- keine Standortskartierung am Punkt
+   50.79611,12.20497 Fichte 41-100 Jahre ('', '')
+   51.02809,10.37706 sonstiges Hartlaubholz 41-100 Jahre ('', '')
+   50.73650,10.86849 Kiefer 41-100 Jahre ('', '')
+   51.01293,10.92432 sonstiges Hartlaubholz 1-40 Jahre ('', '')
+   50.56706,11.02050 Fichte 41-100 Jahre ('', '')
+   50.70563,12.09729 Kiefer > 100 Jahre ('', '')
+
+Tabellenwerk: 140 verschiedene Standortseinheiten, 772 Einträge

@@ -1,3 +1,4 @@
+import { gruppeAusEinheit } from '../bzt.js';
 // Fachinformationen zum angetippten Punkt (Geoportal Thüringen, live, ohne Speicherung)
 // und ihre verständliche Aufbereitung.
 
@@ -67,6 +68,24 @@ const UML = [['maessig', 'mäßig'], ['mässig', 'mäßig'], ['kraeftig', 'kräf
   ['schuetz', 'schütz'], ['Schuetz', 'Schütz'], ['Hoehl', 'Höhl'], ['Gehoelz', 'Gehölz'], ['moeglich', 'möglich'], ['Oed', 'Öd']];
 export const umlaut = (t = '') => UML.reduce((s, [a, b]) => s.split(a).join(b), t);
 
+/**
+ * Standortskarte vereinheitlichen. ThüringenForst hat die Felder umbenannt (Stand 11/2026):
+ * Kurzform_der_Standortseinheit (früher Standortseinheiten), Legende/Standortseinheit (früher Beschreibung),
+ * Kurzform_der_Lokalbodenform (früher Bodenform); die Standortsgruppe wird nicht mehr geliefert und aus der
+ * Standortseinheit abgeleitet. „n.k.“ heißt nicht kartiert. Alte und neue Felder werden hier auf einen Satz gebracht.
+ */
+export function standortNorm(f) {
+  if (!f) return null;
+  const roh = String(f.Kurzform_der_Standortseinheit ?? f.Standortseinheiten ?? '').trim();
+  const nk = /^n\.?\s*k\.?$|^nicht kartiert$/i.test(roh);
+  const einheit = nk ? '' : roh;
+  const gruppe = String(f.Standortsguppe || f.Standortsgruppe || '').trim() || gruppeAusEinheit(einheit);
+  return { ...f, Standortseinheiten: einheit, Standortsgruppe: gruppe, nichtKartiert: nk || (!einheit && !gruppe),
+    Beschreibung: f.Beschreibung || f.Legende || f.Standortseinheit || '',
+    Bodenform: f.Bodenform || f.Kurzform_der_Lokalbodenform || '', Lokalbodenform: f.Lokalbodenform || '',
+    carbonat: /^[WNOBÜX]?[ARKMZ]C/.test(einheit) };
+}
+
 /** Fragt alle Fachebenen am Punkt ab. Ergebnis gruppiert, nichts wird gespeichert. */
 export async function queryPoint(latlng) {
   const results = await Promise.all(QUERIES.map(async (q) => {
@@ -79,7 +98,7 @@ export async function queryPoint(latlng) {
   const out = { standort: null, zustaendig: null, funktion: [], wald: [], schutz: [], failed: results.every((r) => r.error) };
   for (const { q, feats } of results) {
     if (!feats.length) continue;
-    if (q.key === 'standort') out.standort = feats[0];
+    if (q.key === 'standort') { const st = standortNorm(feats[0]); out.standort = st.nichtKartiert ? null : st; out.standortNichtKartiert = st.nichtKartiert; }
     else if (q.key === 'zustaendig') out.zustaendig = feats[0];
     else for (const f of feats) out[q.key].push({ ...q, props: f });
   }
@@ -106,8 +125,8 @@ export async function naechsterStandort(latlng, radien = [50, 100, 200, 350, 600
       try {
         const res = await fetch(gfiUrl(q.url, q.layer, pt.ll), { mode: 'cors' });
         if (!res.ok) return null;
-        const f = parseFeatures(await res.text())[0];
-        return f && (String(f.Standortseinheiten || '').trim() || String(f.Standortsguppe || f.Standortsgruppe || '').trim()) ? { ...pt, f } : null;
+        const f = standortNorm(parseFeatures(await res.text())[0]);
+        return f && !f.nichtKartiert ? { ...pt, f } : null;
       } catch { return null; }
     }));
     let t = null;
@@ -157,9 +176,10 @@ export function decodeGruppe(code = '') {
 }
 
 export function explainStandort(p) {
+  p = standortNorm(p);
   const desc = umlaut(p.Beschreibung || '');
   const gruppe = (p.Standortsguppe || p.Standortsgruppe || '').trim();
-  const d = decodeGruppe(gruppe);
+  const d = decodeGruppe(gruppe + (p.carbonat ? 'C' : ''));
   const tips = [];
   const nk = d.nk;
   if (nk >= 0 && nk <= 1) tips.push('Nährstoffarm: genügsame Baumarten wie Kiefer, Birke, Traubeneiche. Nadelstreu und Totholz im Bestand lassen.');
@@ -170,5 +190,5 @@ export function explainStandort(p) {
   else if (d.wasser >= 0 && d.wasser <= 1) tips.push('Eher trocken: trockenheitsertragende Baumarten bevorzugen (Kiefer, Traubeneiche, Elsbeere, Douglasie); Fichte meiden.');
   if (d.carbonat) tips.push('Kalkhaltiger Boden: Buche, Elsbeere, Feldahorn und Kiefer geeignet; Douglasie und Fichte meiden.');
   if (d.bereich === 'X') tips.push('Schwer bewirtschaftbar bzw. schutzwürdig (z. B. Steilhang, Blockschutt): nur vorsichtige Eingriffe, Bodenschutz hat Vorrang.');
-  return { desc, gruppe, d, einheit: p.Standortseinheiten || '', bodenform: p.Bodenform || '', wasserStufe: p.Wasserhaushaltsstufe || '', tips };
+  return { desc, gruppe, d, einheit: p.Standortseinheiten || '', bodenform: p.Lokalbodenform ? `${umlaut(p.Lokalbodenform)} (${p.Bodenform})` : p.Bodenform || '', wasserStufe: p.Wasserhaushaltsstufe || '', relief: p.Reliefform || '', wasserspeicher: p.Bodenwasserspeicher || '', wurzeltiefe: p.Durchwurzelungstiefe_cm || '', tips };
 }

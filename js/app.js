@@ -98,26 +98,49 @@ ordnerBeobachten();
 function registerSW() {
   if (!('serviceWorker' in navigator)) return;
   const hadController = !!navigator.serviceWorker.controller;
+  const AUTO = 'ww-update-auto';
   let reloaded = false;
   const reload = () => { if (!reloaded) { reloaded = true; location.reload(); } };
   // Nur nach einem echten Update neu laden, nicht bei der allerersten Installation
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) reload(); });
-
-  const offer = (worker) => {
-    say('Es gibt eine neue Version der App.', { duration: 0, actions: [h('button', { class: 'btn btn-small btn-primary', onclick: () => {
-      worker.postMessage('SKIP_WAITING');
-      setTimeout(reload, 1500); // Rückfall, falls der Browser kein controllerchange meldet
+  // Wurde gerade „Jetzt aktualisieren“ getippt (letzte 3 Minuten)? Dann weitere, inzwischen erschienene Versionen ohne Rückfrage übernehmen.
+  const autoAktiv = () => { try { return Date.now() - Number(sessionStorage.getItem(AUTO) || 0) < 180000; } catch { return false; } };
+  let reg = null, angeboten = false, laeuft = false;
+  /** Wartende Version sofort aktivieren und neu laden – nur einmal */
+  const aktualisieren = () => {
+    if (laeuft) return;
+    laeuft = true;
+    try { sessionStorage.setItem(AUTO, String(Date.now())); } catch { /* privat */ }
+    document.querySelectorAll('.mascot-say').forEach((e) => e.remove());
+    toast('App wird aktualisiert …');
+    const w = reg?.waiting;
+    if (w) w.postMessage('SKIP_WAITING'); else reload();
+    setTimeout(reload, 3000); // Rückfall, falls der Browser kein controllerchange meldet
+  };
+  const offer = () => {
+    if (!hadController) return;
+    if (autoAktiv()) { aktualisieren(); return; }
+    if (angeboten) return; // nur ein Hinweis, auch wenn mehrere Versionen nacheinander erscheinen
+    angeboten = true;
+    say('Es gibt eine neue Version der App.', { duration: 0, actions: [h('button', { class: 'btn btn-small btn-primary', onclick: (e) => {
+      e.currentTarget.disabled = true; e.currentTarget.textContent = 'Wird aktualisiert …';
+      aktualisieren();
     } }, 'Jetzt aktualisieren')] });
   };
 
-  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-    if (reg.waiting && hadController) offer(reg.waiting); // Update lag schon bereit
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((r) => {
+    reg = r;
+    if (reg.waiting) offer(); // Update lag schon bereit
     reg.addEventListener('updatefound', () => {
       const sw = reg.installing;
       sw?.addEventListener('statechange', () => {
-        if (sw.state === 'installed' && navigator.serviceWorker.controller) offer(sw);
+        if (sw.state === 'installed' && navigator.serviceWorker.controller) offer();
       });
     });
+    if (autoAktiv()) {
+      reg.update().catch(() => {}); // direkt nach dem Aktualisieren prüfen, ob schon eine neuere Version bereitliegt
+      setTimeout(() => { if (!reg.waiting && !reg.installing) { try { sessionStorage.removeItem(AUTO); } catch { /* */ } toast('Die App ist auf dem neuesten Stand.'); } }, 6000);
+    }
     // Beim Zurückkehren in die App nach Updates schauen
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => { /* z. B. kein HTTPS */ });

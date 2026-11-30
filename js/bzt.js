@@ -164,7 +164,7 @@ export async function empfehlungMitErsatz(pt, { einheit = '', gruppe = '' } = {}
     if (r.status === 'ok' || r.status === 'ausserhalb') return { r, ersatz: null };
   }
   const { naechsterStandort } = await import('./map/geoinfo.js');
-  const sp = (f) => ({ einheit: String(f.Standortseinheiten || '').trim(), gruppe: String(f.Standortsguppe || f.Standortsgruppe || '').trim() });
+  const sp = (f) => ({ einheit: String(f.Standortseinheiten || '').trim(), gruppe: String(f.Standortsguppe || f.Standortsgruppe || '').trim() }); // f ist schon vereinheitlicht (standortNorm)
   const n = await naechsterStandort(pt, undefined, async (f) => {
     const x = sp(f);
     if (x.einheit === einheit && x.gruppe === gruppe) return false; // derselbe Standort hat ja keinen Eintrag

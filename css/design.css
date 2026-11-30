@@ -493,3 +493,17 @@ body.kk-offen { overflow: hidden; }
 .akt-eigen-titel { margin: -2px 0 6px; font-size: 13px; }
 .akt-zwischen { font-size: 17px; margin: 18px 4px 8px; color: var(--ink-2); }
 .kachel .akt-kachel-btn + .akt-kachel-btn { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* Baumartenempfehlung: Standortsflächen der ganzen Fläche */
+.bzt-flaeche { display: grid; gap: 8px; margin-bottom: 10px; }
+.bzt-stf { border: 1px solid var(--line, #E2E6DF); border-radius: 12px; padding: 8px 10px; background: var(--surface, #fff); }
+.bzt-stf > summary { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; list-style: none; }
+.bzt-stf > summary::-webkit-details-marker { display: none; }
+.bzt-stf-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; margin-top: 4px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+.bzt-stf-text { display: grid; gap: 2px; }
+.bzt-stf-text small { color: var(--ink-2, #556); }
+.bzt-stf[open] > summary { margin-bottom: 8px; }
+.bzt-stf-luecke { background: var(--bg, #F4F6F1); }
+.bzt-stf-kopf { display: flex; gap: 10px; align-items: flex-start; }
+.bzt-stf-luecke p { margin: 6px 0 0; }
+.bzt-punkt > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }

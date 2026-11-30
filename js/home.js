@@ -531,10 +531,10 @@ function renderGeoInfo(info) {
       st.gruppe ? h('p', { class: 'code-line' }, h('span', { class: 'code' }, st.gruppe), decoded ? ` = ${decoded}` : '', h('small', {}, d.bereichLabel)) : null,
       meter(NAEHRKRAFT.map((n) => n.label), d.nk, 'Nährstoffe', ['#C9B98A', '#B9C27A', '#8FAF4E', '#5E9A3A', '#2F7D3A']),
       meter(WASSER_SKALA, d.wasser, d.wechsel ? 'Wasserversorgung (wechselnd)' : 'Wasserversorgung', ['#D9B36A', '#CFC07C', '#A9C48A', '#7FB59A', '#5A9EB5', '#3F7FB0']),
-      h('p', { class: 'geo-facts' }, [st.einheit && `Standortseinheit ${st.einheit}`, st.bodenform && `Bodenform ${st.bodenform}`, st.wasserStufe && `Wasserhaushaltsstufe ${st.wasserStufe}`].filter(Boolean).join(' · ')),
+      h('p', { class: 'geo-facts' }, [st.einheit && `Standortseinheit ${st.einheit}`, st.bodenform && `Bodenform ${st.bodenform}`, st.wasserStufe && `Wasserhaushaltsstufe ${st.wasserStufe}`, st.wasserspeicher && `Bodenwasserspeicher ${st.wasserspeicher}`, st.wurzeltiefe && `Durchwurzelung ${st.wurzeltiefe} cm`, st.relief && st.relief].filter(Boolean).join(' · ')),
     ));
   } else {
-    g.standort.push(h('div', { class: 'geo-card muted-card' }, h('p', { class: 'geo-kicker' }, 'Standort'), h('p', {}, 'Für diesen Punkt ist keine forstliche Standortskartierung hinterlegt (meist außerhalb des Waldes).')));
+    g.standort.push(h('div', { class: 'geo-card muted-card' }, h('p', { class: 'geo-kicker' }, 'Standort'), h('p', {}, info.standortNichtKartiert ? 'Die Standortskarte führt diese Fläche als „nicht kartiert“ – hier wurde keine forstliche Standortserkundung gemacht.' : 'Für diesen Punkt ist keine forstliche Standortskartierung hinterlegt (meist außerhalb des Waldes).')));
   }
   // Schutzstatus
   const LEVEL = ['Hinweis', 'geschützt', 'europäisch geschützt', 'streng geschützt'];
@@ -815,7 +815,7 @@ function geoInfoBlock(latlng, parcelId = null, polys = null, achten = null) {
   const quelle = h('p', { class: 'hint' }, 'Am angetippten Punkt laut Geoportal Thüringen (© GDI-Th / ThüringenForst / TLUBN). Ohne Gewähr – vor Maßnahmen im Zweifel beim Forstamt nachfragen.');
   const K = {
     standort: klapp('standort', 'Standort und Bestand', [B.standort, quelle.cloneNode(true)], 'Lädt …'),
-    bzt: klapp('bzt', 'Baumartenempfehlung', B.bzt, 'Lädt …'),
+    bzt: klapp('bzt', 'Baumartenempfehlung', polys?.length && parcelId ? [B.flaeche = h('div', { class: 'bzt-flaeche', 'aria-live': 'polite' }, lade('Prüfe die Standorte auf der ganzen Fläche …')), h('details', { class: 'bzt-punkt' }, h('summary', {}, 'Am angetippten Punkt'), B.bzt)] : B.bzt, 'Lädt …'),
     schutz: achten ? achten.block : klapp('schutz', 'Schutzstatus und Waldfunktionen', [B.schutz, quelle.cloneNode(true)], 'Lädt …'),
     zust: klapp('zust', 'Ansprechpartner', B.zust, 'Lädt …'),
     gelaende: gelaendeBlock(latlng, polys),
@@ -823,6 +823,7 @@ function geoInfoBlock(latlng, parcelId = null, polys = null, achten = null) {
   let bztFertig; const bztP = new Promise((ok) => { bztFertig = ok; });
   let standortFertig; standortP = new Promise((ok) => { standortFertig = ok; });
   K.empfehlung = polys?.length && parcelId ? empfehlungBlock(parcelId, polys, latlng, bztP) : null;
+  if (B.flaeche) flaechenStandorte(polys, B.flaeche, K.bzt);
   const bestandP = bestandAt([latlng.lat ?? latlng[0], latlng.lng ?? latlng[1]]).catch(() => null);
   queryPoint(latlng).then(async (info) => {
     if (info.failed) throw new Error('offline');
@@ -845,13 +846,13 @@ function geoInfoBlock(latlng, parcelId = null, polys = null, achten = null) {
     empfehlungMitErsatz(pt, { einheit, gruppe }).then(({ r, ersatz }) => {
       if (!ersatz) {
         if (r.status === 'keinStandort') { bztFertig(null); fill(B.bzt, h('p', { class: 'muted' }, 'Weder am Punkt noch im Umkreis von 2,5 km gibt es einen kartierten Standort mit Eintrag im Tabellenwerk. Frag beim Forstamt nach einer Empfehlung.')); K.bzt.setKurz('keine Empfehlung'); return; }
-        fill(B.bzt, bztKarte(r)); K.bzt.setKurz(bztKurz(r)); bztFertig(r); return;
+        fill(B.bzt, bztKarte(r)); if (!B.flaeche) K.bzt.setKurz(bztKurz(r)); bztFertig(r); return;
       }
       const st = explainStandort(ersatz.standort);
       const notiz = h('div', { class: 'lrt-hinweis brutzeit' }, h('strong', {}, 'Empfehlung vom nächstgelegenen Standort'),
         h('p', {}, `${ersatz.grund === 'keineKartierung' ? 'Am angetippten Punkt ist keine Standortskartierung hinterlegt.' : `Für die Standortseinheit ${einheit || gruppe} am Punkt enthält das Tabellenwerk keine Empfehlung.`} Verwendet wird der nächste kartierte Standort mit Empfehlung, ca. ${ersatz.abstand.toLocaleString('de-DE')} m in Richtung ${ersatz.richtung}: ${ersatz.einheit || ersatz.gruppe}${st?.desc ? ` (${st.desc})` : ''}. Klimabereich und Wuchseinheit gelten für den angetippten Punkt.`),
         h('p', { class: 'muted' }, 'Ob der Standort vor Ort passt, im Zweifel mit dem Forstamt abstimmen.'));
-      bztFertig(r); fill(B.bzt, notiz, bztKarte(r)); K.bzt.setKurz(`nächster Standort (${ersatz.abstand.toLocaleString('de-DE')} m): ${bztKurz(r)}`);
+      bztFertig(r); fill(B.bzt, notiz, bztKarte(r)); if (!B.flaeche) K.bzt.setKurz(`nächster Standort (${ersatz.abstand.toLocaleString('de-DE')} m): ${bztKurz(r)}`);
     }).catch(() => { bztFertig(null); fill(B.bzt, h('p', { class: 'muted' }, 'Die Baumartenempfehlung konnte nicht geladen werden.')); K.bzt.setKurz('nicht verfügbar'); });
   }).catch(() => {
     fill(B.standort, h('p', { class: 'hint' }, 'Das Geoportal ist gerade nicht erreichbar. Hier die Rohdaten-Auskunft:'), geoFrame('Forstliche Angaben am Punkt', INFO_SOURCES.forst(latlng), 220));
@@ -864,6 +865,51 @@ function geoInfoBlock(latlng, parcelId = null, polys = null, achten = null) {
   });
   return [K.schutz, K.empfehlung, K.standort, K.gelaende, K.bzt, K.zust];
 }
+
+const STANDORT_FARBEN = ['#2E7D32', '#1F74B8', '#C77700', '#7B1FA2', '#00838F', '#AD1457', '#6D4C41', '#558B2F'];
+/** Standorte auf der ganzen Fläche: Anteile, Empfehlung je Standortsfläche, Gründe für Lücken; Punkte farbig in der Karte */
+async function flaechenStandorte(polys, host, block) {
+  const { standorteInFlaeche, grundText } = await import('./standortflaechen.js');
+  const ha = areaHa(polys[0][0]);
+  let res;
+  try {
+    res = await standorteInFlaeche(polys, { maxPunkte: Math.round(Math.min(48, Math.max(9, ha * 10))),
+      onFortschritt: (n, g) => fill(host, lade2(`Prüfe die Standorte auf der ganzen Fläche … ${n} von ${g} Punkten`)) });
+  } catch (e) { fill(host, h('p', { class: 'muted' }, 'Die Standorte der Fläche konnten nicht geprüft werden.')); return; }
+  if (!host.isConnected) return;
+  const ok = res.gruppen.filter((g) => !g.grund), luecke = res.gruppen.filter((g) => g.grund);
+  const farbe = new Map(ok.map((g, i) => [g.key, STANDORT_FARBEN[i % STANDORT_FARBEN.length]]));
+  const pct = (a) => `${Math.round(a * 100)} %`;
+  const haT = (x) => formatHa(x);
+  // Punkte in der Karte
+  for (const g of res.gruppen) for (const p of g.punkte) {
+    selectionLayer.addLayer(L.circleMarker(p, { radius: 5, weight: 1.5, color: '#fff', fillColor: farbe.get(g.key) || '#9E9E9E', fillOpacity: 0.95, interactive: false }));
+  }
+  const zeile = (g) => {
+    const r = g.r, st = explainStandort(g.standort);
+    const f = farbe.get(g.key);
+    return h('details', { class: 'bzt-stf' },
+      h('summary', {}, h('span', { class: 'bzt-stf-dot', style: `background:${f}` }),
+        h('span', { class: 'bzt-stf-text' }, h('strong', {}, `${g.einheit} · ${pct(g.anteil)} (ca. ${haT(g.ha)})`),
+          h('small', {}, st.desc ? st.desc[0].toUpperCase() + st.desc.slice(1) : `Standortsgruppe ${g.gruppe}`),
+          h('small', {}, `Hauptbaumarten: ${r.eintrag.B.map((k) => BAUMARTEN_KURZ[k] || k).join(', ') || '–'}`))),
+      bztKarte(r));
+  };
+  const lueckeZeile = (g) => h('div', { class: 'bzt-stf bzt-stf-luecke' },
+    h('div', { class: 'bzt-stf-kopf' }, h('span', { class: 'bzt-stf-dot', style: 'background:#9E9E9E' }),
+      h('strong', {}, `${g.einheit ? `${g.einheit} · ` : ''}${pct(g.anteil)} (ca. ${haT(g.ha)}) ohne Empfehlung aus dem Tabellenwerk`)),
+    h('p', { class: 'muted' }, grundText(g)),
+    g.ersatz ? h('details', {}, h('summary', {}, `Ersatz: nächster kartierter Standort ${g.ersatz.einheit || g.ersatz.gruppe} (${g.ersatz.abstand.toLocaleString('de-DE')} m ${g.ersatz.richtung}) – ${g.ersatz.r.eintrag.B.map((k) => BAUMARTEN_KURZ[k] || k).join(', ')}`),
+      h('p', { class: 'muted' }, 'Ob dieser Standort zur Fläche passt, im Zweifel mit dem Forstamt abstimmen.'), bztKarte(g.ersatz.r))
+      : g.grund !== 'abfrage' && g.grund !== 'keineKarte' ? h('p', { class: 'hint' }, 'Auch im Umkreis von 2,5 km gibt es keinen kartierten Standort mit Eintrag – bitte beim Forstamt nach einer Empfehlung fragen.') : null);
+  fill(host,
+    h('p', { class: 'muted' }, ok.length > 1 || luecke.length
+      ? `Auf der Fläche liegen ${ok.length} Standortsflächen mit Empfehlung${luecke.length ? ` und ${pct(luecke.reduce((a, g) => a + g.anteil, 0))} ohne` : ''} (${res.punkte} Prüfpunkte im Abstand von ca. ${Math.round(res.abstand)} m, Punkte farbig in der Karte). Tippe eine Standortsfläche an für die Bestandeszieltypen.`
+      : `Die ganze Fläche liegt auf einem Standort (${res.punkte} Prüfpunkte).`),
+    ok.map(zeile), luecke.map(lueckeZeile));
+  block.setKurz(ok.length ? `${ok.length === 1 ? ok[0].r.eintrag.B.map((k) => BAUMARTEN_KURZ[k] || k).join(', ') : `${ok.length} Standorte`}${luecke.length ? ` · ${pct(luecke.reduce((a, g) => a + g.anteil, 0))} ohne Empfehlung` : ''}` : 'keine Empfehlung – Gründe ansehen');
+}
+const lade2 = (t) => h('p', { class: 'muted' }, t);
 
 /** Bestandsprofil und Handlungsempfehlung für ein Flurstück */
 function empfehlungBlock(parcelId, polys, latlng, bztP) {

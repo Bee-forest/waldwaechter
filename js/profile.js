@@ -323,6 +323,7 @@ export async function openProfile() {
         .sort((a, b) => String(a.gemarkung).localeCompare(String(b.gemarkung), 'de') || String(a.flur).localeCompare(String(b.flur), 'de', { numeric: true }) || String(a.nr).localeCompare(String(b.nr), 'de', { numeric: true }));
       fill(inhalt,
         h('p', { class: 'muted' }, list.length ? `${list.length} ${list.length === 1 ? 'Fläche' : 'Flächen'}, zusammen ${formatHa(list.reduce((t, p) => t + amtlicheFlaecheHa(byId[p.id]), 0))}` : ''),
+        list.length ? h('button', { class: 'btn btn-block', onclick: () => empfehlungenPruefen(list.map((p) => byId[p.id])) }, 'Baumartenempfehlung für alle Flächen prüfen') : null,
         list.length
           ? h('ul', { class: 'parcel-list' }, list.map((p) => {
               const full = byId[p.id];
@@ -338,6 +339,37 @@ export async function openProfile() {
               h('button', { class: 'btn btn-primary', onclick: () => { seite.close(); page.close(); } }, 'Zur Karte')));
     };
     zeichne();
+  }
+  /** Für jede eigene Fläche: Standortsflächen mit/ohne Empfehlung und die Gründe für Lücken */
+  async function empfehlungenPruefen(parcels) {
+    const inhalt = h('div', { class: 'bzt-flaeche' });
+    const seite = openPage('Baumartenempfehlung prüfen', inhalt);
+    const { standorteInFlaeche, grundText } = await import('./standortflaechen.js');
+    const { BAUMARTEN_KURZ } = await import('./bzt.js');
+    const { polysOf, areaHa } = await import('./geo.js');
+    const zeilen = [];
+    const kopf = h('p', { class: 'muted' }, 'Jede Fläche wird mit einem Punktraster in der Standortskarte abgefragt …');
+    fill(inhalt, kopf);
+    let ohne = 0;
+    for (const [i, p] of parcels.entries()) {
+      if (!inhalt.isConnected) return;
+      kopf.textContent = `Prüfe Fläche ${i + 1} von ${parcels.length} …`;
+      const polys = polysOf(p);
+      let res = null;
+      try { res = polys.length ? await standorteInFlaeche(polys, { maxPunkte: Math.round(Math.min(24, Math.max(6, areaHa(polys[0][0]) * 6))) }) : null; } catch { res = null; }
+      const ok = res ? res.gruppen.filter((g) => !g.grund) : [], luecke = res ? res.gruppen.filter((g) => g.grund) : [];
+      const anteilOhne = luecke.reduce((a, g) => a + g.anteil, 0);
+      if (!ok.length) ohne++;
+      const zeile = h('div', { class: `bzt-stf ${ok.length ? '' : 'bzt-stf-luecke'}` },
+        h('strong', {}, `${parcelTitle(p)} · ${formatHa(amtlicheFlaecheHa(p))}`),
+        !res ? h('p', { class: 'muted' }, 'Konnte nicht geprüft werden (keine Geometrie oder Geoportal nicht erreichbar).') : null,
+        ok.length ? h('ul', { class: 'mat-kurz' }, ok.map((g) => h('li', {}, `${g.einheit} (${Math.round(g.anteil * 100)} %): ${g.r.eintrag.B.map((k) => BAUMARTEN_KURZ[k] || k).join(', ') || '–'}`))) : null,
+        luecke.length ? h('ul', { class: 'mat-kurz' }, luecke.map((g) => h('li', {}, `${Math.round(g.anteil * 100)} % ohne Empfehlung: ${grundText(g)}${g.ersatz ? ` Ersatz vom nächsten kartierten Standort (${g.ersatz.abstand} m): ${g.ersatz.r.eintrag.B.map((k) => BAUMARTEN_KURZ[k] || k).join(', ')}.` : ''}`))) : null,
+        h('button', { class: 'link-btn', onclick: () => { seite.close(); page.close(); focusParcel(p.id); } }, 'In der Karte zeigen'));
+      zeilen.push(zeile); inhalt.append(zeile);
+      if (anteilOhne > 0 && ok.length) zeile.classList.add('bzt-stf-teil');
+    }
+    kopf.textContent = `${parcels.length} ${parcels.length === 1 ? 'Fläche' : 'Flächen'} geprüft – ${parcels.length - ohne} mit Empfehlung${ohne ? `, ${ohne} ganz ohne Empfehlung aus dem Tabellenwerk (Gründe jeweils darunter)` : ''}.`;
   }
   render();
 }

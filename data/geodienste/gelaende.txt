@@ -1,0 +1,38 @@
+Seite Fehler: HTTP Error 403: Access denied
+== https://www.geoproxy.geoportal-th.de/geoproxy/services/DGM WMS CORS=* Ebenen: ['WMS', 'DGM5', 'default', 'DGM2', 'default']
+   DGM5 GetMap: image/png 939 B ok=True CORS=*
+   DGM5 GetFeatureInfo: text/xml 349 B ok=False CORS=* » <ServiceExceptionReport version="1.3.0" xmlns="http://www.opengis.net/ogc" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/ogc http://schemas.opengis.net/wms/1.3.0/exceptions_1_3_0.xsd"><ServiceException>Missing WMS:GetFeatureInfo right for object(s) 
+   default GetMap: text/xml 344 B ok=False CORS=*
+   default GetFeatureInfo: text/xml 352 B ok=False CORS=* » <ServiceExceptionReport version="1.3.0" xmlns="http://www.opengis.net/ogc" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/ogc http://schemas.opengis.net/wms/1.3.0/exceptions_1_3_0.xsd"><ServiceException>Missing WMS:GetFeatureInfo right for object(s) 
+   DGM2 GetMap: image/png 3426 B ok=True CORS=*
+   DGM2 GetFeatureInfo: text/xml 349 B ok=False CORS=* » <ServiceExceptionReport version="1.3.0" xmlns="http://www.opengis.net/ogc" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/ogc http://schemas.opengis.net/wms/1.3.0/exceptions_1_3_0.xsd"><ServiceException>Missing WMS:GetFeatureInfo right for object(s) 
+   default GetMap: text/xml 344 B ok=False CORS=*
+   default GetFeatureInfo: text/xml 352 B ok=False CORS=* » <ServiceExceptionReport version="1.3.0" xmlns="http://www.opengis.net/ogc" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/ogc http://schemas.opengis.net/wms/1.3.0/exceptions_1_3_0.xsd"><ServiceException>Missing WMS:GetFeatureInfo right for object(s) 
+== https://www.geoproxy.geoportal-th.de/geoproxy/services/DGM WCS CORS=* Ebenen: []
+   <?xml version='1.0' encoding='UTF-8'?><WMS_Capabilities xmlns="http://www.opengis.net/wms" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:sld="http://www.opengis.net/sld" version="1.3.0" updateSequence="0" xsi:schemaLocation="http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd"> <Service> <Name>WMS</Name> <Title>WMS TH DGM</Title> <Abstract>Geoproxy Thüringen WMS für AAA ATKIS (R) DGM</Abstract> <KeywordList> <Keyword>WMS_TH_DGM</Keyword> <Keyword>open data</Keyword> <Keyword>opendata</Keyword> <Keyword>Geobasisdaten</Keyword> <Keyword>Geoproxy</Keyword> <Keyword>TH</Keyword> <Keyword>GDI TH</Keyword> <Keyword>Freistaat Thüringen</Keyword> <Keyword>Thüringer Landesamt für Bodenmanagement und Geoinformation</Keyword> <Keyword>AdV</Keyword> <Keyword>AdV-OWS-Basisprofil</Keyword> <Keyword>AdV-WMS-Profil 4.0.0</Keyword> <Keyword>WMS</Keyword> <Keyword>Darstellungsdienst</Keyword> <Keyword>DGM5</Keyword> <Keyword>DGM2</Keyword> <Keyword>Datengrundlage DGM5</Keyword> <Keyword>Datengrundlage DGM2</Keyword> <Keyword>Digitales Geländemodell</Keyword> <Keyword>Schummerung</Keyword> <Keyword>DTM</Keyword> <Keyword>digital terrain model</Keyword> <Keyword>shadin
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/DGMHANG WMS Fehler: HTTP Error 500: Internal Server Error
+== https://www.geoproxy.geoportal-th.de/geoproxy/services/DGMHANG WCS CORS=* Ebenen: []
+   <?xml version='1.0' encoding='UTF-8'?><ows:ExceptionReport xmlns:ows="http://www.opengis.net/ows" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/ows http://schemas.opengis.net/ows/1.0.0/owsExceptionReport.xsd" version="1.0.0"> <ows:Exception exceptionCode="NoApplicableCode"> <ows:ExceptionText>No service with identifier 'DGMHANG' available.</ows:ExceptionText> </ows:Exception> </ows:ExceptionReport>
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/DGMWMS WMS Fehler: HTTP Error 500: Internal Server Error
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/DGMWMS WCS Fehler: HTTP Error 500: Internal Server Error
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/DGM_WMS WMS Fehler: HTTP Error 500: Internal Server Error
+== https://www.geoproxy.geoportal-th.de/geoproxy/services/DGM_WMS WCS CORS=* Ebenen: []
+   <?xml version='1.0' encoding='UTF-8'?><ows:ExceptionReport xmlns:ows="http://www.opengis.net/ows" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/ows http://schemas.opengis.net/ows/1.0.0/owsExceptionReport.xsd" version="1.0.0"> <ows:Exception exceptionCode="NoApplicableCode"> <ows:ExceptionText>No service with identifier 'DGM_WMS' available.</ows:ExceptionText> </ows:Exception> </ows:ExceptionReport>
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/DOM WMS Fehler: HTTP Error 500: Internal Server Error
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/DOM WCS Fehler: HTTP Error 500: Internal Server Error
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/HANG WMS Fehler: HTTP Error 500: Internal Server Error
+== https://www.geoproxy.geoportal-th.de/geoproxy/services/HANG WCS CORS=* Ebenen: []
+   <?xml version='1.0' encoding='UTF-8'?><ows:ExceptionReport xmlns:ows="http://www.opengis.net/ows" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/ows http://schemas.opengis.net/ows/1.0.0/owsExceptionReport.xsd" version="1.0.0"> <ows:Exception exceptionCode="NoApplicableCode"> <ows:ExceptionText>No service with identifier 'HANG' available.</ows:ExceptionText> </ows:Exception> </ows:ExceptionReport>
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/HOEHE WMS Fehler: HTTP Error 500: Internal Server Error
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/HOEHE WCS Fehler: HTTP Error 500: Internal Server Error
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/INSPIREEL WMS Fehler: HTTP Error 500: Internal Server Error
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/INSPIREEL WCS Fehler: HTTP Error 500: Internal Server Error
+== https://www.geoproxy.geoportal-th.de/geoproxy/services/INSPIREel WMS CORS=* Ebenen: ['WMS', 'EL.GridCoverage', 'default']
+   EL.GridCoverage GetMap: image/png 257 B ok=True CORS=*
+   EL.GridCoverage GetFeatureInfo: text/plain; charset=UTF-8 41 B ok=True CORS=* » <xml version="1.0" encoding="UTF-8"> 
+   default GetMap: text/xml 344 B ok=False CORS=*
+   default GetFeatureInfo: text/xml 352 B ok=False CORS=* » <ServiceExceptionReport version="1.3.0" xmlns="http://www.opengis.net/ogc" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/ogc http://schemas.opengis.net/wms/1.3.0/exceptions_1_3_0.xsd"><ServiceException>Missing WMS:GetFeatureInfo right for object(s) 
+== https://www.geoproxy.geoportal-th.de/geoproxy/services/INSPIREel WCS CORS=* Ebenen: []
+   <ExceptionReport version="1.0.0" xmlns="http://www.opengis.net/ows/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/ows/1.1 http://schemas.opengis.net/ows/1.1/owsExceptionReport.xsd"><Exception exceptionCode="UNKNOWN"><ExceptionText>Unsupported/invalid service type: WCS.</ExceptionText></Exception></ExceptionReport>
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/RELIEF WMS Fehler: HTTP Error 500: Internal Server Error
+-- https://www.geoproxy.geoportal-th.de/geoproxy/services/RELIEF WCS Fehler: HTTP Error 500: Internal Server Error

@@ -49,4 +49,26 @@ for px, n in ((256, 16), (512, 4)):
     t = time.time()
     with ThreadPoolExecutor(6) as ex: list(ex.map(hole, qs))
     log.append(f'gleiche Fläche, 6 parallel: {n}× {px}px → {time.time()-t:.2f} s')
+# Weite Zoomstufen: liefert th_dop200rgb ein Bild? (Varianz der Pixel)
+from PIL import Image
+import io
+for z in (8, 9, 10, 11, 12, 13):
+    for px in (256, 512):
+        for lay in ('th_dop200rgb', 'th_dop'):
+            q = kachel(50.85, 11.2, z, px); q['LAYERS'] = lay
+            try:
+                dt, n, hd = hole(q)
+                r = urllib.request.urlopen(urllib.request.Request(GP + '?' + urllib.parse.urlencode(q), headers={'User-Agent': 'x'}), timeout=60).read()
+                im = Image.open(io.BytesIO(r)).convert('L'); ext = im.getextrema()
+                log.append(f'weit z{z} {px}px {lay}: {dt:.2f} s, {n//1024} KB, Helligkeit {ext}')
+            except Exception as e:
+                log.append(f'weit z{z} {px}px {lay}: Fehler {e}')
+# Last: 24 Kacheln 512 gleichzeitig (12 parallel) bei z17/z18 – Fehlerquote
+fehler = 0; t = time.time(); zeiten = []
+def h2(q):
+    try: return hole(q)[0]
+    except Exception: return None
+qs = [kachel(50.70 + 0.0009 * (i // 6), 11.0 + 0.0014 * (i % 6), 18, 512) for i in range(24)]
+with ThreadPoolExecutor(12) as ex: res = list(ex.map(h2, qs))
+log.append(f'Last z18 24×512 (12 parallel): {time.time()-t:.1f} s gesamt, Fehler {sum(r is None for r in res)}, langsamste {max(r for r in res if r):.1f} s')
 open(OUT, 'w', encoding='utf-8').write('\n'.join(log) + '\n'); print('\n'.join(log))

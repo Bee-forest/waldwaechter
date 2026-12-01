@@ -881,25 +881,39 @@ async function flaechenStandorte(polys, host, block) {
   const farbe = new Map(ok.map((g, i) => [g.key, STANDORT_FARBEN[i % STANDORT_FARBEN.length]]));
   const pct = (a) => `${Math.round(a * 100)} %`;
   const haT = (x) => formatHa(x);
-  // Karte: nur bei verschiedenen Standorten, dann je Standort ein Punkt (in seiner Teilfläche, nahe ihrer Mitte)
-  // Punkte ohne Standortskarte (Weg, Graben, Rand) und fehlgeschlagene Abfragen zählen dabei nicht als eigener Standort
+  // Karte: je Standort ein Punkt (in seiner Teilfläche, nahe ihrer Mitte) – nur bei eingeschalteter Standortkarte
+  // oder für den Standort, den man in der Liste antippt. Punkte ohne Standortskarte (Weg, Graben, Rand) zählen nicht.
   const sichtbar = res.gruppen.filter((g) => g.grund !== 'keineKarte' && g.grund !== 'abfrage');
-  if (sichtbar.length > 1) for (const g of sichtbar) {
-    selectionLayer.addLayer(L.circleMarker(g.mitte, { radius: 9, weight: 2.5, color: '#fff', fillColor: farbe.get(g.key) || '#9E9E9E', fillOpacity: 1 })
-      .bindTooltip(`${g.einheit || 'ohne Empfehlung'} · ${pct(g.anteil)}`, { direction: 'top', offset: [0, -8] }));
-  }
+  const marker = new Map(sichtbar.map((g) => [g.key, L.circleMarker(g.mitte, { radius: 9, weight: 2.5, color: '#fff', fillColor: farbe.get(g.key) || '#9E9E9E', fillOpacity: 1 })
+    .bindTooltip(`${g.einheit || 'ohne Empfehlung'} · ${pct(g.anteil)}`, { direction: 'top', offset: [0, -8] })]));
+  const punkte = L.layerGroup();
+  const layerAn = () => !!overlays.standort && map.hasLayer(overlays.standort);
+  const alleZeigen = () => {
+    punkte.clearLayers();
+    if (layerAn() && sichtbar.length > 1) marker.forEach((m) => punkte.addLayer(m));
+  };
+  /** Einen Standort aus der Liste in der Karte zeigen (nur diesen Punkt, außer die Standortkarte ist an) */
+  const einzelnZeigen = (g) => {
+    const m = marker.get(g.key); if (!m) return;
+    if (!layerAn()) { punkte.clearLayers(); punkte.addLayer(m); }
+    map.panTo(g.mitte); m.openTooltip();
+  };
+  selectionLayer.addLayer(punkte);
+  alleZeigen();
+  const umschalten = (e) => { if (!host.isConnected) { map.off('layeradd layerremove', umschalten); return; } if (e.layer === overlays.standort) alleZeigen(); };
+  map.on('layeradd layerremove', umschalten);
   const zeile = (g) => {
     const r = g.r, st = explainStandort(g.standort);
     const f = farbe.get(g.key);
-    return h('details', { class: 'bzt-stf' },
-      h('summary', {}, h('span', { class: 'bzt-stf-dot', style: `background:${f}` }),
+    return h('details', { class: 'bzt-stf', ontoggle: (e) => { if (e.target.open) einzelnZeigen(g); } },
+      h('summary', {}, h('button', { type: 'button', class: 'bzt-stf-dot', style: `background:${f}`, title: 'In der Karte zeigen', 'aria-label': `Standort ${g.einheit} in der Karte zeigen`, onclick: (e) => { e.preventDefault(); e.stopPropagation(); einzelnZeigen(g); } }),
         h('span', { class: 'bzt-stf-text' }, h('strong', {}, `${g.einheit} · ${pct(g.anteil)} (ca. ${haT(g.ha)})`),
           h('small', {}, st.desc ? st.desc[0].toUpperCase() + st.desc.slice(1) : `Standortsgruppe ${g.gruppe}`),
           h('small', {}, `Hauptbaumarten: ${r.eintrag.B.map((k) => BAUMARTEN_KURZ[k] || k).join(', ') || '–'}`))),
       bztKarte(r));
   };
   const lueckeZeile = (g) => h('div', { class: 'bzt-stf bzt-stf-luecke' },
-    h('div', { class: 'bzt-stf-kopf' }, h('span', { class: 'bzt-stf-dot', style: 'background:#9E9E9E' }),
+    h('div', { class: 'bzt-stf-kopf' }, h('button', { type: 'button', class: 'bzt-stf-dot', style: 'background:#9E9E9E', title: 'In der Karte zeigen', 'aria-label': 'In der Karte zeigen', onclick: () => einzelnZeigen(g) }),
       h('strong', {}, `${g.einheit ? `${g.einheit} · ` : ''}${pct(g.anteil)} (ca. ${haT(g.ha)}) ohne Empfehlung aus dem Tabellenwerk`)),
     h('p', { class: 'muted' }, grundText(g)),
     g.ersatz ? h('details', {}, h('summary', {}, `Ersatz: nächster kartierter Standort ${g.ersatz.einheit || g.ersatz.gruppe} (${g.ersatz.abstand.toLocaleString('de-DE')} m ${g.ersatz.richtung}) – ${g.ersatz.r.eintrag.B.map((k) => BAUMARTEN_KURZ[k] || k).join(', ')}`),
@@ -907,7 +921,7 @@ async function flaechenStandorte(polys, host, block) {
       : g.grund !== 'abfrage' && g.grund !== 'keineKarte' ? h('p', { class: 'hint' }, 'Auch im Umkreis von 2,5 km gibt es keinen kartierten Standort mit Eintrag – bitte beim Forstamt nach einer Empfehlung fragen.') : null);
   fill(host,
     h('p', { class: 'muted' }, ok.length > 1 || luecke.some((g) => g.grund !== 'keineKarte' && g.grund !== 'abfrage')
-      ? `Auf der Fläche liegen ${ok.length} Standortsflächen mit Empfehlung${luecke.length ? ` und ${pct(luecke.reduce((a, g) => a + g.anteil, 0))} ohne` : ''} (geprüft an ${res.punkte} Punkten im Abstand von ca. ${Math.round(res.abstand)} m; in der Karte je Standort ein farbiger Punkt). Tippe eine Standortsfläche an für die Bestandeszieltypen.`
+      ? `Auf der Fläche liegen ${ok.length} Standortsflächen mit Empfehlung${luecke.length ? ` und ${pct(luecke.reduce((a, g) => a + g.anteil, 0))} ohne` : ''} (geprüft an ${res.punkte} Punkten im Abstand von ca. ${Math.round(res.abstand)} m). Tippe auf den Farbpunkt, um den Standort in der Karte zu sehen – mit eingeschalteter Standortkarte erscheinen alle. Tippe eine Standortsfläche an für die Bestandeszieltypen.`
       : `Die ganze Fläche liegt auf einem Standort (geprüft an ${res.punkte} Punkten).`),
     ok.map(zeile), luecke.map(lueckeZeile));
   block.setKurz(ok.length ? `${ok.length === 1 ? ok[0].r.eintrag.B.map((k) => BAUMARTEN_KURZ[k] || k).join(', ') : `${ok.length} Standorte`}${luecke.length ? ` · ${pct(luecke.reduce((a, g) => a + g.anteil, 0))} ohne Empfehlung` : ''}` : 'keine Empfehlung – Gründe ansehen');

@@ -426,6 +426,7 @@ function measureCard(m, byId) {
       ? h('p', { class: 'warn-line' }, `Termin in der Brut- und Setzzeit (${schutzzeitText(schutzzeitVon(m))}, Schutzgebiet) – verschieben oder `, h('button', { type: 'button', class: 'link-btn', onclick: () => openVertraeglichkeit(m.id) }, 'Verträglichkeits-Vorprüfung ausfüllen'), '.') : null,
     h('div', { class: 'measure-actions' },
       action,
+      m.type === 'verkehrssicherung' ? h('button', { class: 'btn btn-voll btn-primary', onclick: () => import('./baumschau.js').then((x) => x.openBaumschauListe(m.id)) }, `Protokoll Baumschau${m.baumschau?.length ? ` (${m.baumschau.length})` : ''}`) : null,
       m.type === 'schaden' ? h('button', { class: 'btn btn-voll', onclick: () => import('./schaden.js').then((x) => x.schadenMelden(m.id)) }, m.schaden?.gemeldet ? 'Erneut an FBG melden' : 'An FBG melden') : null,
       m.type === 'schaden' && m.status !== 'fertig' ? h('button', { class: 'btn btn-voll', onclick: () => { store.update((st) => { const x = st.measures.find((y) => y.id === m.id); if (x) { x.status = 'fertig'; x.finishedAt = Date.now(); x.details = { ...x.details, behoben: new Date().toLocaleDateString('de-DE') }; } }); toast('Schaden als behoben markiert'); } }, 'Als behoben markieren') : null,
       m.type === 'schaden' && (m.schaden?.punkte?.length || m.schaden?.pos) ? h('button', { class: 'btn btn-voll', onclick: () => window.dispatchEvent(new CustomEvent('ww:karte-punkt', { detail: { at: m.schaden.punkte?.[0]?.at || m.schaden.pos, ebene: 'meineSchaeden' } })) }, 'In der Karte zeigen') : null,

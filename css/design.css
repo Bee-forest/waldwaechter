@@ -507,3 +507,24 @@ body.kk-offen { overflow: hidden; }
 .bzt-stf-kopf { display: flex; gap: 10px; align-items: flex-start; }
 .bzt-stf-luecke p { margin: 6px 0 0; }
 .bzt-punkt > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+
+/* Protokoll Baumschau */
+.bs-zeile { display: flex; gap: 8px; }
+.bs-zeile > * { flex: 1 1 0; min-width: 0; }
+.bs-zeile > .bs-breit { flex: 2.2 1 0; }
+.bs-label { font-weight: 600; margin: 10px 0 4px; }
+.bs-wahl { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.bs-radio { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line, #D5DBD2); border-radius: 22px; background: var(--surface, #fff); font: inherit; color: inherit; cursor: pointer; }
+.bs-radio .bs-punkt { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #9AA59A; flex: none; }
+.bs-radio.an { border-color: var(--primary, #1D4D2C); background: #EAF2E6; font-weight: 600; }
+.bs-radio.an .bs-punkt { border-color: var(--primary, #1D4D2C); background: radial-gradient(circle, var(--primary, #1D4D2C) 0 45%, #fff 50%); }
+.bs-wahl-klein .bs-radio { min-height: 38px; padding: 0 10px; font-size: 14px; }
+.bs-radio.bs-rot.an { border-color: #B3261E; background: #FBEAE9; color: #8C1D18; }
+.bs-radio.bs-rot.an .bs-punkt { border-color: #B3261E; background: radial-gradient(circle, #B3261E 0 45%, #fff 50%); }
+.bs-baum { border: 1px solid var(--line, #E2E6DF); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: var(--surface, #fff); }
+.bs-baum-kopf { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.bs-unterschrift { width: 100%; aspect-ratio: 3 / 1; border: 1px dashed #9AA59A; border-radius: 10px; background: #fff; display: block; margin-top: 6px; }
+.bs-protokolle { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.bs-protokolle li { display: flex; justify-content: space-between; gap: 10px; align-items: center; border: 1px solid var(--line, #E2E6DF); border-radius: 12px; padding: 10px 12px; }
+.bs-protokolle li > div:first-child { display: grid; gap: 2px; }
+.bs-knoepfe { display: flex; gap: 6px; flex: none; }

@@ -1,3 +1,4 @@
+import { standortVerweigert } from '../ui.js';
 import { amtlichUebernehmen } from '../data/source.js';
 // Durchforstungs-Workflow: Bestandsauswahl → Angaben → Raster → Navigation im Bestand.
 /* global L */
@@ -212,7 +213,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
       zeigePos({ latlng: [p.coords.latitude, p.coords.longitude], accuracy: p.coords.accuracy, heading: p.coords.heading, speed: p.coords.speed });
       if (st.step === 0 && st.mode === 'draw') aktualisiereStandortKnopf();
     }, (err) => {
-      if (err.code === 1) { toast('Standort freigeben: in den Browser-Einstellungen für diese Seite erlauben.'); ortModus = 'aus'; ortStop(); ortKnopf(); return; }
+      if (err.code === 1) { standortVerweigert(); ortModus = 'aus'; ortStop(); ortKnopf(); return; }
       if (!gemeldet) { gemeldet = true; toast('Standort gerade ungenau oder nicht verfügbar – es wird weiter gesucht.'); }
     }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
   }

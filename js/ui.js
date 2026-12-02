@@ -148,3 +148,18 @@ export function openPage(title, content, { onClose, onBack } = {}) {
 }
 
 export const fmtDate = (ts) => new Date(ts).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+/** Standort verweigert: je nach Gerät sagen, wo man ihn freigibt (iPhone: zwei Stellen) */
+export function standortVerweigert() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  dialog({
+    title: 'Standort ist nicht freigegeben',
+    body: h('div', {}, ios
+      ? [h('p', {}, 'Das iPhone gibt der App den Standort gerade nicht. Bitte an zwei Stellen prüfen:'),
+        h('ol', {}, h('li', {}, 'Einstellungen → Datenschutz & Sicherheit → Ortungsdienste: eingeschaltet, und darunter „Safari-Websites“ auf „Beim Verwenden der App“ und „Genauer Standort“ an.'),
+          h('li', {}, 'In Safari auf der Seite der App: links in der Adressleiste auf „aA“ (bzw. das Menüsymbol) → Website-Einstellungen → Standort: „Erlauben“ oder „Fragen“.')),
+        h('p', { class: 'muted' }, 'Danach die App einmal schließen und neu öffnen.')]
+      : [h('p', {}, 'Der Browser gibt der App den Standort nicht. In den Website-Einstellungen (Schloss- oder Menüsymbol neben der Adresse) „Standort“ erlauben und in den Handy-Einstellungen die Ortung einschalten.')]),
+    actions: [{ label: 'OK', value: true, primary: true }],
+  });
+}

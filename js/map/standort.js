@@ -1,3 +1,4 @@
+import { standortVerweigert } from '../ui.js';
 // Eigener Standort in Bearbeitungskarten: Auswahl „Anzeigen“, „Karte folgen“, „Nicht anzeigen“.
 // Die Wahl wird je Karte gemerkt. Beim Verschieben der Karte von Hand endet „Karte folgen“ (Standort bleibt sichtbar).
 import { h, icon, toast } from '../ui.js';
@@ -35,7 +36,7 @@ export function standortSteuerung(map, { schluessel = 'karte', start = 'an', pos
     if (!('geolocation' in navigator)) { toast('Dein Gerät kann keinen Standort bestimmen.'); return; }
     fehler = false;
     watch = navigator.geolocation.watchPosition(pos, (e) => {
-      if (e.code === 1) { toast('Standort freigeben: in den Browser-Einstellungen für diese Seite erlauben.'); modus = 'aus'; anzeigen(); stopWatch(); return; }
+      if (e.code === 1) { standortVerweigert(); modus = 'aus'; anzeigen(); stopWatch(); return; }
       if (!fehler) { fehler = true; toast('Standort gerade ungenau oder nicht verfügbar – es wird weiter gesucht.'); }
     }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
   }

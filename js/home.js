@@ -1,3 +1,4 @@
+import { standortVerweigert } from './ui.js';
 // Reiter 1: Startseite mit Karte, Flurstücksauswahl und Infobox.
 /* global L */
 import { h, fill, icon, dialog, openPage, confirmDialog, toast, alleSeitenSchliessen } from './ui.js';
@@ -1398,7 +1399,7 @@ function ortungKlick() {
 function ortStart() {
   ortFehlerGemeldet = false;
     ortWatch = navigator.geolocation.watchPosition(ortPos, (err) => {
-    if (err.code === 1) { toast('Standort freigeben: in den Browser-Einstellungen für diese Seite erlauben.'); ortung = 'aus'; ortStop(); ortBtn(); return; }
+    if (err.code === 1) { standortVerweigert(); ortung = 'aus'; ortStop(); ortBtn(); return; }
     if (!ortFehlerGemeldet) { ortFehlerGemeldet = true; toast('Standort gerade ungenau oder nicht verfügbar – es wird weiter gesucht.'); }
   }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
 }

@@ -103,29 +103,37 @@ function registerSW() {
   const reload = () => { if (!reloaded) { reloaded = true; location.reload(); } };
   // Nur nach einem echten Update neu laden, nicht bei der allerersten Installation
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) reload(); });
-  // Wurde gerade „Jetzt aktualisieren“ getippt (letzte 3 Minuten)? Dann weitere, inzwischen erschienene Versionen ohne Rückfrage übernehmen.
-  const autoAktiv = () => { try { return Date.now() - Number(sessionStorage.getItem(AUTO) || 0) < 180000; } catch { return false; } };
+  // Wurde gerade „Jetzt aktualisieren“ getippt (letzte 3 Minuten)? Dann höchstens EINE weitere, inzwischen erschienene
+  // Version ohne Rückfrage übernehmen – nie in einer Schleife (iOS lässt eine neue Version manchmal „wartend“ stehen).
+  const auto = () => { try { const o = JSON.parse(sessionStorage.getItem(AUTO) || 'null'); return o && Date.now() - o.ts < 180000 ? o : null; } catch { return null; } };
+  const autoSetzen = (o) => { try { if (o) sessionStorage.setItem(AUTO, JSON.stringify(o)); else sessionStorage.removeItem(AUTO); } catch { /* privat */ } };
   let reg = null, angeboten = false, laeuft = false;
-  /** Wartende Version sofort aktivieren und neu laden – nur einmal */
+  /** Wartende Version aktivieren und neu laden – je Seitenaufruf nur einmal */
   const aktualisieren = () => {
     if (laeuft) return;
+    const w = reg?.waiting;
+    if (!w) { toast('Die App ist auf dem neuesten Stand.'); return; }
     laeuft = true;
-    try { sessionStorage.setItem(AUTO, String(Date.now())); } catch { /* privat */ }
     document.querySelectorAll('.mascot-say').forEach((e) => e.remove());
     toast('App wird aktualisiert …');
-    const w = reg?.waiting;
-    if (w) w.postMessage('SKIP_WAITING'); else reload();
-    setTimeout(reload, 3000); // Rückfall, falls der Browser kein controllerchange meldet
+    w.postMessage('SKIP_WAITING');
+    setTimeout(reload, 4000); // Rückfall, falls der Browser kein controllerchange meldet
   };
-  const offer = () => {
-    if (!hadController) return;
-    if (autoAktiv()) { aktualisieren(); return; }
+  const anbieten = () => {
     if (angeboten) return; // nur ein Hinweis, auch wenn mehrere Versionen nacheinander erscheinen
     angeboten = true;
     say('Es gibt eine neue Version der App.', { duration: 0, actions: [h('button', { class: 'btn btn-small btn-primary', onclick: (e) => {
       e.currentTarget.disabled = true; e.currentTarget.textContent = 'Wird aktualisiert …';
+      autoSetzen({ ts: Date.now(), n: 0 });
       aktualisieren();
     } }, 'Jetzt aktualisieren')] });
+  };
+  const offer = () => {
+    if (!hadController) return;
+    const a = auto();
+    if (a && a.n < 1) { autoSetzen({ ...a, n: a.n + 1 }); aktualisieren(); return; }
+    autoSetzen(null);
+    anbieten();
   };
 
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((r) => {
@@ -137,9 +145,9 @@ function registerSW() {
         if (sw.state === 'installed' && navigator.serviceWorker.controller) offer();
       });
     });
-    if (autoAktiv()) {
-      reg.update().catch(() => {}); // direkt nach dem Aktualisieren prüfen, ob schon eine neuere Version bereitliegt
-      setTimeout(() => { if (!reg.waiting && !reg.installing) { try { sessionStorage.removeItem(AUTO); } catch { /* */ } toast('Die App ist auf dem neuesten Stand.'); } }, 6000);
+    if (auto()) {
+      if (!reg.waiting) reg.update().catch(() => {}); // direkt nach dem Aktualisieren prüfen, ob schon eine neuere Version bereitliegt
+      setTimeout(() => { if (!reg.waiting && !reg.installing) { autoSetzen(null); toast('Die App ist auf dem neuesten Stand.'); } }, 6000);
     }
     // Beim Zurückkehren in die App nach Updates schauen
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });

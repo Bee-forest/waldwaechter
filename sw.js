@@ -4,7 +4,7 @@
 // - Overpass-Daten: „Network first“ mit Cache als Rückfall.
 // Bei jeder Änderung an App-Dateien VERSION erhöhen.
 
-const VERSION = 'v3.32.0';
+const VERSION = 'v3.32.1';
 const SHELL = `ww-shell-${VERSION}`;
 const TILES = 'ww-tiles-v3'; // v3: Kacheln mit CORS statt „opaque“ (Android-Speicherkontingent)
 const DATA = 'ww-data-v1';

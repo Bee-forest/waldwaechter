@@ -57,15 +57,86 @@ export function openBaumschauListe(mid) {
     const liste = [...(m.baumschau || [])].reverse();
     fill(body,
       h('p', { class: 'muted' }, 'Bei jeder Kontrolle ein Protokoll ausfüllen: Kopfdaten, auffällige Bäume mit Maßnahme und Dringlichkeit, Unterschrift. Das PDF entspricht der Vorlage der FBG Dürrbachgrund.'),
-      h('button', { class: 'btn btn-primary btn-block', onclick: async () => openBaumschau(mid, await vorschlag(m), render) }, '+ Neues Protokoll'),
+      h('div', { class: 'btn-row' },
+        h('button', { class: 'btn btn-primary', onclick: async () => openBaumschau(mid, await vorschlag(m), render) }, '+ Neues Protokoll'),
+        h('button', { class: 'btn', onclick: () => hochladenWaehlen(mid, render) }, 'Protokoll hochladen')),
+      h('p', { class: 'muted' }, 'Hochladen: ein schon ausgefülltes Protokoll als PDF oder Foto (z. B. Papierprotokoll abfotografiert, auch mehrere Seiten).'),
       liste.length ? h('ul', { class: 'bs-protokolle' }, liste.map((p) => h('li', {},
         h('div', {}, h('strong', {}, `${datumDe(p.datum)} · ${p.kontrolle === 'zusatz' ? 'Zusatzkontrolle' : 'Regelkontrolle'} (${p.witterung})`),
-          h('small', { class: 'muted' }, `${p.baeume.length} ${p.baeume.length === 1 ? 'Baum' : 'Bäume'}${p.baeume.filter((b) => b.dringlichkeit === 'sofort').length ? ` · ${p.baeume.filter((b) => b.dringlichkeit === 'sofort').length} sofort` : ''}${p.abschnitt ? ` · ${p.abschnitt}` : ''}`)),
-        h('div', { class: 'bs-knoepfe' },
-          h('button', { class: 'btn btn-small', onclick: () => openBaumschau(mid, structuredClone(p), render) }, 'Bearbeiten'),
-          h('button', { class: 'btn btn-small btn-primary', onclick: () => baumschauPdf(p) }, 'PDF'))))) : h('p', { class: 'muted' }, 'Noch kein Protokoll.'));
+          p.dateien ? h('small', { class: 'muted' }, `hochgeladen: ${p.dateien.map((d) => d.name).join(', ')}${p.bemerkungen ? ` · ${p.bemerkungen}` : ''}`) : h('small', { class: 'muted' }, `${p.baeume.length} ${p.baeume.length === 1 ? 'Baum' : 'Bäume'}${p.baeume.filter((b) => b.dringlichkeit === 'sofort').length ? ` · ${p.baeume.filter((b) => b.dringlichkeit === 'sofort').length} sofort` : ''}${p.abschnitt ? ` · ${p.abschnitt}` : ''}`)),
+        p.dateien ? h('div', { class: 'bs-knoepfe' },
+          h('button', { class: 'btn btn-small btn-primary', onclick: () => hochgeladeneOeffnen(p) }, 'Öffnen'),
+          h('button', { class: 'btn btn-small', onclick: () => hochgeladeneLoeschen(mid, p, render) }, 'Löschen'))
+          : h('div', { class: 'bs-knoepfe' },
+            h('button', { class: 'btn btn-small', onclick: () => openBaumschau(mid, structuredClone(p), render) }, 'Bearbeiten'),
+            h('button', { class: 'btn btn-small btn-primary', onclick: () => baumschauPdf(p) }, 'PDF'))))) : h('p', { class: 'muted' }, 'Noch kein Protokoll.'));
   };
   render();
+}
+
+async function terminAbhaken(mid, p) {
+  const m = messung().find((x) => x.id === mid);
+  const key = terminKey(p.datum, p.witterung);
+  if (p.kontrolle === 'regel' && m?.serie && !m.erledigt?.[key]
+    && await confirmDialog('Kontrolle als erledigt eintragen?', { ok: 'Ja, erledigt', cancel: 'Nein', body: `Die Kontrolle ${p.witterung === 'belaubt' ? 'in der Vegetationsperiode' : 'im unbelaubten Zustand'} wird im Kalender abgehakt.` })) {
+    store.update((s) => { const x = s.measures.find((y) => y.id === mid); x.erledigt = { ...(x.erledigt || {}), [key]: Date.now() }; });
+  }
+}
+
+/** Ausgefülltes Protokoll hochladen (PDF oder Fotos): Dateien bleiben auf dem Gerät (IndexedDB), an der Maßnahme steht der Verweis */
+function hochladenWaehlen(mid, nachher) {
+  const inp = h('input', { type: 'file', accept: 'application/pdf,image/*', multiple: true, style: 'display:none' });
+  inp.addEventListener('change', () => { const f = [...inp.files]; inp.remove(); if (f.length) hochladenSeite(mid, f, nachher); });
+  document.body.append(inp); inp.click();
+}
+function hochladenSeite(mid, files, nachher) {
+  const d0 = new Date(Math.min(...files.map((f) => f.lastModified || Date.now())));
+  const iso = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
+  const mo = d0.getMonth() + 1;
+  const p = { id: uid(), datum: iso, witterung: mo >= 5 && mo <= 10 ? 'belaubt' : 'unbelaubt', kontrolle: 'regel', bemerkungen: '', baeume: [], dateien: [] };
+  const body = h('div', { class: 'form aa-form bs-form' });
+  const seite = openPage('Protokoll hochladen', body);
+  const wahl = (k, paare) => h('div', { class: 'bs-wahl' }, paare.map(([v, l]) => h('button', { type: 'button', class: `bs-radio ${p[k] === v ? 'an' : ''}`, onclick: () => { p[k] = v; render(); } }, h('span', { class: 'bs-punkt' }), l)));
+  const render = () => fill(body,
+    h('ul', { class: 'mat-kurz' }, files.map((f) => h('li', {}, `${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)`))),
+    h('label', {}, 'Datum der Kontrolle', h('input', { type: 'date', value: p.datum, oninput: (e) => { p.datum = e.target.value; } })),
+    h('div', { class: 'bs-label' }, 'Witterung'), wahl('witterung', [['belaubt', 'Belaubt'], ['unbelaubt', 'Unbelaubt']]),
+    h('div', { class: 'bs-label' }, 'Art der Kontrolle'), wahl('kontrolle', [['regel', 'Regelkontrolle'], ['zusatz', 'Zusatzkontrolle']]),
+    h('label', {}, 'Notiz (freiwillig)', h('input', { value: p.bemerkungen, placeholder: 'z. B. Kontrolle durch Baumpfleger Müller', oninput: (e) => { p.bemerkungen = e.target.value; } })),
+    h('button', { class: 'btn btn-primary btn-block', onclick: async (e) => {
+      e.currentTarget.disabled = true;
+      try {
+        const { dateiSpeichern } = await import('./dateien.js');
+        for (const f of files) { const id = `baumschau-${uid()}`; await dateiSpeichern(id, f); p.dateien.push({ id, name: f.name, typ: f.type }); }
+      } catch { toast('Die Datei konnte auf diesem Gerät nicht gespeichert werden (Speicher voll?).'); e.currentTarget.disabled = false; return; }
+      store.update((s) => { const m = s.measures.find((x) => x.id === mid); if (m) (m.baumschau ||= []).push(structuredClone(p)); });
+      toast('Protokoll hochgeladen.');
+      await terminAbhaken(mid, p);
+      seite.close(); nachher?.();
+    } }, 'Speichern'),
+    h('p', { class: 'muted' }, 'Die Dateien werden nur auf diesem Gerät gespeichert.'));
+  render();
+}
+async function hochgeladeneOeffnen(p) {
+  const [{ dateiLaden }, { herunterladen }] = await Promise.all([import('./dateien.js'), import('./pdf.js')]);
+  const blobs = await Promise.all(p.dateien.map((d) => dateiLaden(d.id).catch(() => null)));
+  if (!blobs.some(Boolean)) { toast('Die Datei ist auf diesem Gerät nicht (mehr) gespeichert.'); return; }
+  if (p.dateien.length === 1 && /pdf/.test(p.dateien[0].typ || blobs[0]?.type || '')) return herunterladen(blobs[0], p.dateien[0].name, { titel: 'Protokoll Baumschau' });
+  const urls = [];
+  const seite = openPage(`Protokoll vom ${datumDe(p.datum)}`, h('div', { class: 'bs-bilder' }, p.dateien.map((d, i) => {
+    if (!blobs[i]) return h('p', { class: 'muted' }, `${d.name}: nicht mehr auf diesem Gerät`);
+    const u = URL.createObjectURL(blobs[i]); urls.push(u);
+    return /pdf/.test(d.typ || '') ? h('button', { class: 'btn btn-block', onclick: () => herunterladen(blobs[i], d.name, { titel: 'Protokoll Baumschau' }) }, `${d.name} öffnen`)
+      : h('img', { src: u, alt: d.name, class: 'bs-bild' });
+  })), { onClose: () => urls.forEach((u) => URL.revokeObjectURL(u)) });
+  return seite;
+}
+async function hochgeladeneLoeschen(mid, p, nachher) {
+  if (!await confirmDialog('Hochgeladenes Protokoll löschen?', { ok: 'Löschen', cancel: 'Abbrechen', body: 'Die Dateien werden von diesem Gerät entfernt.' })) return;
+  const { dateiLoeschen } = await import('./dateien.js');
+  for (const d of p.dateien) await dateiLoeschen(d.id).catch(() => {});
+  store.update((s) => { const m = s.measures.find((x) => x.id === mid); if (m) m.baumschau = (m.baumschau || []).filter((x) => x.id !== p.id); });
+  nachher?.();
 }
 
 /** Formular */
@@ -145,12 +216,7 @@ export function openBaumschau(mid, p, nachher) {
       if (i >= 0) m.baumschau[i] = structuredClone(p); else { m.baumschau.push(structuredClone(p)); neu = true; }
     });
     gespeichert = true;
-    const m = messung().find((x) => x.id === mid);
-    const key = terminKey(p.datum, p.witterung);
-    if (neu && p.kontrolle === 'regel' && m?.serie && !m.erledigt?.[key]
-      && await confirmDialog('Kontrolle als erledigt eintragen?', { ok: 'Ja, erledigt', cancel: 'Nein', body: `Die Kontrolle ${p.witterung === 'belaubt' ? 'in der Vegetationsperiode' : 'im unbelaubten Zustand'} wird im Kalender abgehakt.` })) {
-      store.update((s) => { const x = s.measures.find((y) => y.id === mid); x.erledigt = { ...(x.erledigt || {}), [key]: Date.now() }; });
-    }
+    if (neu) await terminAbhaken(mid, p);
     toast('Protokoll gespeichert.');
     if (pdf) await baumschauPdf(p);
     seite.close(); nachher?.();

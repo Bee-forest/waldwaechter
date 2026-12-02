@@ -550,3 +550,5 @@ body.kk-offen { overflow: hidden; }
 .bs-pop-kopf { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px 10px 16px; }
 .bs-pop-zu { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #EEF0EC; font-size: 18px; cursor: pointer; }
 .bs-pop-karte { flex: 1; }
+.bs-bilder { display: grid; gap: 10px; }
+.bs-bild { width: 100%; border-radius: 10px; border: 1px solid var(--line, #E2E6DF); }

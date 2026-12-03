@@ -24,7 +24,9 @@ export async function aufgabenListe() {
   for (const m of (s.measures || []).filter(passtEintrag)) {
     if (m.serie) {
       for (const t of termine(m, new Date(jetzt.getTime() - 120 * TAG), new Date(jetzt.getTime() + 14 * TAG)).filter((x) => !x.done)) {
-        out.push({ prio: t.date < jetzt ? 1 : 3, datum: t.date, art: 'termin', titel: 'Verkehrssicherung', text: `${t.label.split('(')[0].trim()} · ${wann(t.date)}`, id: m.id });
+        out.push(t.ueberfaellig
+          ? { prio: 1, datum: t.date, art: 'warnung', titel: 'Verkehrssicherung: Protokoll fehlt', text: `${t.label.split('(')[0].trim()} vom ${t.date.toLocaleDateString('de-DE')} noch offen`, id: m.id }
+          : { prio: 3, datum: t.date, art: 'termin', titel: 'Verkehrssicherung', text: `${t.label.split('(')[0].trim()} · ${wann(t.date)}`, id: m.id });
       }
       continue;
     }

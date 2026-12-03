@@ -117,7 +117,7 @@ function hochladenSeite(mid, files, nachher) {
     h('p', { class: 'muted' }, 'Die Dateien werden nur auf diesem Gerät gespeichert.'));
   render();
 }
-async function hochgeladeneOeffnen(p) {
+export async function hochgeladeneOeffnen(p) {
   const [{ dateiLaden }, { herunterladen }] = await Promise.all([import('./dateien.js'), import('./pdf.js')]);
   const blobs = await Promise.all(p.dateien.map((d) => dateiLaden(d.id).catch(() => null)));
   if (!blobs.some(Boolean)) { toast('Die Datei ist auf diesem Gerät nicht (mehr) gespeichert.'); return; }

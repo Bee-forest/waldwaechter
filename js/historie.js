@@ -13,10 +13,12 @@ import { passtFlurstueck } from './profi.js';
 import { notizDialog, fotopunktAnlegen, fotopunkteAbschnitt, notizZeile, fotopunktFotos, fotopunktAufKarteVerschieben } from './tagebuch.js';
 import { createFotopunktLayer } from './map/fotopunkte.js';
 import { openNavigation } from './grenzfinder.js';
+import { openBaumschauListe, baumschauPdf, hochgeladeneOeffnen, massnahmenText } from './baumschau.js';
 
 const STATUS = { geplant: 'Geplant', arbeit: 'In Arbeit', fertig: 'Abgeschlossen' };
 const euro = (v) => `${Number(v).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 const datumVon = (m) => m.finishedAt || m.date || m.createdAt;
+const bsDatum = (b) => { const [y, mo, d] = String(b.datum || '').split('-').map(Number); return y ? new Date(y, mo - 1, d).getTime() : 0; };
 
 let typen = null;
 async function measureTypes() { typen ??= (await import('./measures.js')).MEASURE_TYPES; return typen; }
@@ -94,7 +96,9 @@ function openDetail(p, T, { fotopunkt = null, neuerFotopunkt = null } = {}) {
     const notizen = (store.get().tagebuch || []).filter((e) => e.parcelId === p.id);
     const titel = `Flurstück ${p.nr}, ${p.gemarkung}`;
     // Maßnahmen und Tagebuch zusammen nach Datum
-    const chronik = [...eig.map((m) => ({ ts: datumVon(m) || 0, m })), ...notizen.map((e) => ({ ts: e.datum, e }))].sort((a, b) => b.ts - a.ts);
+    // Protokolle Baumschau (Verkehrssicherung) stehen wie andere Maßnahmenprotokolle mit eigenem Datum in der Chronik
+    const baumschau = eig.flatMap((m) => (m.baumschau || []).map((b) => ({ ts: bsDatum(b), m, b })));
+    const chronik = [...eig.map((m) => ({ ts: datumVon(m) || 0, m })), ...baumschau, ...notizen.map((e) => ({ ts: e.datum, e }))].sort((a, b) => b.ts - a.ts);
     fill(listHost,
       h('div', { class: 'btn-row historie-aktionen' },
         h('button', { type: 'button', class: 'btn btn-primary', onclick: () => notizDialog(p.id) }, 'Tagebuch-Eintrag schreiben'),
@@ -103,8 +107,9 @@ function openDetail(p, T, { fotopunkt = null, neuerFotopunkt = null } = {}) {
       h('h2', { class: 'section-title' }, 'Chronik: Maßnahmen und Tagebuch'),
       summeKosten ? h('p', { class: 'muted' }, `Kosten aller Maßnahmen: ${euro(summeKosten)}`) : null,
       chronik.length
-        ? h('ul', { class: 'measure-list historie-massnahmen' }, chronik.map(({ m, e }) => {
+        ? h('ul', { class: 'measure-list historie-massnahmen' }, chronik.map(({ m, e, b }) => {
             if (e) return notizZeile(e, titel);
+            if (b) return baumschauZeile(m, b);
             const auf = offen === m.id;
             return h('li', { class: `measure measure-${m.status} ${auf ? 'offen' : ''}` },
               h('button', { class: 'hm-kopf', 'aria-expanded': String(auf), onclick: () => { offen = auf ? null : m.id; karte.zeige(auf ? null : flaecheVon(m, p)); render(); } },
@@ -115,6 +120,31 @@ function openDetail(p, T, { fotopunkt = null, neuerFotopunkt = null } = {}) {
           }))
         : h('div', { class: 'empty' }, h('p', {}, 'Noch keine Maßnahmen und keine Tagebuch-Einträge. Schreib auf, was du im Wald beobachtet oder gemacht hast – mit Fotos.')),
     );
+  }
+  function baumschauZeile(m, b) {
+    const k = `bs-${b.id}`, auf = offen === k;
+    const sofort = (b.baeume || []).filter((x) => x.dringlichkeit === 'sofort').length;
+    const zeilen = [];
+    const z = (t, v) => { if (v != null && v !== '') zeilen.push(h('div', {}, h('dt', {}, t), h('dd', {}, v))); };
+    z('Kontrolle', `${b.kontrolle === 'zusatz' ? 'Zusatzkontrolle' : 'Regelkontrolle'} (${b.witterung || '–'})`);
+    if (b.uhrzeit) z('Uhrzeit', `${b.uhrzeit} Uhr`);
+    if (b.abschnitt) z('Abschnitt', b.abschnitt);
+    if (b.dateien) z('Hochgeladen', b.dateien.map((d) => d.name).join(', '));
+    else z('Auffällige Bäume', b.baeume?.length ? `${b.baeume.length}${sofort ? `, davon ${sofort} sofort` : ''}` : 'keine');
+    for (const [i, x] of (b.dateien ? [] : b.baeume || []).entries()) z(`Baum ${i + 1}`, [x.baumart, massnahmenText(x), x.dringlichkeit].filter(Boolean).join(' · '));
+    if (b.bemerkungen) z('Bemerkungen', b.bemerkungen);
+    if (b.protokollant) z('Protokollant', b.protokollant);
+    return h('li', { class: `measure measure-fertig ${auf ? 'offen' : ''}` },
+      h('button', { class: 'hm-kopf', 'aria-expanded': String(auf), onclick: () => { offen = auf ? null : k; render(); } },
+        h('span', { class: 'hm-datum' }, b.datum ? fmtDate(bsDatum(b)) : 'ohne Datum'),
+        h('strong', {}, 'Protokoll Baumschau'),
+        h('span', { class: 'badge badge-fertig' }, 'Protokoll')),
+      auf ? h('div', { class: 'hm-details' },
+        h('dl', { class: 'parcel-facts' }, zeilen),
+        h('div', { class: 'measure-actions' },
+          b.dateien ? h('button', { class: 'btn btn-primary', onclick: () => hochgeladeneOeffnen(b) }, 'Protokoll öffnen')
+            : h('button', { class: 'btn btn-primary', onclick: () => baumschauPdf(b) }, 'PDF'),
+          h('button', { class: 'btn', onclick: () => openBaumschauListe(m.id) }, 'Alle Protokolle Baumschau'))) : null);
   }
   render();
   store.subscribe(() => { if (body.isConnected) render(); });
@@ -169,6 +199,7 @@ function openDetail(p, T, { fotopunkt = null, neuerFotopunkt = null } = {}) {
       const done = Object.entries(m.erledigt || {}).sort((a, b) => b[1] - a[1]);
       z('Kontrollen erledigt', done.length ? done.map(([k, ts]) => `${k.startsWith('winter') ? 'unbelaubt' : 'belaubt'} ${k.split('-').slice(1).join('/')}: ${fmtDate(ts)}`).join('; ') : 'noch keine');
     }
+    if (m.type === 'verkehrssicherung') z('Protokolle Baumschau', m.baumschau?.length ? [...m.baumschau].sort((a, b) => bsDatum(b) - bsDatum(a)).map((b) => fmtDate(bsDatum(b))).join(', ') : 'noch keins');
     if (m.note) z('Notiz', m.note);
     if (m.protokoll) z('Abschlussprotokoll', protokollKurz(m.protokoll) + (m.protokoll.auffaellig ? ` – ${m.protokoll.auffaellig}` : ''));
     const kostenIn = h('input', { type: 'number', inputmode: 'decimal', min: 0, step: '0.01', value: m.kosten ?? '', placeholder: '0,00',
@@ -177,6 +208,7 @@ function openDetail(p, T, { fotopunkt = null, neuerFotopunkt = null } = {}) {
       h('dl', { class: 'parcel-facts' }, zeilen),
       h('label', { class: 'kosten-feld' }, 'Kosten (€)', kostenIn),
       h('div', { class: 'measure-actions' },
+        m.type === 'verkehrssicherung' ? h('button', { class: 'btn', onclick: () => openBaumschauListe(m.id) }, `Protokoll Baumschau${m.baumschau?.length ? ` (${m.baumschau.length})` : ''}`) : null,
         m.type === 'durchforstung' ? h('button', { class: 'btn', onclick: () => { page.close(); openThinningWizard({ measureId: m.id }); } }, m.status === 'fertig' ? 'Durchforstung ansehen' : 'Durchforstung öffnen') : null,
         m.status === 'fertig' && !m.serie ? h('button', { class: 'btn', onclick: () => openProtokoll(m.id) }, m.protokoll ? 'Protokoll ansehen' : 'Protokoll ausfüllen') : null,
         m.status !== 'fertig' && m.type !== 'durchforstung' ? h('button', { class: 'btn', onclick: () => openMassnahmeBearbeiten(m.id) }, 'Bearbeiten') : null,

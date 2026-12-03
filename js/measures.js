@@ -68,11 +68,24 @@ export function erinnereVerkehrssicherung(p) {
   }));
 }
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** Kontrollzeitraum eines Baumschau-Protokolls (wie baumschau.js: winter-2026/27 bzw. sommer-2027) */
+function protokollKey(iso, witterung) {
+  const [y, mo] = String(iso || '').split('-').map(Number);
+  if (!y) return null;
+  if (witterung === 'belaubt') return `sommer-${y}`;
+  return mo >= 7 ? `winter-${y}/${String(y + 1).slice(2)}` : `winter-${y - 1}/${String(y).slice(2)}`;
+}
+/** Liegt für diesen Kontrolltermin ein Protokoll Baumschau vor? (am Termintag oder als Regelkontrolle im selben Zeitraum) */
+export function baumschauProtokollFuer(m, key, d) {
+  const tag = ymd(d);
+  return (m.baumschau || []).find((p) => p.datum === tag || (p.kontrolle !== 'zusatz' && protokollKey(p.datum, p.witterung) === key)) || null;
+}
 /** Termine einer Maßnahme im Zeitraum [von, bis) als { date, key, label, done } */
 export function termine(m, von, bis) {
   if (m.serie) {
     const out = [];
     const ab = new Date(new Date(m.createdAt).setHours(0, 0, 0, 0));
+    const heute0 = new Date(new Date().setHours(0, 0, 0, 0));
     for (let y = von.getFullYear() - 1; y <= bis.getFullYear(); y++) for (const t of m.serie.termine) {
       const d = new Date(y, t.monat - 1, t.tag);
       if (d < von || d >= bis) continue;
@@ -82,7 +95,10 @@ export function termine(m, von, bis) {
       const ende = t.zustand === 'unbelaubt' ? new Date(t.monat >= 11 ? y + 1 : y, 2, 31) : new Date(y, 8, 30);
       if (ende < ab) continue; // Zeitraum vor dem Anlegen der Erinnerung
       const def = vspDef(t.zustand) || t;
-      out.push({ date: d, key, done: !!m.erledigt?.[key],
+      // Termin in der Vergangenheit: nicht mehr „geplant“ – erledigt, wenn ein Protokoll Baumschau vorliegt, sonst überfällig
+      const protokoll = m.type === 'verkehrssicherung' ? baumschauProtokollFuer(m, key, d) : null;
+      const done = !!protokoll || !!m.erledigt?.[key];
+      out.push({ date: d, key, done, protokoll, vergangen: d < heute0, ueberfaellig: !done && d < heute0,
         label: t.zustand === 'unbelaubt' ? `Kontrolle im unbelaubten Zustand (Winter ${winter}, bis 31.03.)` : `Kontrolle in der Vegetationsperiode (Sommer ${y}, bis 30.09.)`, zeitraum: def.zeitraum });
     }
     return out;
@@ -111,7 +127,11 @@ function schrittLeiste(m) {
       h('span', { class: 'schritt-nr' }, j < i || (j === i && ganzFertig) ? '✓' : String(j + 1)), h('span', {}, l))));
 }
 function naechsterSchrittText(m) {
-  if (m.serie) { const nt = naechsterTermin(m); return nt ? `Nächste Kontrolle am ${nt.date.toLocaleDateString('de-DE')}.` : 'Kontrolltermine im Jahresrhythmus.'; }
+  if (m.serie) {
+    const nt = naechsterTermin(m);
+    if (nt?.ueberfaellig) return `Die Kontrolle vom ${nt.date.toLocaleDateString('de-DE')} ist noch offen – es ist kein Protokoll Baumschau dafür hinterlegt.`;
+    return nt ? `Nächste Kontrolle am ${nt.date.toLocaleDateString('de-DE')}.` : 'Kontrolltermine im Jahresrhythmus.';
+  }
   if (m.status === 'geplant') return m.date ? `Termin am ${fmtDate(m.date)}. Arbeitsauftrag an den Unternehmer geben; wenn es losgeht, auf „Begonnen“ tippen.` : 'Lege einen Termin fest und gib den Arbeitsauftrag weiter.';
   if (m.status === 'arbeit') return 'Läuft gerade. Fotos festhalten – und wenn alles fertig ist, „Erledigt“ tippen.';
   if (m.type === 'schaden') return 'Abgeschlossen.';
@@ -326,11 +346,13 @@ function kalender(list, byId) {
       h('button', { class: 'icon-btn', 'aria-label': `${einheit} weiter`, onclick: () => blaettern(1) }, '›')),
     raster,
     h('ul', { class: 'cal-list' }, zeigen.length
-      ? zeigen.sort((a, b) => a.date - b.date).map((e) => h('li', { class: `cal-item ${e.done ? 'done' : ''}` },
+      ? zeigen.sort((a, b) => a.date - b.date).map((e) => h('li', { class: `cal-item ${e.done ? 'done' : ''} ${e.ueberfaellig ? 'ueberfaellig' : ''}` },
           h('i', { class: `dot dot-${e.m.type}` }),
           h('span', { class: 'cal-date' }, e.date.toLocaleDateString('de-DE', { weekday: ansicht === 'monat' ? undefined : 'short', day: '2-digit', month: '2-digit' })),
-          h('button', { type: 'button', class: 'cal-text', onclick: () => openMassnahmeDetail(e.m.id) }, h('strong', {}, e.m.type === 'verkehrssicherung' ? `Verkehrssicherung: ${e.label}` : e.label), h('small', {}, wo(e.m, byId))),
-          e.m.serie && !e.done ? h('button', { class: 'btn btn-small', onclick: () => { store.update((s) => { const x = s.measures.find((y) => y.id === e.m.id); x.erledigt = { ...(x.erledigt || {}), [e.key]: Date.now() }; }); toast('Kontrolle als erledigt vermerkt'); } }, 'Erledigt') : null,
+          h('button', { type: 'button', class: 'cal-text', onclick: () => openMassnahmeDetail(e.m.id) }, h('strong', {}, e.m.type === 'verkehrssicherung' ? `Verkehrssicherung: ${e.label}` : e.label), h('small', {}, wo(e.m, byId)),
+            e.ueberfaellig ? h('small', { class: 'cal-offen' }, 'Noch offen – kein Protokoll hinterlegt') : null),
+          e.ueberfaellig && e.m.type === 'verkehrssicherung' ? h('button', { class: 'btn btn-small btn-primary', onclick: () => import('./baumschau.js').then((x) => x.openBaumschauListe(e.m.id)) }, 'Protokoll') : null,
+          e.m.serie && !e.done && !(e.ueberfaellig && e.m.type === 'verkehrssicherung') ? h('button', { class: 'btn btn-small', onclick: () => { store.update((s) => { const x = s.measures.find((y) => y.id === e.m.id); x.erledigt = { ...(x.erledigt || {}), [e.key]: Date.now() }; }); toast('Kontrolle als erledigt vermerkt'); } }, 'Erledigt') : null,
           e.done && !e.m.serie && e.m.type !== 'schaden' ? h('button', { class: `btn btn-small ${e.m.protokoll ? '' : 'btn-primary'}`, title: 'Abschlussprotokoll', onclick: () => openProtokoll(e.m.id) }, e.m.protokoll ? 'Protokoll' : 'Protokoll ausfüllen') : null,
           e.done && (e.m.serie || e.m.type === 'schaden') ? h('span', { class: 'badge badge-fertig' }, 'Erledigt') : null,
           !e.done && !e.m.serie && e.m.type !== 'durchforstung' ? h('button', { class: 'icon-btn', 'aria-label': 'Bearbeiten', title: 'Bearbeiten', html: icon.edit, onclick: () => openMassnahmeBearbeiten(e.m.id) }) : null))

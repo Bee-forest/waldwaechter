@@ -552,3 +552,7 @@ body.kk-offen { overflow: hidden; }
 .bs-pop-karte { flex: 1; }
 .bs-bilder { display: grid; gap: 10px; }
 .bs-bild { width: 100%; border-radius: 10px; border: 1px solid var(--line, #E2E6DF); }
+
+/* Kalender: Kontrolltermin liegt in der Vergangenheit, aber kein Protokoll hinterlegt */
+.cal-item.ueberfaellig { box-shadow: inset 3px 0 0 var(--signal); }
+.cal-item .cal-offen { display: block; color: var(--signal); font-weight: 700; }

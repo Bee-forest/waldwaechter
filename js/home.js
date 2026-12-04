@@ -1328,7 +1328,7 @@ function openLayerSheet() {
   const FACH = ['flurnummern', 'grenzpunkte', 'rettung', 'baumarten', 'standort', 'waldfunktionen', 'schaden', 'schutz', 'natura', 'lrt', 'waldbiotope', 'biotope', 'gassen', 'lager', 'hangneigung', 'habitat', 'jagd', 'fotopunkte', 'wegeAmtlich', 'meineSchaeden'];
   const SETS = [
     ['einfach', 'Einfach', 'Flurstücke und eigene Flächen', ['fotopunkte', 'meineSchaeden']],
-    ['natur', 'Naturschutz', 'Schutzgebiete, Biotope, Habitatbäume', ['schutz', 'natura', 'lrt', 'waldbiotope', 'biotope', 'habitat']],
+    ['natur', 'Naturschutz', 'Schutzgebiete, Biotope, Wasserschutz, Habitatbäume', ['schutz', 'natura', 'lrt', 'waldbiotope', 'biotope', 'wsg', 'habitat']],
     ['holz', 'Holzernte', 'Wege, Gassen, Lager, Hangneigung, Rettung', ['wegeAmtlich', 'meineSchaeden', 'gassen', 'lager', 'hangneigung', 'rettung']],
     ['wald', 'Waldinfo', 'Baumarten, Standort, Waldfunktionen', ['baumarten', 'standort', 'waldfunktionen', 'schaden']],
   ];

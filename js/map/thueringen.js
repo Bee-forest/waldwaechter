@@ -466,6 +466,8 @@ export const OVERLAYS = [
   { key: 'lrt', label: 'Waldlebensraumtypen (LRT)', group: 'Naturschutz', url: FORST, layers: 'waldlebensraumtypen', opacity: 0.65, minZoom: 12 },
   { key: 'waldbiotope', label: 'Waldbiotope', group: 'Naturschutz', url: FORST, layers: 'waldbiotope', opacity: 0.65, minZoom: 12 },
   { key: 'biotope', label: 'Offenlandbiotope', group: 'Naturschutz', url: GP, layers: 'obk1_flaechen,obk1_linien,obk1_punkte', opacity: 0.7, minZoom: 13 },
+  // TLUBN, nur Darstellung (Abfrage einzelner Gebiete ist im Geoproxy gesperrt) – CC BY 4.0, © GDI-Th
+  { key: 'wsg', label: 'Wasserschutzgebiete und Zonen (inkl. Heilquellen)', group: 'Wasser', url: `${GP}/WSG_HQSG`, layers: 'wsg_hqsg', opacity: 0.75, minZoom: 9 },
 ];
 
 /**
@@ -513,6 +515,7 @@ export const LAYER_INFO = {
   lrt: { title: 'Waldlebensraumtypen (LRT)', text: 'Nach der FFH-Richtlinie geschützte Waldgesellschaften innerhalb von FFH-Gebieten, z. B. Hainsimsen-Buchenwald (9110) oder Schlucht- und Hangmischwald (9180). Die typischen Baumarten sollen erhalten bleiben – also z. B. keine Umwandlung in Nadelholz.' },
   baumarten: { title: 'Baumarten und Alter', text: 'Baumarten- und Altersklassenkarte aus dem Thüringer Waldverzeichnis von ThüringenForst. Jede Fläche zeigt die führende Baumart und ihr Alter zum Stichtag, beschriftet mit Abteilung, Unterabteilung und Teilfläche. Die App rechnet das Alter auf heute hoch. Erscheint ab Zoomstufe 13.', farben: true },
   waldbiotope: { title: 'Waldbiotope', text: 'Besonders wertvolle Bereiche im Wald aus der Waldbiotopkartierung, z. B. Quellbereiche, Blockschutthalden, naturnahe Bachläufe oder alte Eichenwälder. Viele sind gesetzlich geschützt (§ 30 BNatSchG) und dürfen nicht beeinträchtigt werden.' },
+  wsg: { title: 'Wasserschutzgebiete und Zonen', text: 'Trinkwasser- und Heilquellenschutzgebiete des Thüringer Landesamts für Umwelt, Bergbau und Naturschutz (TLUBN) mit ihren Schutzzonen: Zone I (Fassungsbereich, rot), Zone II (engere Schutzzone, grün) und Zone III (weitere Schutzzone, blau), jeweils auch unterteilt (A, B, C). Bei Heilquellen gibt es qualitative Zonen I–III (violett/rosa) und quantitative Zonen A und B (orange). Ausgefüllte Flächen sind festgesetzt, schraffierte in Planung oder im Verfahren. In den Zonen gelten Auflagen aus der jeweiligen Schutzgebietsverordnung, z. B. für Kahlschläge, Pflanzenschutzmittel, Betankung und Betriebsstoffe der Forstmaschinen oder Holzlagerplätze – je enger die Zone, desto strenger. Die genauen Regeln nennt die Untere Wasserbehörde des Landkreises. Sichtbar ab Zoomstufe 9. Quelle: TLUBN, © GDI-Th (CC BY 4.0).' },
   biotope: { title: 'Offenlandbiotope', text: 'Kartierte wertvolle Flächen außerhalb des Waldes, z. B. Magerrasen, Feuchtwiesen, Hecken und Streuobstwiesen. Gesetzlich geschützte Biotope dürfen nicht zerstört oder erheblich beeinträchtigt werden.' },
 };
 

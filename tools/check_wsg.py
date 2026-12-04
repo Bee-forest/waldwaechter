@@ -40,4 +40,18 @@ for name, (lat, lon) in [('Tambach-Dietharz', (50.79, 10.62)), ('Ohra-Talsperre'
             r3, t = get(BASE + '?' + urllib.parse.urlencode(q))
             log.append(f'{name} GFI {fmt}: CORS={r3.headers.get("Access-Control-Allow-Origin")} » {re.sub(chr(10), " ", re.sub(r"[ ]+", " ", t))[:2500]}')
         except Exception as e: log.append(f'{name} GFI {fmt} Fehler {e}')
+# WFS
+for v in ('2.0.0', '1.1.0'):
+    try:
+        r4, t = get(BASE + f'?SERVICE=WFS&REQUEST=GetCapabilities&VERSION={v}')
+        log.append(f'WFS {v} CORS={r4.headers.get("Access-Control-Allow-Origin")}: Typen {re.findall(r"<(?:wfs:)?Name>([^<]+)</(?:wfs:)?Name>", t)[:10]} » {re.sub(chr(10), " ", t)[:400]}')
+    except Exception as e: log.append(f'WFS {v} Fehler {e}')
+for tn in ('wsg_hqsg', 'WSG_HQSG:wsg_hqsg'):
+    x0, y0 = 50.79, 10.62
+    for q in ({'SERVICE': 'WFS', 'VERSION': '2.0.0', 'REQUEST': 'GetFeature', 'TYPENAMES': tn, 'COUNT': 3, 'BBOX': f'{x0-0.01},{y0-0.01},{x0+0.01},{y0+0.01},urn:ogc:def:crs:EPSG::4326'},
+              {'SERVICE': 'WFS', 'VERSION': '1.1.0', 'REQUEST': 'GetFeature', 'TYPENAME': tn, 'MAXFEATURES': 3, 'BBOX': f'{y0-0.01},{x0-0.01},{y0+0.01},{x0+0.01},EPSG:4326'}):
+        try:
+            r5, t = get(BASE + '?' + urllib.parse.urlencode(q))
+            log.append(f'WFS GetFeature {tn} {q["VERSION"]}: CORS={r5.headers.get("Access-Control-Allow-Origin")} {len(t)} Z. » {re.sub(r"<gml:posList>[^<]{200,}</gml:posList>", "<gml:posList>…</gml:posList>", re.sub(chr(10), " ", t))[:3000]}')
+        except Exception as e: log.append(f'WFS GetFeature {tn} {q["VERSION"]} Fehler {e}')
 open(os.path.join(OUT, 'wsg.txt'), 'w', encoding='utf-8').write('\n'.join(log) + '\n'); print('\n'.join(log)[:20000])

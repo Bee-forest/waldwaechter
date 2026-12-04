@@ -1,0 +1,23 @@
+name: Wasserschutzgebiete prüfen
+
+on:
+  push:
+    paths: ['tools/check_wsg.py']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check_wsg.py
+      - run: |
+          git config user.name "Waldwächter-Daten"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/geodienste
+          git commit -m "Wasserschutzgebiete: Dienst geprüft" || echo "Keine Änderungen"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 10; done

@@ -159,6 +159,15 @@ async function vorbelegen(p, fl, status) {
     for (const w of info.wald || []) bes.push(w.label);
     if (bes.length) { f.bemerkungen = [...new Set(bes)].join(', ') + '.'; q.bemerkungen = 'Geoportal (Flächenmitte)'; }
   }
+  try {
+    const { wuchseinheitAm } = await import('./wuchsgebiet.js');
+    const w = await wuchseinheitAm(mitte);
+    if (w) {
+      f.wuchsgebiet = `${w.wuchsgebiet} (${w.wuchsgebietNr})`;
+      f.wuchsbezirk = `${w.wuchsbezirk} (${w.wuchsbezirkNr})${w.teilwuchsbezirk ? `, Teilwuchsbezirk ${w.teilwuchsbezirk} (${w.teilwuchsbezirkNr})` : ''}`;
+      q.wuchsgebiet = q.wuchsbezirk = 'Wuchseinheiten ThüringenForst (amtlich, Flächenmitte)';
+    }
+  } catch (e) { console.warn(e); }
   status('Prüfe Standorte auf der Fläche …');
   try {
     const { standorteInFlaeche } = await import('./standortflaechen.js');
@@ -173,11 +182,6 @@ async function vorbelegen(p, fl, status) {
       const relief = haupt.standort.Reliefform ? geo.umlaut(String(haupt.standort.Reliefform)) : '';
       if (relief) { f.gelaendeform = relief; q.gelaendeform = 'Standortskarte (Reliefform)'; }
       const klima = Object.entries(haupt.standort).find(([k, v]) => /klima/i.test(k) && v)?.[1];
-      if (r?.wuchseinheitName) {
-        const [gebiet, ...bezirk] = r.wuchseinheitName.split(', ');
-        f.wuchsgebiet = `${gebiet} (${String(r.wuchseinheit).split('.')[0]})`; f.wuchsbezirk = `${bezirk.join(', ') || gebiet} (${r.wuchseinheit})`;
-        q.wuchsgebiet = q.wuchsbezirk = 'Tabellenwerk Baumartenempfehlung';
-      }
       if (klima) { f.klimastufe = geo.umlaut(String(klima)); q.klimastufe = 'Standortskarte'; }
       else if (r?.klimabereichName) { f.klimastufe = `${r.klimabereichName} (Klimabereich ${r.klimabereich})`; q.klimastufe = 'Tabellenwerk Baumartenempfehlung'; }
     }

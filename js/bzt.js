@@ -5,6 +5,7 @@
 // Schlüssel: Wuchseinheit + Klimabereich (Bezugsperiode 2041–2070) + Standortseinheit. Nährkraft und
 // Wasserhaushalt werden damit immer gemeinsam betrachtet – so wie im Tabellenwerk.
 import { toUTM32 } from './geo.js';
+import { wuchseinheitAm, wuchseinheitText } from './wuchsgebiet.js';
 
 let laden = null;
 async function raster(url) {
@@ -56,11 +57,14 @@ export async function empfehlung(latlng, { einheit = '', gruppe = '' } = {}) {
   const col = Math.floor((E - meta.E0) / meta.zelle), row = Math.floor((meta.N0 - N) / meta.zelle);
   if (col < 0 || row < 0 || col >= meta.breite || row >= meta.hoehe) return { status: 'ausserhalb' };
   const at = (c, r) => (c < 0 || r < 0 || c >= meta.breite || r >= meta.hoehe ? [0, 0] : [kb[r * meta.breite + c], we[r * meta.breite + c]]);
-  const [kbHier, weIdx] = at(col, row);
+  const [kbHier, weRaster] = at(col, row);
+  // Wuchseinheit genau aus den amtlichen Polygonen (das Raster hat nur 150 m Auflösung), auf die Tabellenwerk-Nummer umgeschlüsselt
+  const amtlich = await wuchseinheitAm(latlng, katalog).catch(() => null);
+  const weIdx = amtlich && meta.wuchseinheiten.includes(amtlich.tabellenwerkNr) ? meta.wuchseinheiten.indexOf(amtlich.tabellenwerkNr) + 1 : weRaster;
   const weNr = meta.wuchseinheiten[weIdx - 1];
   if (!weNr) return { status: 'ausserhalb' };
   const weDaten = katalog.wuchseinheiten[weNr];
-  const ergebnis = { wuchseinheit: weNr, wuchseinheitName: weDaten?.name || weNr, klimabereich: String(kbHier), klimabereichName: katalog.klimabereiche[kbHier] || '', einheit, gruppe };
+  const ergebnis = { wuchseinheit: weNr, wuchseinheitName: weDaten?.name || weNr, amtlich, amtlichText: wuchseinheitText(amtlich), klimabereich: String(kbHier), klimabereichName: katalog.klimabereiche[kbHier] || '', einheit, gruppe };
 
   // Klimabereiche in der Nähe (bis 1,5 km): an Grenzen sollen auch die Empfehlungen des Nachbarbereichs geprüft werden
   const nah = new Map();

@@ -741,7 +741,7 @@ export function bztKarte(r) {
       h('p', { class: 'geo-kicker' }, 'Standort im Tabellenwerk'),
       h('h4', {}, `${r.code}: ${e.name}`),
       h('dl', { class: 'bestand-schichten' },
-        h('div', {}, h('dt', {}, 'Wuchseinheit'), h('dd', {}, r.ersatzWE ? `${r.ersatzWE.name} (${r.ersatzWE.wuchseinheit}), nächstgelegene mit Eintrag` : `${r.wuchseinheitName} (${r.wuchseinheit})`)),
+        h('div', {}, h('dt', {}, 'Wuchseinheit'), h('dd', {}, r.amtlichText || `${r.wuchseinheitName} (${r.wuchseinheit})`, r.amtlich && r.amtlich.tabellenwerkNr !== r.amtlich.nr ? h('small', { class: 'muted', style: 'display:block' }, `Im Tabellenwerk (2015) geführt als ${r.wuchseinheitName.split(', ').pop()} (${r.wuchseinheit}).`) : null, r.ersatzWE ? h('small', { class: 'muted', style: 'display:block' }, `Empfehlung aus der nächstgelegenen Wuchseinheit mit Eintrag: ${r.ersatzWE.name} (${r.ersatzWE.wuchseinheit})`) : null)),
         h('div', {}, h('dt', {}, 'Klimabereich 2041–2070'), h('dd', {}, `${r.klimabereichTabelleName} (${r.klimabereichTabelle})`)),
         e.boden ? h('div', {}, h('dt', {}, 'Häufiger Bodentyp'), h('dd', {}, e.boden)) : null),
       r.ersatzWE ? h('p', { class: 'hint' }, `Die Wuchseinheit ${r.wuchseinheitName} hat für diesen Standort keinen Eintrag. Verwendet wird die nächstgelegene Wuchseinheit mit Eintrag: ${r.ersatzWE.name} (${r.ersatzWE.wuchseinheit}), ca. ${r.ersatzWE.abstand.toLocaleString('de-DE')} m entfernt.`) : null,

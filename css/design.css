@@ -556,3 +556,5 @@ body.kk-offen { overflow: hidden; }
 /* Kalender: Kontrolltermin liegt in der Vergangenheit, aber kein Protokoll hinterlegt */
 .cal-item.ueberfaellig { box-shadow: inset 3px 0 0 var(--signal); }
 .cal-item .cal-offen { display: block; color: var(--signal); font-weight: 700; }
+.wpv-quelle { display: block; color: #6B7A70; font-size: 12px; font-weight: 400; margin-top: 2px; }
+.wpv-bestand { text-align: left; justify-content: flex-start; margin-bottom: 6px; }

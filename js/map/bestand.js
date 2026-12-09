@@ -39,8 +39,11 @@ function inside(pt, rings) { let c = false; for (const r of rings) if (pointInPo
 
 const heute = () => new Date().getFullYear();
 function info(it) {
-  const alterHeute = it.a != null && it.j ? it.a + (heute() - it.j) : null;
-  return { kurz: it.b, text: it.t, art: artVonKurz(it.b, it.t), alterStichtag: it.a, stichtag: it.j, alter: alterHeute, kennung: it.k || null, forstamt: it.f || null, revier: it.v || null, flaecheM2: it.q || null };
+  // Alter 0 bzw. fehlend bei Altersklassen wie „> 120 Jahre“: Untergrenze der Klasse (als Mindestalter) statt 0
+  const kl = String(it.t || '').match(/>\s*(\d+)\s*Jahre/);
+  const aStich = it.a ? it.a : kl ? Number(kl[1]) : null;
+  const alterHeute = aStich != null && it.j ? aStich + (heute() - it.j) : aStich;
+  return { kurz: it.b, text: it.t, art: artVonKurz(it.b, it.t), alterStichtag: aStich, alterGeschaetzt: !it.a && aStich != null, stichtag: it.j, alter: alterHeute, kennung: it.k || null, forstamt: it.f || null, revier: it.v || null, flaecheM2: it.q || null };
 }
 
 /** Bestand am Punkt */

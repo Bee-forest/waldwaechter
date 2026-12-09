@@ -211,7 +211,7 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     let gemeldet = false;
     ortWatch = navigator.geolocation.watchPosition((p) => {
       zeigePos({ latlng: [p.coords.latitude, p.coords.longitude], accuracy: p.coords.accuracy, heading: p.coords.heading, speed: p.coords.speed });
-      if (st.step === 0 && st.mode === 'draw') aktualisiereStandortKnopf();
+      if (st.step === 0 && st.mode === 'draw') { gpsAufnahmePunkt(); aktualisiereStandortKnopf(); }
     }, (err) => {
       if (err.code === 1) { standortVerweigert(); ortModus = 'aus'; ortStop(); ortKnopf(); return; }
       if (!gemeldet) { gemeldet = true; toast('Standort gerade ungenau oder nicht verfügbar – es wird weiter gesucht.'); }
@@ -340,16 +340,20 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     } else {
       standortKnopf = h('button', { class: 'btn btn-primary btn-block', onclick: eckeAmStandort });
       aktualisiereStandortKnopf();
-      content.append(
-        h('p', {}, 'Tippe in der Karte nacheinander auf die Eckpunkte des Bestands – oder geh die Grenze ab und setze die Ecken an deinem Standort.'),
-        standortKnopf,
+      aufnahmeKnopf = h('button', { class: `btn btn-block ${aufnahme ? 'btn-danger aufnahme-an' : ''}`, onclick: aufnahmeUmschalten });
+      aktualisiereStandortKnopf();
+      content.append(...[
+        h('p', {}, 'Tippe in der Karte nacheinander auf die Eckpunkte des Bestands – oder geh die Grenze ab: entweder automatisch mit GPS aufzeichnen oder die Ecken an deinem Standort setzen.'),
+        aufnahmeKnopf,
+        aufnahme ? h('p', { class: 'hint', 'aria-live': 'polite' }, 'Aufzeichnung läuft: Geh die Grenze einmal ganz ab. Alle 5 m wird ein Punkt gesetzt (nur bei GPS-Genauigkeit bis 20 m). Bildschirm anlassen. Am Ende „Aufzeichnung beenden“ – die Fläche schließt sich selbst.') : null,
+        aufnahme ? null : standortKnopf,
         h('p', { class: 'hint' }, 'Eine eingezeichnete Fläche wird nicht mit den amtlichen Waldflächen abgeglichen – das Raster liegt auf der ganzen Fläche. So kannst du auch durchforsten, wenn die bekannten Daten nicht passen.'),
         h('p', { class: 'draw-status', 'aria-live': 'polite' }, st.draft.length >= 3 ? `${st.draft.length} Eckpunkte, ${formatHa(areaHa(st.draft))}` : `${st.draft.length} von mindestens 3 Eckpunkten`),
         h('div', { class: 'btn-row' },
           h('button', { class: 'btn', disabled: !st.draft.length, onclick: () => { st.draft.pop(); updateDraft(); } }, 'Letzten Punkt entfernen'),
           h('button', { class: 'btn', disabled: !st.draft.length, onclick: () => { st.draft = []; updateDraft(); } }, 'Neu beginnen'),
         ),
-      );
+      ].filter(Boolean));
       if (st.draft.length >= 3) st.sel = { ring: [...st.draft], label: `Eingezeichneter Bestand (${formatHa(areaHa(st.draft))})`, parcelId: null };
     }
     fill(panel, h('h2', { class: 'step-title' }, 'Welche Fläche willst du durchforsten?'), tabs, content,
@@ -357,9 +361,54 @@ export async function openThinningWizard({ parcelId, measureId } = {}) {
     drawSelection(st.mode !== 'draw');
   }
 
+  // Grenze mit GPS automatisch aufzeichnen: alle ABSTAND m ein Punkt, ungenaue Positionen werden übersprungen
+  let aufnahme = false, aufnahmeKnopf = null, wachHalten = null;
+  const AUFNAHME_ABSTAND = 5, AUFNAHME_GENAU = 20;
+  async function aufnahmeUmschalten() {
+    if (!aufnahme) {
+      if (!('geolocation' in navigator)) { toast('Dein Gerät kann keinen Standort bestimmen.'); return; }
+      aufnahme = true;
+      if (ortWatch == null) { ortModus = 'folgen'; ortStart(); requestCompass(); ortKnopf(); }
+      try { wachHalten = await navigator.wakeLock?.request('screen'); } catch { wachHalten = null; }
+      toast('GPS-Aufzeichnung läuft – geh die Grenze ab.');
+      gpsAufnahmePunkt();
+    } else {
+      aufnahme = false;
+      try { await wachHalten?.release(); } catch { /* */ }
+      wachHalten = null;
+      // gerade Strecken ausdünnen (Abweichung unter 1,5 m), damit die Fläche handlich bleibt
+      if (st.draft.length > 6) st.draft = ausduennen(st.draft, 1.5);
+      toast(st.draft.length >= 3 ? `Aufzeichnung beendet: ${formatHa(areaHa(st.draft))}` : 'Aufzeichnung beendet – noch zu wenige Punkte für eine Fläche.');
+    }
+    updateDraft();
+  }
+  function gpsAufnahmePunkt() {
+    if (!aufnahme || !lastOrt || st.step !== 0 || st.mode !== 'draw') return;
+    if ((lastOrt.accuracy || 999) > AUFNAHME_GENAU) return;
+    const letzter = st.draft.at(-1);
+    if (letzter && L.latLng(letzter).distanceTo(lastOrt.latlng) < AUFNAHME_ABSTAND) return;
+    st.draft.push([...lastOrt.latlng]);
+    updateDraft();
+  }
+  /** Douglas-Peucker in Metern (lokale Ebene) */
+  function ausduennen(pts, tolM) {
+    const lat0 = pts[0][0] * Math.PI / 180, k = 111320;
+    const xy = pts.map(([la, lo]) => [lo * k * Math.cos(lat0), la * k]);
+    const behalten = new Array(pts.length).fill(false); behalten[0] = behalten[pts.length - 1] = true;
+    const abst = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1e-9; return Math.abs(dy * p[0] - dx * p[1] + b[0] * a[1] - b[1] * a[0]) / l; };
+    const stapel = [[0, pts.length - 1]];
+    while (stapel.length) {
+      const [i, j] = stapel.pop(); let m = -1, dm = 0;
+      for (let q = i + 1; q < j; q++) { const d = abst(xy[q], xy[i], xy[j]); if (d > dm) { dm = d; m = q; } }
+      if (m > 0 && dm > tolM) { behalten[m] = true; stapel.push([i, m], [m, j]); }
+    }
+    return pts.filter((_, q) => behalten[q]);
+  }
+
   // Eckpunkte beim Abgehen der Grenze am eigenen Standort setzen
   let standortKnopf = null;
   function aktualisiereStandortKnopf() {
+    if (aufnahmeKnopf) fill(aufnahmeKnopf, h('span', { html: icon.locate }), aufnahme ? `Aufzeichnung beenden (${st.draft.length} Punkte${lastOrt ? `, ± ${Math.round(lastOrt.accuracy || 0)} m` : ''})` : 'Grenze mit GPS ablaufen (automatisch)');
     if (!standortKnopf) return;
     const gen = lastOrt?.accuracy;
     fill(standortKnopf, h('span', { html: icon.locate }), ortWatch == null && !lastOrt ? 'Live-Standort einschalten' : lastOrt ? `Eckpunkt an meinem Standort setzen (± ${Math.round(gen || 0)} m)` : 'Warte auf GPS …');

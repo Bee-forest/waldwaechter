@@ -160,12 +160,20 @@ async function vorbelegen(p, fl, status) {
     if (bes.length) { f.bemerkungen = [...new Set(bes)].join(', ') + '.'; q.bemerkungen = 'Geoportal (Flächenmitte)'; }
   }
   try {
-    const { wuchseinheitAm } = await import('./wuchsgebiet.js');
-    const w = await wuchseinheitAm(mitte);
-    if (w) {
-      f.wuchsgebiet = `${w.wuchsgebiet} (${w.wuchsgebietNr})`;
-      f.wuchsbezirk = `${w.wuchsbezirk} (${w.wuchsbezirkNr})${w.teilwuchsbezirk ? `, Teilwuchsbezirk ${w.teilwuchsbezirk} (${w.teilwuchsbezirkNr})` : ''}`;
-      q.wuchsgebiet = q.wuchsbezirk = 'Wuchseinheiten ThüringenForst (amtlich, Flächenmitte)';
+    const { wuchseinheitAm, tabellenwerkBezeichnung } = await import('./wuchsgebiet.js');
+    const bzt = await import('./bzt.js');
+    const { katalog } = await bzt.bztDaten();
+    const tw = tabellenwerkBezeichnung(await wuchseinheitAm(mitte, katalog), katalog);
+    if (tw) {
+      f.wuchsgebiet = `${tw.gebiet} (${tw.gebietNr})`;
+      f.wuchsbezirk = tw.teil ? `${tw.teil} (${tw.teilNr}) im Wuchsbezirk ${tw.bezirk}` : `${tw.bezirk} (${tw.bezirkNr})`;
+      q.wuchsgebiet = 'Wuchsgebietsgrenzen ThüringenForst, Bezeichnung nach Tabellenwerk (Flächenmitte)';
+      q.wuchsbezirk = tw.abweichend ? `Tabellenwerk; ${tw.abweichend}` : q.wuchsgebiet;
+    }
+    const kl = await bzt.klimabereicheAm(mitte);
+    if (kl?.heute || kl?.kuenftig) {
+      f.klimastufe = [kl.heute && `${kl.heute.nr} ${kl.heute.name}`, kl.kuenftig && `künftig (2041–2070): ${kl.kuenftig.nr} ${kl.kuenftig.name}`].filter(Boolean).join('; ');
+      q.klimastufe = 'Forstliche Klimabereiche 1971–2000 (Anhang B) und 2041–2070 (Anhang A), Tabellenwerk ThüringenForst';
     }
   } catch (e) { console.warn(e); }
   status('Prüfe Standorte auf der Fläche …');
@@ -182,8 +190,7 @@ async function vorbelegen(p, fl, status) {
       const relief = haupt.standort.Reliefform ? geo.umlaut(String(haupt.standort.Reliefform)) : '';
       if (relief) { f.gelaendeform = relief; q.gelaendeform = 'Standortskarte (Reliefform)'; }
       const klima = Object.entries(haupt.standort).find(([k, v]) => /klima/i.test(k) && v)?.[1];
-      if (klima) { f.klimastufe = geo.umlaut(String(klima)); q.klimastufe = 'Standortskarte'; }
-      else if (r?.klimabereichName) { f.klimastufe = `${r.klimabereichName} (Klimabereich ${r.klimabereich})`; q.klimastufe = 'Tabellenwerk Baumartenempfehlung'; }
+      if (klima && !f.klimastufe) { f.klimastufe = geo.umlaut(String(klima)); q.klimastufe = 'Standortskarte'; }
     }
   } catch (e) { console.warn(e); }
   status('Berechne Hangneigung und Exposition …');

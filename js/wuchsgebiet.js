@@ -71,6 +71,26 @@ function beschreibe(w, liste, katalog) {
   };
 }
 
+const GEBIETE = { 1: 'Harz', 2: 'Nordthüringisches Trias-Hügelland', 3: 'Mitteldeutsches Trias-Berg- und Hügelland', 4: 'Thüringer Becken', 5: 'Ostthüringisches Trias-Hügelland',
+  6: 'Sächsisch-Thüringisches Löss-Hügelland', 7: 'Leipziger Sandlöss-Ebene', 8: 'Thüringer Gebirge', 9: 'Frankenwald, Fichtelgebirge, Steinwald', 10: 'Vogtland',
+  11: 'Südthüringisch-Oberfränkisches Trias-Hügelland', 12: 'Rhön', 13: 'Fränkische Platte', 14: 'Fränkischer Keuper und Albvorland' };
+/**
+ * Bezeichnung nach dem Tabellenwerk (Karten Anhang A/B) – so wie sie die Forstpraxis in Thüringen verwendet.
+ * Nummern immer dreistellig wie in der Karte (z. B. 5.5.0).
+ */
+export function tabellenwerkBezeichnung(x, katalog) {
+  if (!x) return null;
+  const nr = x.tabellenwerkNr; const [a, b, c] = nr.split('.');
+  const gebiet = GEBIETE[a] || x.wuchsgebiet;
+  const kn = katalog?.wuchseinheiten?.[nr]?.name || '';
+  const kurz = kn.replace(/\(und /, 'und ').replace(/\)/, '');
+  const rest = (kurz.startsWith(`${gebiet}, `) ? kurz.slice(gebiet.length + 2) : kurz.split(', ').slice(1).join(', ')).split(', ').filter(Boolean);
+  const teil = c && c !== '0';
+  const bezirk = teil ? rest.slice(0, -1).join(', ') : rest.join(', ');
+  return { nr, gebiet, gebietNr: a, bezirk: bezirk || x.wuchsbezirk, bezirkNr: `${a}.${b}.0`, teil: teil ? rest[rest.length - 1] : null, teilNr: teil ? nr : null,
+    abweichend: nr !== x.nr ? `amtliche Gliederung heute: ${x.wuchsgebiet}, ${x.teilwuchsbezirk || x.wuchsbezirk} (${x.nr})` : null };
+}
+
 /** Kurztext, z. B. „Vogtland (10), Wuchsbezirk Oberes Vogtland (10.2)“ */
 export function wuchseinheitText(x) {
   if (!x) return '';

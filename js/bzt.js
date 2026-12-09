@@ -25,7 +25,8 @@ export function bztDaten() {
     fetch('data/bzt/klimabereiche.json').then((r) => r.json()),
     raster('data/bzt/klimabereiche.png'),
     raster('data/bzt/wuchseinheiten.png'),
-  ]).then(([katalog, meta, kb, we]) => ({ katalog, meta, kb, we }));
+    raster('data/bzt/klimabereiche_1971.png').catch(() => null),
+  ]).then(([katalog, meta, kb, we, kb71]) => ({ katalog, meta, kb, we, kb71 }));
   laden.catch(() => { laden = null; });
   return laden;
 }
@@ -45,6 +46,17 @@ export function gruppeAusEinheit(code = '') {
   return m ? `${m[1]}${m[2]}${m[3]}` : '';
 }
 const basis = (code) => code.replace(/[UBPKv]+$/, '').replace(/\*$/, '');
+
+/** Forstlicher Klimabereich am Punkt: heute (1971–2000, Anhang B) und Bezugsperiode 2041–2070 (Anhang A) */
+export async function klimabereicheAm(latlng) {
+  const { katalog, meta, kb, kb71 } = await bztDaten();
+  const [E, N] = toUTM32(latlng);
+  const col = Math.floor((E - meta.E0) / meta.zelle), row = Math.floor((meta.N0 - N) / meta.zelle);
+  if (col < 0 || row < 0 || col >= meta.breite || row >= meta.hoehe) return null;
+  const i = row * meta.breite + col;
+  const k = (v) => (v ? { nr: String(v), name: katalog.klimabereiche[v] || '' } : null);
+  return { heute: k(kb71?.[i]), kuenftig: k(kb[i]) };
+}
 
 /**
  * Empfehlung für einen Punkt.

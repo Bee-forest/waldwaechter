@@ -80,8 +80,13 @@ export function zubuchungWert(z, parcels = store.get().parcels) {
     return { label: `Rückegassen anlegen (${e.gassen} Gasse${e.gassen === 1 ? '' : 'n'}, ${formatDist(Math.round(e.laenge))}, ${formatHa(e.ha)})`, efm: e.efm || 0, baeume: num(q.details?.baeume) || 0, quelle: q, unvollstaendig: e.efm == null };
   }
   if (q.type === 'verkehrssicherung') {
-    const e = baumschauEntnahme(q, z.protokolle || null);
-    return { label: `Verkehrssicherung (${e.baeume} Fällung${e.baeume === 1 ? '' : 'en'}${e.ohneMasse ? `, ${e.ohneMasse} ohne BHD/Höhe` : ''})`, efm: e.efm, baeume: e.baeume, quelle: q, unvollstaendig: !!e.ohneMasse };
+    const zus = num(z.zusatz) || 0, zusB = num(z.zusatzBaeume) || 0;
+    if (z.modus === 'eigen') {
+      const b = num(z.baeume) || 0;
+      return { label: `Verkehrssicherung (Menge eingegeben${b ? `, ${b} Bäume` : ''}${z.text ? `: ${z.text}` : ''})`, efm: num(z.menge) || 0, baeume: b, quelle: q };
+    }
+    const e = z.protokolle?.length === 0 ? { baeume: 0, efm: 0, ohneMasse: 0 } : baumschauEntnahme(q, z.protokolle || null);
+    return { label: `Verkehrssicherung (${e.baeume} Fällung${e.baeume === 1 ? '' : 'en'}${e.ohneMasse ? `, ${e.ohneMasse} ohne BHD/Höhe` : ''}${zus ? ` + ${fm(zus)} Fm ${z.text || 'zusätzlich'}` : ''})`, efm: e.efm + zus, baeume: e.baeume + zusB, quelle: q, unvollstaendig: !!e.ohneMasse };
   }
   return { label: q.type, efm: num(q.details?.menge) || 0, baeume: num(q.details?.baeume) || 0, quelle: q };
 }
@@ -122,21 +127,11 @@ export function gebuchtAufText(q) {
 /** Menge einer Gassen- oder Verkehrssicherungs-Maßnahme in eine Holzernte buchen (bestehende oder neue) */
 export async function aufHolzernteBuchen(quellId) {
   const q = byIdM(quellId); if (!q) return;
-  let protokolle = null;
+  let protokolle = null, eingabe = null;
   if (q.type === 'verkehrssicherung') {
-    const pr = (q.baumschau || []).filter((p) => !p.dateien && (p.baeume || []).some(istFaellung));
-    if (!pr.length) { await dialog({ title: 'Keine Fällungen', body: h('p', {}, 'In den Baumschau-Protokollen dieser Verkehrssicherung ist noch kein Baum mit der Maßnahme „Fällung“ eingetragen. Tragen Sie bei den Bäumen BHD, Höhe und „Fällung“ ein – dann lässt sich die Menge berechnen und buchen.') }); return; }
-    const gewaehlt = new Set(pr.map((p) => p.id));
-    const sum = h('p', {});
-    const zeige = () => { const e = baumschauEntnahme(q, [...gewaehlt]); fill(sum, h('strong', {}, `${e.baeume} Fällungen ≈ ${fm(e.vfm)} Vfm m. R. = ${fm(e.efm)} Fm o. R.`), e.ohneMasse ? h('span', { class: 'warn-line' }, ` · ${e.ohneMasse} Baum/Bäume ohne BHD oder Höhe – nicht mitgerechnet`) : null); };
-    zeige();
-    const ok = await dialog({ title: 'Fällungen auf Holzernte buchen', body: h('div', { class: 'form' },
-      h('p', {}, 'Welche Protokolle? Volumen je Baum aus BHD und Höhe (Derbholz-Formzahl je Baumart, Näherung).'),
-      pr.map((p) => h('label', { class: 'bs-dd-zeile' }, h('input', { type: 'checkbox', checked: true, onchange: (e) => { if (e.target.checked) gewaehlt.add(p.id); else gewaehlt.delete(p.id); zeige(); } }),
-        `${new Date(p.datum).toLocaleDateString('de-DE')} – ${(p.baeume || []).filter(istFaellung).length} Fällung(en)${p.abschnitt ? `, ${p.abschnitt}` : ''}`)),
-      sum), actions: [{ label: 'Abbrechen', value: false }, { label: 'Weiter', value: true, primary: true }] });
-    if (!ok || !gewaehlt.size) return;
-    protokolle = [...gewaehlt];
+    const r = await vspMengeDialog(q);
+    if (!r) return;
+    ({ protokolle, eingabe } = r);
   }
   const ziele = messung().filter((m) => HOLZERNTE.includes(m.type) && m.id !== q.id)
     .sort((a, b) => (a.status === 'fertig') - (b.status === 'fertig') || (b.parcelId === q.parcelId) - (a.parcelId === q.parcelId) || (b.createdAt || 0) - (a.createdAt || 0));
@@ -159,11 +154,64 @@ export async function aufHolzernteBuchen(quellId) {
     const z = s.measures.find((x) => x.id === zielId); if (!z) return;
     // alte Buchung derselben Quelle lösen
     for (const x of s.measures) if (x.zubuchungen) x.zubuchungen = x.zubuchungen.filter((y) => y.measureId !== q.id);
-    (z.zubuchungen ||= []).push({ id: uid(), measureId: q.id, ...(protokolle ? { protokolle } : {}), at: Date.now() });
+    (z.zubuchungen ||= []).push({ id: uid(), measureId: q.id, ...(protokolle ? { protokolle } : {}), ...(eingabe || {}), at: Date.now() });
     const qq = s.measures.find((x) => x.id === q.id); if (qq) qq.gebuchtAuf = zielId;
   });
   const z = byIdM(zielId);
   toast(`Auf Holzernte gebucht – zusammen ca. ${fm(holzMengen(z).gesamt)} Fm`);
+}
+
+/**
+ * Menge einer Verkehrssicherung: berechnet aus den Fällungen der Baumschau-Protokolle (optional plus zusätzliche Menge,
+ * z. B. Kronenrückschnitt oder Totholz) oder selbst eingegeben bzw. ausgewählt.
+ */
+async function vspMengeDialog(q) {
+  const alt = messung().flatMap((m) => m.zubuchungen || []).find((z) => z.measureId === q.id) || {};
+  const pr = (q.baumschau || []).filter((p) => !p.dateien && (p.baeume || []).some(istFaellung));
+  const w = { modus: alt.modus || (pr.length ? 'berechnet' : 'eigen'), menge: alt.menge || '', baeume: alt.baeume || '', zusatz: alt.zusatz || '', zusatzBaeume: alt.zusatzBaeume || '', text: alt.text || '' };
+  const gewaehlt = new Set(alt.protokolle || pr.map((p) => p.id));
+  const body = h('div', { class: 'form hb-vsp' });
+  const SCHNELL = [0.5, 1, 2, 3, 5, 10, 20];
+  const ARTEN = ['Fällungen', 'Kronenrückschnitt', 'Totholz', 'Starkäste', 'Windwurf / Bruch', 'Lichtraumprofil'];
+  const summe = () => {
+    if (w.modus === 'eigen') return num(w.menge) || 0;
+    return baumschauEntnahme(q, [...gewaehlt]).efm + (num(w.zusatz) || 0);
+  };
+  const render = () => {
+    const e = baumschauEntnahme(q, [...gewaehlt]);
+    const mengeFeld = (k, ph) => h('input', { inputmode: 'decimal', value: w[k], placeholder: ph, oninput: (ev) => { w[k] = ev.target.value; ges.textContent = `Gebucht werden ca. ${fm(summe())} Fm`; } });
+    const schnell = (k) => h('div', { class: 'hb-schnell' }, SCHNELL.map((v) => h('button', { type: 'button', class: `chip ${num(w[k]) === v ? 'chip-an' : ''}`, onclick: () => { w[k] = String(v).replace('.', ','); render(); } }, `${String(v).replace('.', ',')} Fm`)));
+    const ges = h('p', { class: 'hb-gesamt' }, `Gebucht werden ca. ${fm(summe())} Fm`);
+    fill(body,
+      h('div', { class: 'hb-erfassung', role: 'radiogroup' },
+        [['berechnet', 'Aus dem Baumschau-Protokoll berechnen', pr.length ? 'Fällungen: Volumen je Baum aus BHD und Höhe – auf Wunsch plus weitere Menge' : 'noch keine Fällung mit BHD und Höhe im Protokoll'], ['eigen', 'Menge selbst eingeben', 'Fm eintippen oder auswählen, z. B. geschätzt vor Ort']].map(([k, l, sub]) =>
+          h('label', { class: 'hb-wahl' }, h('input', { type: 'radio', name: 'hbvsp', checked: w.modus === k, disabled: k === 'berechnet' && !pr.length, onchange: () => { w.modus = k; render(); } }), h('span', {}, h('strong', {}, l), h('small', {}, sub))))),
+      w.modus === 'berechnet' ? [
+        h('div', { class: 'bs-label' }, 'Protokolle'),
+        pr.map((p) => h('label', { class: 'bs-dd-zeile' }, h('input', { type: 'checkbox', checked: gewaehlt.has(p.id), onchange: (ev) => { if (ev.target.checked) gewaehlt.add(p.id); else gewaehlt.delete(p.id); render(); } }),
+          `${new Date(p.datum).toLocaleDateString('de-DE')} – ${(p.baeume || []).filter(istFaellung).length} Fällung(en)${p.abschnitt ? `, ${p.abschnitt}` : ''}`)),
+        h('p', {}, h('strong', {}, `${e.baeume} Fällungen ≈ ${fm(e.vfm)} Vfm m. R. = ${fm(e.efm)} Fm o. R.`)),
+        e.ohneMasse ? h('p', { class: 'warn-line' }, `${e.ohneMasse} ${e.ohneMasse === 1 ? 'Baum' : 'Bäume'} ohne BHD oder Höhe – nicht mitgerechnet, ggf. unten als Menge ergänzen.`) : null,
+        h('div', { class: 'bs-label' }, 'Weitere Menge (optional)'),
+        h('label', {}, 'Wofür', h('select', { onchange: (ev) => { w.text = ev.target.value; } }, h('option', { value: '' }, '–'), ARTEN.slice(1).map((a) => h('option', { selected: a === w.text }, a)))),
+        h('div', { class: 'bs-zeile' }, h('label', {}, 'Menge (Fm)', mengeFeld('zusatz', 'z. B. 1,5')), h('label', {}, 'Bäume (optional)', h('input', { inputmode: 'numeric', value: w.zusatzBaeume, oninput: (ev) => { w.zusatzBaeume = ev.target.value; } }))),
+        schnell('zusatz'),
+      ] : [
+        h('div', { class: 'bs-zeile' }, h('label', {}, 'Menge (Fm o. R.)', mengeFeld('menge', 'z. B. 4')), h('label', {}, 'Anzahl Bäume (optional)', h('input', { inputmode: 'numeric', value: w.baeume, oninput: (ev) => { w.baeume = ev.target.value; } }))),
+        schnell('menge'),
+        h('label', {}, 'Was fällt an?', h('select', { onchange: (ev) => { w.text = ev.target.value; } }, h('option', { value: '' }, '–'), ARTEN.map((a) => h('option', { selected: a === w.text }, a)))),
+      ],
+      ges);
+  };
+  render();
+  for (;;) {
+    const ok = await dialog({ title: 'Menge der Verkehrssicherung buchen', body, actions: [{ label: 'Abbrechen', value: false }, { label: 'Weiter', value: true, primary: true }] });
+    if (!ok) return null;
+    if (summe() > 0) break;
+    toast('Bitte eine Menge eingeben oder Fällungen mit BHD und Höhe im Protokoll erfassen.');
+  }
+  if (w.modus === 'eigen') return { protokolle: null, eingabe: { modus: 'eigen', menge: w.menge, baeume: w.baeume, text: w.text } };
+  return { protokolle: [...gewaehlt], eingabe: { modus: 'berechnet', zusatz: w.zusatz, zusatzBaeume: w.zusatzBaeume, text: w.text } };
 }
 
 // ----------------------------------------------------------------------------- Rückegassen anlegen (Maßnahme)

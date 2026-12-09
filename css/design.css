@@ -558,3 +558,21 @@ body.kk-offen { overflow: hidden; }
 .cal-item .cal-offen { display: block; color: var(--signal); font-weight: 700; }
 .wpv-quelle { display: block; color: #6B7A70; font-size: 12px; font-weight: 400; margin-top: 2px; }
 .wpv-bestand { text-align: left; justify-content: flex-start; margin-bottom: 6px; }
+.wpv-karte { height: 260px; border-radius: 12px; overflow: hidden; margin: 8px 0 10px; }
+.wpv-bestand { display: flex; gap: 10px; align-items: center; }
+.wpv-bestand.wpv-aktiv { outline: 3px solid var(--accent, #1F5B3A); }
+.wpv-farbe { flex: 0 0 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); }
+.wpv-nr span { display: inline-block; background: rgba(255,255,255,.9); border-radius: 6px; padding: 1px 5px; font: 600 11px/1.3 system-ui, sans-serif; color: #17301F; white-space: nowrap; }
+form.hb-mit-ausz .hb-ohne-ausz, form:not(.hb-mit-ausz) .hb-nur-ausz { display: none; }
+.hb-erfassung { display: grid; gap: 8px; margin: 6px 0 12px; }
+.hb-wahl { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid #D5DED7; border-radius: 12px; background: #fff; }
+.hb-wahl:has(input:checked) { border-color: #1F5B3A; background: #EEF5EF; }
+.hb-wahl span { display: flex; flex-direction: column; gap: 2px; }
+.hb-wahl small { color: #5C6B61; font-weight: 400; }
+.hb-zubuchung ul { margin: 4px 0 0 16px; padding: 0; }
+.hb-zubuchung li { margin: 2px 0; }
+.wpv-bestand > span:last-child { display: block; flex: 1; text-align: left; font-weight: 500; line-height: 1.35; }
+.wpv-bestand > span:last-child strong { display: inline; }
+.hb-wahl input { flex: 0 0 auto; margin-top: 3px; width: 20px; height: 20px; }
+.hb-wahl > span { flex: 1; text-align: left; }
+.form label.hb-wahl { flex-direction: row; display: flex; }

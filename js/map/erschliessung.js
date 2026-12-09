@@ -186,14 +186,14 @@ export function createErschliessungLayers(map, { klickbar = () => true, aufGasse
 }
 
 // ---------- Bearbeiten ----------
-export function openErschliessungEditor({ center, zoom = 17, modus = 'gasse', flaeche = null } = {}) {
+export function openErschliessungEditor({ center, zoom = 17, modus = 'gasse', flaeche = null, onClose = null } = {}) {
   const s0 = store.get();
   const mapEl = h('div', { class: 'ersch-map' });
   const leiste = h('div', { class: 'ersch-leiste' });
   const umlaufHost = h('div');
   let draft = [], quelle = 'hand', vorschlaege = [], erkennt = false;
   const inhalt = h('div', { class: 'ersch' }, h('div', { class: 'ersch-werkzeuge', role: 'radiogroup', 'aria-label': 'Was möchtest du tun?' }), h('p', { class: 'ersch-was' }), mapEl, leiste, umlaufHost);
-  const page = openPage('Erschließung bearbeiten', inhalt, { onClose: () => { umlauf?.stop(); standort?.stop(); lyr.entfernen(); abo(); map.remove(); } });
+  const page = openPage('Erschließung bearbeiten', inhalt, { onClose: () => { umlauf?.stop(); standort?.stop(); lyr.entfernen(); abo(); map.remove(); try { onClose?.(); } catch (e) { console.warn(e); } } });
   const base = createBaseMap(mapEl, { center, zoom, basemap: s0.settings.basemap, alkis: true });
   const map = base.map;
   eigeneFlaechenLayer(map);

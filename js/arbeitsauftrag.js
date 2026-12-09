@@ -11,7 +11,7 @@ import { amtlicheFlaecheHa } from './map/thueringen.js';
 import { breite } from './pdf.js';
 
 const GRUEN = [31, 77, 58], GRUEN_HELL = [226, 237, 230], LINIE = [196, 202, 194], TEXT = [27, 42, 33], GRAU = [110, 120, 112], ROT = [185, 58, 46];
-const HOLZ = ['holzernte_df', 'holzernte_bs', 'durchforstung', 'verkehrssicherung'];
+const HOLZ = ['holzernte_df', 'holzernte_bs', 'durchforstung', 'verkehrssicherung', 'gassenaufhieb'];
 const ABRECHNUNG = ['Waldmaß', 'Werksmaß', 'Fläche (ha)', 'Stückzahl', 'Laufmeter', 'Stunden', 'Pauschal'];
 const NATUR = [['keine', 'keine'], ['ffh', 'FFH'], ['spa', 'SPA'], ['nsg', 'NSG'], ['biotop', 'Biotope nach WBK'], ['lrt', 'LRT'], ['denkmal', 'Boden- und Kulturdenkmale'], ['arten', 'Geschützte Arten, Fortpflanzungs-/Ruhestätten']];
 const ERSCH = [['grob', 'Groberschließung'], ['fein', 'Feinerschließung'], ['keine', 'keine Erschließung vorhanden'], ['vorgeschaedigt', 'Rückegassen vorgeschädigt']];
@@ -52,7 +52,7 @@ const SICHER = {
   zaun: ['Spanndraht unter Zug, Werkzeug (Pfahlramme, Akkuschrauber), Hanglage', 'Schutzbrille und Handschuhe, Draht nur mit geeignetem Spanngerät spannen, Pfahlramme mit Gehörschutz'],
   maschine: ['Maschineneinsatz (Bagger, Forstmulcher): Steinschlag, wegfliegende Teile, Rückwärtsfahren', 'Gefahrenbereich (mind. 50 m beim Mulcher) absperren, nur nach Sichtkontakt nähern, Fahrer meldet Pausen'],
 };
-const SICHER_TYP = { holzernte_df: 'holz', holzernte_bs: 'holz', durchforstung: 'holz', verkehrssicherung: 'holz', pflege: 'pflege', pflanzung: 'pflanzung', saat: 'pflanzung', einzelschutz: 'pflanzung', zaunbau: 'zaun', raeumung: 'maschine', mulchen: 'maschine', bodenverwundung: 'maschine' };
+const SICHER_TYP = { holzernte_df: 'holz', holzernte_bs: 'holz', gassenaufhieb: 'holz', durchforstung: 'holz', verkehrssicherung: 'holz', pflege: 'pflege', pflanzung: 'pflanzung', saat: 'pflanzung', einzelschutz: 'pflanzung', zaunbau: 'zaun', raeumung: 'maschine', mulchen: 'maschine', bodenverwundung: 'maschine' };
 
 /** Vorschlag für alle Felder aus Maßnahme, Profil, früheren Aufträgen und Umfeld */
 export async function vorschlag(m, u) {
@@ -88,6 +88,11 @@ export async function vorschlag(m, u) {
     const fm = az?.ergebnis?.gesamt ?? (d.menge ? Number(String(d.menge).replace(',', '.')) : null);
     const n = az?.baeume?.length || d.baeume;
     menge = fm ? `${zahl(Number(fm).toFixed(1))} Fm${n ? ` (${n} Bäume)` : ''}${haText ? ` auf ${haText}` : ''}` : haText;
+    if (m.zubuchungen?.length) { // Mengen aus Rückegassen / Verkehrssicherung dazu
+      const { holzMengen } = await import('./holzbuchung.js');
+      const r = holzMengen(m); const zu = r.zu.reduce((x, y) => x + y.efm, 0);
+      menge = `${zahl((Number(fm || 0) + zu).toFixed(1))} Fm gesamt (davon ${zahl(zu.toFixed(1))} Fm aus ${r.zu.map((x) => x.quelle?.type === 'verkehrssicherung' ? 'Verkehrssicherung' : 'Rückegassen').join(' und ')})${haText ? ` auf ${haText}` : ''}`;
+    }
     abrechnung = 'Waldmaß';
     if (s.settings?.ernteKosten) preis = `${s.settings.ernteKosten} €/fm`;
   } else if (['pflanzung', 'einzelschutz'].includes(m.type) && d.count) {

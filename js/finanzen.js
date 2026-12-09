@@ -62,7 +62,7 @@ const katDef = (b) => KATEGORIEN[b.bereich]?.[b.art]?.find((x) => x.k === b.kat)
 export const katLabel = (b) => katDef(b)?.l || 'Sonstiges';
 
 // Maßnahme → Ausgabenkategorie im Wald
-const MASSNAHME_KAT = { pflanzung: 'pflanzung', zaunbau: 'wildschutz', einzelschutz: 'wildschutz', pflege: 'pflege', durchforstung: 'holzernte', holzernte_df: 'holzernte', holzernte_bs: 'holzernte', raeumung: 'pflanzung', bodenverwundung: 'pflanzung', mulchen: 'pflanzung', saat: 'pflanzung', polter: 'holzernte', verkehrssicherung: 'vsp', sonstiges: 'sonstiges' };
+const MASSNAHME_KAT = { pflanzung: 'pflanzung', zaunbau: 'wildschutz', einzelschutz: 'wildschutz', pflege: 'pflege', durchforstung: 'holzernte', holzernte_df: 'holzernte', holzernte_bs: 'holzernte', gassenaufhieb: 'holzernte', raeumung: 'pflanzung', bodenverwundung: 'pflanzung', mulchen: 'pflanzung', saat: 'pflanzung', polter: 'holzernte', verkehrssicherung: 'vsp', sonstiges: 'sonstiges' };
 
 // ---------- Daten ----------
 const fin = () => store.get().finanzen || { buchungen: [], quote: 25 };

@@ -20,6 +20,7 @@ const SCHAEDEN = ['keine', 'Borkenkäfer', 'Trockenheit', 'Sturm/Bruch', 'Schnee
 const BAUMARTEN = ['Fichte', 'Kiefer', 'Lärche', 'Douglasie', 'Tanne', 'Buche', 'Eiche', 'Roteiche', 'Ahorn', 'Esche', 'Birke', 'Erle', 'Hainbuche', 'Linde', 'Kirsche', 'Pappel', 'Aspe', 'Robinie', 'sonstiges Laubholz', 'sonstiges Nadelholz'];
 const PFLEGE = ['Jungwuchspflege', 'Läuterung', 'Durchforstung', 'Vorratspflege', 'Zielstärkennutzung', 'Endnutzung', 'Voranbau/Unterbau', 'Pflanzung', 'Kulturpflege', 'Wertästung', 'Schadholzaufarbeitung', 'Borkenkäferkontrolle', 'Verkehrssicherung', 'Wegepflege', 'Zaunbau/Einzelschutz', 'Bodenschutzkalkung'];
 const ZEITRAUM = ['sofort', 'in 1–2 Jahren', 'in 3–5 Jahren', 'in 6–10 Jahren', 'laufend'];
+const FARBEN = ['#E07A1F', '#2F7FC1', '#8E44AD', '#C0392B', '#16A085', '#D4AC0D', '#6D4C41', '#E84393'];
 const KURZ = { Fichte: 'Fi', Kiefer: 'Ki', Lärche: 'Lä', Douglasie: 'Dgl', Tanne: 'Ta', Buche: 'Bu', Eiche: 'Ei', Roteiche: 'REi', Ahorn: 'Ah', Esche: 'Es', Birke: 'Bi', Erle: 'Er', Hainbuche: 'HBu', Linde: 'Li', Kirsche: 'Ki(K)', Pappel: 'Pa', Aspe: 'As', Robinie: 'Rob', 'sonstiges Laubholz': 'sLh', 'sonstiges Nadelholz': 'sNh' };
 // Waldverzeichnis-/Kurzname → Baumart der Ertragstafeln (nur zum Schätzen)
 const ET_ART = { Fichte: 'Fichte', Kiefer: 'Kiefer', Lärche: 'Europäische Lärche', Douglasie: 'Douglasie', Tanne: 'Weißtanne', Buche: 'Buche', Eiche: 'Traubeneiche', Roteiche: 'Roteiche', Ahorn: 'Bergahorn', Esche: 'Esche', Birke: 'Sandbirke', Erle: 'Roterle', Hainbuche: 'Hainbuche', Linde: 'Linde', Kirsche: 'Vogelkirsche' };
@@ -59,7 +60,7 @@ export function openWpvListe(parcelId) {
 /** Fläche wählen: ganzes Flurstück, Bestand aus dem Waldverzeichnis oder Teilfläche einzeichnen */
 function flaecheWaehlen(p) {
   return new Promise((resolve) => {
-    let fertig = false;
+    let fertig = false, karte = null;
     const ende = (fl) => { fertig = true; seite.close(); resolve(fl); };
     const polys = polysOf(p);
     const haFl = amtlicheFlaecheHa(p) || areaM2Polys(polys) / 10000;
@@ -77,11 +78,32 @@ function flaecheWaehlen(p) {
         const pp = (r.ringe || [r.ring]).filter(Boolean).map((x) => [x]);
         if (pp.length) ende({ art: 'teil', name: `Teilfläche ${((p.wpv || []).filter((x) => x.flaecheArt === 'teil').length || 0) + 1}`, polys: pp, ha: areaM2Polys(pp) / 10000 });
       } }, 'Teilfläche in der Karte einzeichnen'));
-    const seite = openPage('Fläche wählen', body, { onClose: () => { if (!fertig) resolve(null); } });
-    import('./map/bestand.js').then((b) => b.bestaendeImFlurstueck(p)).then((liste) => {
-      fill(bestaende, liste.length ? liste.map((s) => h('button', { class: 'btn btn-block wpv-bestand', onclick: () => ende({ art: 'bestand', name: s.name, polys: s.polys, ha: s.anteilHa ?? areaHa(s.ring), bestandText: `${s.label}${s.age != null ? `, ca. ${s.age} J.` : ''}` }) },
-        h('strong', {}, s.name), h('span', {}, ` ${s.label}${s.age != null ? `, ca. ${s.age} Jahre` : ''}${s.anteilHa != null ? ` · ca. ${formatHa(s.anteilHa)} im Flurstück` : ''}`)))
-        : h('p', { class: 'muted' }, 'Im Waldverzeichnis ist für dieses Flurstück kein Bestand hinterlegt.'));
+    const seite = openPage('Fläche wählen', body, { onClose: () => { try { karte?.remove(); } catch { /* */ } if (!fertig) resolve(null); } });
+    import('./map/bestand.js').then((b) => b.bestaendeImFlurstueck(p)).then(async (liste) => {
+      if (!liste.length) { fill(bestaende, h('p', { class: 'muted' }, 'Im Waldverzeichnis ist für dieses Flurstück kein Bestand hinterlegt.')); return; }
+      const knoepfe = liste.map((s, i) => h('button', { class: 'btn btn-block wpv-bestand', onclick: () => ende({ art: 'bestand', name: s.name, polys: s.polys, ha: s.anteilHa ?? areaHa(s.ring), bestandText: `${s.label}${s.age != null ? `, ca. ${s.age} J.` : ''}` }) },
+        h('span', { class: 'wpv-farbe', style: `background:${FARBEN[i % FARBEN.length]}` }),
+        h('span', {}, h('strong', {}, s.name), ` ${s.label}${s.age != null ? `, ca. ${s.age} Jahre` : ''}${s.anteilHa != null ? ` · ca. ${formatHa(s.anteilHa)} im Flurstück` : ''}`)));
+      const kartenEl = h('div', { class: 'wpv-karte' });
+      fill(bestaende, h('p', { class: 'hint' }, 'Die Bestände laut Baumartenkarte (Waldverzeichnis) – farbig in der Karte, das Flurstück ist umrandet. Bestand in der Karte antippen, um ihn in der Liste zu finden.'), kartenEl, ...knoepfe);
+      try {
+        const { miniKarte } = await import('./flaeche.js');
+        karte = miniKarte(kartenEl, p, { zoom: 16 });
+        const lyrs = liste.map((s, i) => {
+          const f = FARBEN[i % FARBEN.length];
+          const lyr = L.polygon(s.polys, { color: f, weight: 2, fillColor: f, fillOpacity: 0.35 }).addTo(karte.map);
+          lyr.bindTooltip(`${s.name}: ${s.label}`, { sticky: true });
+          lyr.on('click', () => {
+            lyrs.forEach((l, j) => l.setStyle({ weight: j === i ? 4 : 2, fillOpacity: j === i ? 0.55 : 0.25 }));
+            knoepfe.forEach((k, j) => k.classList.toggle('wpv-aktiv', j === i));
+            knoepfe[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+          return lyr;
+        });
+        L.polygon(polys, { color: '#10261A', weight: 3, dashArray: '8 5', fill: false, interactive: false }).addTo(karte.map); // Flurstück obenauf
+        // Beschriftung in der Fläche (Nummer wie in der Liste)
+        liste.forEach((s, i) => { try { const c = lyrs[i].getBounds().getCenter(); L.marker(c, { interactive: false, icon: L.divIcon({ className: 'wpv-nr', html: `<span>${s.name}</span>`, iconSize: [60, 20], iconAnchor: [30, 10] }) }).addTo(karte.map); } catch { /* */ } });
+      } catch (e) { console.warn(e); kartenEl.remove(); }
     }).catch(() => fill(bestaende, h('p', { class: 'muted' }, 'Waldverzeichnis nicht erreichbar.')));
   });
 }
@@ -240,6 +262,7 @@ async function schaetzen(r) {
   r.hg = zahl(tf.wert(u, ac, 'hg'), 1);
   r.dg = zahl(tf.wert(u, ac, 'dg'), 0);
   const vEt = tf.wert(u, ac, 'V');
+  r._vha = vEt * B;
   r.vha = zahl(vEt * B, 0);
   const ha = num(r.ha);
   r.vges = ha != null ? zahl(vEt * B * ha, 0) : '';
@@ -255,6 +278,15 @@ function ekl(tf, u) {
   if (!A || !B) return w < 0.5 ? L[i].lab : L[i + 1].lab;
   const v = A.v + w * (B.v - A.v);
   return `${A.p}${v.toLocaleString('de-DE', { maximumFractionDigits: 1 })}`;
+}
+
+/** Vorrat je ha einer Fläche (Vfm m. R.) – Mischung der Baumarten aus dem Waldverzeichnis, Ertragstafel mit LiDAR-Oberhöhe */
+export async function vorratHaSchaetzen(polys) {
+  const rows = await vorraeteSchaetzen(polys, 1, {});
+  const mit = rows.filter((r) => r._vha);
+  if (!mit.length) return null;
+  const ant = mit.reduce((s, r) => s + Number(r.prozent), 0) || 1;
+  return mit.reduce((s, r) => s + r._vha * Number(r.prozent), 0) / ant;
 }
 
 // ----------------------------------------------------------------------------- Formular

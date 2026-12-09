@@ -26,8 +26,10 @@ import { FOERDER, fragFoerderung, weiterZumAntrag, openFoerderantrag, antragFuer
 import { kopfInhalt } from './home.js';
 import { passtEintrag, passtFlurstueck } from './profi.js';
 import { openMassnahmeBearbeiten, openProtokoll, protokollKurz, openFlaecheHinterlegen } from './massnahme-protokoll.js';
+import * as hb from './holzbuchung.js';
 
 const AUSZEICHNEN = ['holzernte_df', 'holzernte_bs'];
+const zeichnetAus = (m) => AUSZEICHNEN.includes(m?.type) && !m.ohneAuszeichnen;
 export const MEASURE_TYPES = {
   raeumung:     { label: 'Flächenräumung', gruppe: 'vorbereitung', info: 'Handräumung oder maschinelles Verfahren: Schlagabraum, Kronen, Bewuchs', fields: [['verfahren', 'Verfahren', ['Handräumung', 'Maschinell (Räumrechen am Bagger)', 'Maschinell (Forstmulcher, ganzflächig)', 'Schlagabraum in Reihen legen (Schwaden)']], ['material', 'Was wird geräumt?', ['Schlagabraum und Kronen', 'Käferholzreste', 'Brombeere / Vergrasung', 'Stubben', 'Gemischt']], ['schwadabstand', 'Abstand der Schwaden (m, falls in Reihen)', 'decimal'], ['area', 'Fläche (ha)', 'decimal']] },
   bodenverwundung: { label: 'Bodenverwundung', gruppe: 'vorbereitung', info: 'Boden für Naturverjüngung oder Saat öffnen – plätze- oder streifenweise', fields: [['verfahren', 'Verfahren', ['Plätzeweise (Hacke, Wiedehopfhaue)', 'Streifenweise (Scheibenegge / Fräse)', 'Streifenweise (Grubber am Rückeschlepper)', 'Bagger mit Rechen (plätzeweise)', 'Flächig (Forstmulcher)']], ['anteil', 'Verwundeter Flächenanteil (%)', 'number'], ['ziel', 'Für', ['Naturverjüngung', 'Saat', 'Pflanzung']], ['area', 'Fläche (ha)', 'decimal']] },
@@ -37,8 +39,9 @@ export const MEASURE_TYPES = {
   zaunbau:      { label: 'Zaunbau', gruppe: 'wildschutz', info: 'Zaunverlauf einzeichnen, Material und Kosten', fields: [['length', 'Zaunlänge (m)', 'number'], ['zaun', 'Zauntyp', 'text'], ['tore', 'Tore', 'text']] },
   einzelschutz: { label: 'Einzelschutz', gruppe: 'wildschutz', info: 'Wuchshüllen, Drahthosen, Fege- und Verbissschutz', fields: [['art', 'Art des Schutzes', ['Wuchshülle', 'Freiwuchsgitter / Drahthose', 'Fegeschutz (Spirale, Fegestab)', 'Terminaltriebschutz', 'Verbissschutzmittel (Streichmittel)']], ['species', 'Baumart', 'species'], ['count', 'Anzahl Pflanzen (Stück)', 'number'], ['hoehe', 'Höhe des Schutzes (z. B. 1,20 m)', 'text'], ['stab', 'Befestigung', ['Robinienstab', 'Lärchenstab', 'Tonkinstab', 'ohne Stab']], ['preis', 'Preis je Stück inkl. Stab (€)', 'decimal']] },
   pflege:       { label: 'Pflege im Jungwaldstadium', gruppe: 'pflege', info: 'Kulturpflege, Jungwuchs- und Dickungspflege, Wertästung – mit Fläche, Kosten und Förderung', fields: [['art', 'Art der Pflege', ['Kulturpflege (Sicherung der Kultur)', 'Jungwuchspflege', 'Dickungspflege (Jungbestandspflege)', 'Wertästung']], ['area', 'Fläche (ha)', 'decimal'], ['vorgehen', 'Vorgehen', 'text'], ['species', 'Hauptbaumart', 'text'], ['mittelhoehe', 'Mittelhöhe (m)', 'text'], ['pflanzjahr', 'Jahr der Pflanzung', 'text'], ['zBaeume', 'Z-Bäume (Stück)', 'text'], ['ausfuehrung', 'Ausführung', 'text']] },
-  holzernte_df: { label: 'Holzernte', gruppe: 'holzernte', info: 'Frei auszeichnen: je Baum die Durchmesserstufe antippen – Menge, GPS-Punkte, Sortimente und Kalkulation', fields: [['verfahren', 'Verfahren', ['motormanuell', 'Harvester', 'Harvester und motormanuell', 'Seilkran', 'Rückepferd']], ['species', 'Hauptbaumart', 'species'], ['baeume', 'Anzahl entnommener Bäume', 'number'], ['menge', 'Entnahmemenge (Fm)', 'decimal'], ['area', 'Fläche (ha)', 'decimal']] },
+  holzernte_df: { label: 'Holzernte', gruppe: 'holzernte', info: 'Mit Auszeichnen (je Baum die Durchmesserstufe antippen – Menge, GPS-Punkte, Sortimente) oder nur Fläche und Menge eintragen', fields: [['verfahren', 'Verfahren', ['motormanuell', 'Harvester', 'Harvester und motormanuell', 'Seilkran', 'Rückepferd']], ['species', 'Hauptbaumart', 'species'], ['baeume', 'Anzahl entnommener Bäume', 'number'], ['menge', 'Entnahmemenge (Fm)', 'decimal'], ['area', 'Fläche (ha)', 'decimal']] },
   durchforstung:{ label: 'Durchforstung nach Masterarbeit', gruppe: 'holzernte', info: 'Geführte Durchforstung mit GPS-Raster nach der Methode der Masterarbeit', fields: [] },
+  gassenaufhieb: { label: 'Rückegassen anlegen', gruppe: 'holzernte', info: 'Gassen im Modul Rückegassen anlegen und verknüpfen – die Entnahme auf den Gassen zählt in die Holzernte', fields: [['verfahren', 'Verfahren', 'text'], ['species', 'Hauptbaumart', 'text'], ['laenge', 'Gassenlänge (m)', 'text'], ['area', 'Gassenfläche (ha)', 'text'], ['vorrat', 'Vorrat (Vfm/ha)', 'text'], ['menge', 'Entnahmemenge (Fm)', 'text'], ['baeume', 'Anzahl Bäume', 'text']] },
   holzernte_bs: { label: 'Bodenschonende Holzernte', gruppe: 'holzernte', info: 'Seilkran, Rückepferd, Seilwinde, Bänder – Pferd und Seilkran sind förderfähig', fields: [['verfahren', 'Verfahren', ['Seilkran', 'Rückepferd', 'Seilschlepper / Seilwinde (Vorliefern)', 'Harvester / Forwarder mit Bändern', 'Traktionshilfswinde', 'Rückegassen auf Reisigmatte']], ['species', 'Hauptbaumart', 'species'], ['baeume', 'Anzahl entnommener Bäume', 'number'], ['menge', 'Entnahmemenge (Fm)', 'decimal'], ['gassenabstand', 'Gassenabstand (m)', 'number'], ['area', 'Fläche (ha)', 'decimal']] },
   polter:       { label: 'Holzvermessung', gruppe: 'holzernte', info: 'Schritt für Schritt nach RVR (6. Aufl. 2024): Messverfahren, Sortiment, Menge in Rm oder Fm', fields: [['polterNr', 'Polter-Nr.', 'text'], ['species', 'Baumart', 'species'], ['sortiment', 'Sortiment', 'text'], ['verfahren', 'Messverfahren', 'text'], ['laenge', 'Poltertiefe/Bestelllänge (m)', 'text'], ['uebermass', 'Zugabe/Übermaß (m)', 'text'], ['rindenabzug', 'Rindenabzug', 'text'], ['stueck', 'Anzahl Stämme', 'text'], ['stirnflaechen', 'Stirnflächen gezählt (Foto)', 'text'], ['unterlagen', 'Unterlagen im Los (Rm m.R.)', 'text'], ['rm', 'Raummaß (Rm m.R.)', 'text'], ['red', 'Reduktionsfaktor', 'text'], ['faktor', 'Umrechnungsfaktor', 'text'], ['fm', 'Festmaß (Fm o.R.)', 'text'], ['pos', 'Standort des Polters', 'text']] },
   schaden:      { label: 'Schadensmeldung', info: 'Käfer, Windwurf, Bruch – mit GPS, Foto und Meldung an die FBG', fields: [['schaden', 'Schaden', 'text'], ['species', 'Baumart', 'text'], ['menge', 'Menge grob (Fm)', 'text'], ['baeume', 'Anzahl Bäume', 'text'], ['gps', 'GPS', 'text'], ['gemeldet', 'An FBG gemeldet am', 'text']] },
@@ -273,7 +276,7 @@ function zeile(m, byId) {
     auszeichnenOffen(m) ? fortsetzenKnopf(m, 'mzeile-weiter') : null);
 }
 /** Holzernte, die noch nicht für beendet erklärt wurde: direkt weiter Bäume auszeichnen */
-const auszeichnenOffen = (m) => AUSZEICHNEN.includes(m.type) && m.status !== 'fertig' && !m.auszeichnung?.abgeschlossen;
+const auszeichnenOffen = (m) => zeichnetAus(m) && m.status !== 'fertig' && !m.auszeichnung?.abgeschlossen;
 function fortsetzenKnopf(m, cls = '') {
   const n = m.auszeichnung?.baeume?.length || 0;
   return h('button', { type: 'button', class: `btn btn-primary btn-block ${cls}`, onclick: () => import('./auszeichnen.js').then((x) => x.openAuszeichnen(m.id)) },
@@ -439,6 +442,8 @@ function measureCard(m, byId) {
     m.foerderung?.antragId ? (() => { const fa = store.get().foerderantraege?.find((x) => x.id === m.foerderung.antragId); return fa ? h('p', { class: 'measure-details' }, h('button', { type: 'button', class: 'link-btn', onclick: () => openFoerderantrag({ antragId: fa.id }) }, fa.status === 'fertig' ? 'Förderantrag vorbereitet – ansehen' : 'Förderantrag fortsetzen')) : null; })() : null,
     m.kosten ? h('p', { class: 'measure-details' }, `Kosten: ${Number(m.kosten).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`) : null,
     m.thinning?.plan ? h('p', { class: 'measure-details' }, `${m.thinning.plan.eingriffe?.anzahl > 1 ? `Eingriff ${m.thinning.plan.eingriffe.nr} von ${m.thinning.plan.eingriffe.anzahl}, ` : ''}${formatHa(m.thinning.plan.areaHa)}, ${['f4', 'eh'].includes(m.thinning.plan.methode) ? ((E) => `${fmtM3(m.thinning.plan.planung?.mengeHa)} ${E}/ha = ${fmtM3(m.thinning.plan.planung?.budget)} ${E} Menge${m.thinning.f4 ? `, ${fmtM3(m.thinning.f4.gezaehlt)} ${E} gezählt` : ''}`)(m.thinning.plan.methode === 'eh' ? 'Vfm' : 'm³') : `${m.thinning.plan.total} Bäume Entnahme geplant`}`) : null,
+    AUSZEICHNEN.includes(m.type) && hb ? hb.holzMengenZeile(m, { oeffneQuelle: (q) => (q.type === 'gassenaufhieb' ? hb.openGassenaufhieb({ measureId: q.id }) : import('./baumschau.js').then((x) => x.openBaumschauListe(q.id))) }) : null,
+    ['gassenaufhieb', 'verkehrssicherung'].includes(m.type) && hb?.gebuchtAufText(m) ? h('p', { class: 'measure-details' }, hb.gebuchtAufText(m)) : null,
     m.note ? h('p', { class: 'measure-note' }, m.note) : null,
     m.protokoll ? h('p', { class: `measure-details ${m.protokoll.schadenStufe === 'erheblich' ? 'warn-line' : ''}` }, `Protokoll: ${protokollKurz(m.protokoll)}`) : null,
     progress,
@@ -449,19 +454,21 @@ function measureCard(m, byId) {
     h('div', { class: 'measure-actions' },
       action,
       m.type === 'verkehrssicherung' ? h('button', { class: 'btn btn-voll btn-primary', onclick: () => import('./baumschau.js').then((x) => x.openBaumschauListe(m.id)) }, `Protokoll Baumschau${m.baumschau?.length ? ` (${m.baumschau.length})` : ''}`) : null,
+      m.type === 'gassenaufhieb' ? h('button', { class: 'btn btn-voll btn-primary', onclick: () => import('./holzbuchung.js').then((x) => x.openGassenaufhieb({ measureId: m.id })) }, `Rückegassen (${m.gassen?.length || 0})`) : null,
+      ['gassenaufhieb', 'verkehrssicherung'].includes(m.type) && !m.gebuchtAuf ? h('button', { class: 'btn btn-voll', onclick: () => import('./holzbuchung.js').then((x) => x.aufHolzernteBuchen(m.id)) }, m.type === 'verkehrssicherung' ? 'Fällungen auf Holzernte buchen' : 'Auf Holzernte buchen') : null,
       m.type === 'schaden' ? h('button', { class: 'btn btn-voll', onclick: () => import('./schaden.js').then((x) => x.schadenMelden(m.id)) }, m.schaden?.gemeldet ? 'Erneut an FBG melden' : 'An FBG melden') : null,
       m.type === 'schaden' && m.status !== 'fertig' ? h('button', { class: 'btn btn-voll', onclick: () => { store.update((st) => { const x = st.measures.find((y) => y.id === m.id); if (x) { x.status = 'fertig'; x.finishedAt = Date.now(); x.details = { ...x.details, behoben: new Date().toLocaleDateString('de-DE') }; } }); toast('Schaden als behoben markiert'); } }, 'Als behoben markieren') : null,
       m.type === 'schaden' && (m.schaden?.punkte?.length || m.schaden?.pos) ? h('button', { class: 'btn btn-voll', onclick: () => window.dispatchEvent(new CustomEvent('ww:karte-punkt', { detail: { at: m.schaden.punkte?.[0]?.at || m.schaden.pos, ebene: 'meineSchaeden' } })) }, 'In der Karte zeigen') : null,
       m.type !== 'durchforstung' && m.type !== 'schaden' && !m.serie && m.status !== 'fertig' ? h('button', { class: 'btn btn-status', title: m.status === 'geplant' ? 'Als begonnen markieren' : 'Als erledigt markieren', onclick: () => {
-        if (m.status === 'geplant') { store.update((s) => { const x = s.measures.find((y) => y.id === m.id); x.status = 'arbeit'; }); if (AUSZEICHNEN.includes(m.type)) import('./auszeichnen.js').then((x) => x.openAuszeichnen(m.id)); }
+        if (m.status === 'geplant') { store.update((s) => { const x = s.measures.find((y) => y.id === m.id); x.status = 'arbeit'; }); if (zeichnetAus(m)) import('./auszeichnen.js').then((x) => x.openAuszeichnen(m.id)); }
         else openProtokoll(m.id, { abschliessen: true }); // Erledigt: gleich das Abschlussprotokoll anbieten
       } }, h('span', { html: m.status === 'geplant' ? icon.play : icon.checkmark }), m.status === 'geplant' ? 'Begonnen' : 'Erledigt') : null,
       auszeichnenOffen(m) ? fortsetzenKnopf(m, 'btn-voll btn-auszeichnen')
-        : AUSZEICHNEN.includes(m.type) && m.status !== 'fertig' ? h('button', { class: 'btn btn-voll btn-auszeichnen', onclick: () => import('./auszeichnen.js').then((x) => x.openAuszeichnen(m.id)) }, `Auszeichnung ansehen / ändern (${m.auszeichnung?.baeume?.length || 0} Bäume)`) : null,
+        : zeichnetAus(m) && m.status !== 'fertig' ? h('button', { class: 'btn btn-voll btn-auszeichnen', onclick: () => import('./auszeichnen.js').then((x) => x.openAuszeichnen(m.id)) }, `Auszeichnung ansehen / ändern (${m.auszeichnung?.baeume?.length || 0} Bäume)`) : null,
       m.status === 'fertig' && !m.serie && m.type !== 'schaden' ? h('button', { class: 'btn btn-voll', onclick: () => openProtokoll(m.id) }, m.protokoll ? 'Protokoll ansehen' : 'Protokoll ausfüllen') : null,
       !m.serie && !['schaden', 'holzverkauf', 'polter'].includes(m.type) ? h('button', { class: 'btn btn-voll', title: 'Arbeitsauftrag mit Karte als PDF', onclick: () => import('./arbeitsauftrag.js').then((x) => x.arbeitsauftragAusfuellen(m.id)).catch(() => toast('Arbeitsauftrag konnte nicht erstellt werden.')) }, h('span', { html: icon.auftrag }), 'Arbeitsauftrag') : null,
       h('span', { class: 'measure-icons' },
-        m.status !== 'fertig' && m.type !== 'durchforstung' ? knopf(icon.edit, 0, 'Bearbeiten', () => openMassnahmeBearbeiten(m.id)) : null,
+        m.status !== 'fertig' && m.type !== 'durchforstung' ? knopf(icon.edit, 0, 'Bearbeiten', () => (m.type === 'gassenaufhieb' ? import('./holzbuchung.js').then((x) => x.openGassenaufhieb({ measureId: m.id })) : openMassnahmeBearbeiten(m.id))) : null,
         knopf(icon.camera, fotoAnzahl(`m:${m.id}`) + (m.fotopunkte || []).reduce((a, id) => a + fotoAnzahl(`fp:${id}`), 0), 'Fotos', () => fotosWaehlen(m, `${MEASURE_TYPES[m.type]?.label || 'Maßnahme'} · ${where}`)),
         knopf(icon.history, m.anhaenge?.length || 0, 'Verlauf und Anhänge', () => openVerlauf(m.id)),
         m.type !== 'durchforstung' && !m.serie ? knopf(icon.map, m.flaeche?.ring ? 1 : 0, m.flaeche?.ring ? `Fläche: ${formatHa(m.flaeche.ha)} – ändern` : 'Fläche hinterlegen', () => openFlaecheHinterlegen(m.id)) : null,
@@ -504,9 +511,9 @@ async function openNewMeasure({ parcelId, antragId = null, typ = null, pflegeArt
     alleSchliessen();
     // Nach dem Anlegen direkt den Arbeitsauftrag mit Karte zeigen (zum Weitergeben an den Unternehmer)
     const erste = Array.isArray(id) ? id[0] : id;
-    const mt = store.get().measures.find((x) => x.id === erste)?.type;
+    const mm = store.get().measures.find((x) => x.id === erste); const mt = mm?.type;
     // Holzernte: nach dem Anlegen direkt ins Auszeichnen – der Arbeitsauftrag kommt danach mit den Bäumen
-    if (!foerdern && id && AUSZEICHNEN.includes(mt)) { import('./auszeichnen.js').then((x) => x.openAuszeichnen(erste)); return; }
+    if (!foerdern && id && zeichnetAus(mm)) { import('./auszeichnen.js').then((x) => x.openAuszeichnen(erste)); return; }
     if (!foerdern && id) arbeitsauftragZeigen(erste);
     if (!foerdern || !id) return;
     if (Array.isArray(id)) antragFuer(id, antragId); else weiterZumAntrag(id, antragId);
@@ -517,6 +524,7 @@ async function openNewMeasure({ parcelId, antragId = null, typ = null, pflegeArt
     else if (k === 'pflanzung') openPflanzPlanung({ parcelId, foerdern, onSaved: nachSpeichern(foerdern) });
     else if (k === 'pflege') import('./pflege.js').then(({ openPflegePlanung }) => openPflegePlanung({ parcelId, foerdern, art: pflegeArt, onSaved: nachSpeichern(foerdern) }));
     else if (k === 'schaden') import('./schaden.js').then((x) => x.openSchadensmeldung({ parcelId, onSaved: alleSchliessen }));
+    else if (k === 'gassenaufhieb') import('./holzbuchung.js').then((x) => x.openGassenaufhieb({ parcelId, onSaved: alleSchliessen }));
     else if (k === 'holzverkauf') { alleSchliessen(); import('./schaden.js').then((x) => x.openHolzVerkaufen({ parcelId })); }
     else if (AUSZEICHNEN.includes(k)) import('./flaechekarte.js').then(async ({ flaecheAufKarte }) => {
       const w = await flaecheAufKarte({ titel: MEASURE_TYPES[k].label, frage: 'Wo soll Holz geerntet werden?', parcelId });
@@ -571,6 +579,7 @@ async function openNewMeasure({ parcelId, antragId = null, typ = null, pflegeArt
     let wahl = null;
     const schutzHost = h('div');
     let setzeHa = () => {};
+    let mitAusz = AUSZEICHNEN.includes(type); // Holzernte: Auszeichnen oder nur Fläche und Menge
     let gezeichnet = null; // Teilflächen aus der Kartenwahl (Modus „Fläche einzeichnen“)
     const zeigeWahl = (id) => {
       if (vorwahl) { // Fläche kommt aus der Kartenwahl (auch fremde Flurstücke oder selbst eingezeichnet)
@@ -607,7 +616,7 @@ async function openNewMeasure({ parcelId, antragId = null, typ = null, pflegeArt
         s.measures.push({ id: neuId, type, parcelId: vorwahl ? (vp?.id || null) : frei ? null : (fd.get('parcel') || null),
           ...(vp && !eigen ? { flurstueck: flurstueckSchnappschuss(vp) } : {}),
           ...(vorwahl?.ring || frei ? { ort: `Eingezeichnete Fläche (${formatHa(vRinge.reduce((x, r) => x + areaHa(r), 0))})` } : {}), date: fd.get('date') ? new Date(fd.get('date')).getTime() : null,
-          note: String(fd.get('note') || '').trim(), details, status: 'geplant', createdAt: Date.now(),
+          note: String(fd.get('note') || '').trim(), details, status: 'geplant', createdAt: Date.now(), ...(AUSZEICHNEN.includes(type) && !mitAusz ? { ohneAuszeichnen: true } : {}),
           ...(fl?.modus === 'teil' ? { flaeche: { ring: fl.ring, ringe: fl.ringe, ha: fl.ha } } : {}), kosten: kosten ? Number(kosten.replace(',', '.')) : null,
           ...(type === 'verkehrssicherung' ? { date: null, serie: { termine: VSP_TERMINE.map((x) => ({ ...x })) }, erledigt: {} } : {}) });
       });
@@ -625,17 +634,26 @@ async function openNewMeasure({ parcelId, antragId = null, typ = null, pflegeArt
         ), byId, mine, { zeichnen: true, onRinge: (r) => { gezeichnet = r; } })),
       t.gruppe === 'vorbereitung' ? h('p', { class: 'hint' }, 'Förderung: Räumung, Bodenverwundung und streifenweises Mulchen werden als Kulturvorbereitung zusammen mit der Pflanzung gefördert (Richtlinie 530 €/ha bzw. 1.300 €/ha Mulchen). Im Förderantrag der Pflanzung unter „Kulturvorbereitung“ angeben.') : null,
       flHost, schutzHost,
-      AUSZEICHNEN.includes(type) ? h('p', { class: 'hint' }, 'Anzahl der Bäume und die Menge brauchst du hier nicht anzugeben: Nach dem Anlegen geht es direkt ins Auszeichnen. Dort tippst du je Baum die Durchmesserstufe an – die App zählt mit und setzt GPS-Punkte.') : null,
-      t.fields.filter(([k]) => !(AUSZEICHNEN.includes(type) && ['baeume', 'menge'].includes(k))).map(([k, label, kind]) => h('label', {}, label,
+      AUSZEICHNEN.includes(type) ? h('div', { class: 'hb-erfassung', role: 'radiogroup' },
+        h('div', { class: 'bs-label' }, 'Erfassung'),
+        [[true, 'Bäume auszeichnen', 'je Baum die Durchmesserstufe antippen, mit GPS-Punkten und Sortimenten'], [false, 'Nur Fläche und Menge', 'ohne Auszeichnen: Anzahl Bäume und Entnahmemenge selbst eintragen']].map(([v, l, sub]) => h('label', { class: 'hb-wahl' },
+          h('input', { type: 'radio', name: '__erfassung', checked: v === mitAusz, onchange: () => {
+            mitAusz = v; form.classList.toggle('hb-mit-ausz', v);
+            form.querySelector('button[type=submit]').textContent = v && !foerdern ? 'Anlegen und Bäume auszeichnen' : `${t.label} buchen`;
+          } }), h('span', {}, h('strong', {}, l), h('small', {}, sub))))) : null,
+      AUSZEICHNEN.includes(type) ? h('p', { class: 'hint hb-nur-ausz' }, 'Anzahl der Bäume und die Menge brauchst du hier nicht anzugeben: Nach dem Anlegen geht es direkt ins Auszeichnen. Dort tippst du je Baum die Durchmesserstufe an – die App zählt mit und setzt GPS-Punkte.') : null,
+      AUSZEICHNEN.includes(type) ? h('p', { class: 'hint hb-ohne-ausz' }, 'Menge in Erntefestmetern ohne Rinde (Fm). Mengen aus „Rückegassen anlegen“ oder der Verkehrssicherung können Sie später bei der Holzernte dazubuchen.') : null,
+      t.fields.map(([k, label, kind]) => h('label', { class: AUSZEICHNEN.includes(type) && ['baeume', 'menge'].includes(k) ? 'hb-ohne-ausz' : null }, label,
         Array.isArray(kind) ? h('select', { name: k }, kind.map((o) => h('option', {}, o)))
           : kind === 'species' ? h('select', { name: k }, SPECIES.map((o) => h('option', {}, o)))
           : h('input', { name: k, type: kind === 'number' ? 'number' : 'text', inputmode: kind === 'decimal' ? 'decimal' : kind === 'number' ? 'numeric' : null, min: kind === 'number' ? 0 : null }))),
       h('label', {}, 'Geplanter Termin', h('input', { type: 'date', name: 'date' })),
       h('label', {}, 'Kosten (€, optional)', h('input', { name: 'kosten', type: 'number', inputmode: 'decimal', min: 0, step: '0.01' })),
       h('label', {}, 'Notiz', h('textarea', { name: 'note', rows: 3 })),
-      h('button', { class: 'btn btn-primary btn-block btn-large', type: 'submit' }, AUSZEICHNEN.includes(type) && !foerdern ? 'Anlegen und Bäume auszeichnen' : `${t.label} buchen`),
+      h('button', { class: 'btn btn-primary btn-block btn-large', type: 'submit' }, mitAusz && !foerdern ? 'Anlegen und Bäume auszeichnen' : `${t.label} buchen`),
     );
     neueSeite(t.label, h('div', { class: 'new-measure' }, form));
+    if (mitAusz) form.classList.add('hb-mit-ausz');
     setzeHa = flaecheAutomatisch(form);
     zeigeWahl(vorwahl ? null : parcelId);
   }

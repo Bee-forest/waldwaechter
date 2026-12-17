@@ -1,9 +1,11 @@
-// Hangneigung aus einem Geländemodell: Terrarium-Höhenkacheln (AWS Open Data, Mapzen/Tilezen;
-// in Deutschland aus SRTM/EU-DEM, Auflösung ca. 30 m). Die Neigung wird im Browser berechnet –
-// als farbige Kartenebene und als Auswertung für ein Flurstück mit Hinweis zur Befahrbarkeit.
+// Hangneigung aus einem Geländemodell. In Thüringen: amtliches DGM25 des TLBG (Boden ohne Bewuchs, 25 m,
+// © GDI-Th, dl-de/by-2-0), als Terrarium-Kacheln im Repository (data/dgm25, Zoom 11/12, tools/dgm25_kacheln.py).
+// Außerhalb: Terrain Tiles (AWS Open Data; SRTM/EU-DEM, ca. 30 m). Neigung, Exposition und Höhenlage werden im Browser
+// berechnet – als farbige Kartenebene und als Auswertung für ein Flurstück mit Hinweis zur Befahrbarkeit.
 
+const EIGEN = (z, x, y) => `data/dgm25/${z}/${x}/${y}.png`;
 const QUELLE = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
-const DATEN_Z = 14;   // feiner bringen die Kacheln keine echte Zusatzinformation
+const DATEN_Z = 12;   // DGM25: Zoom 12 entspricht etwa 24 m je Pixel
 export const MIN_ZOOM = 12;
 
 /** Neigungsklassen (Prozent) mit Faustwerten für die Holzernte */
@@ -34,8 +36,9 @@ function hoehen(z, x, y) {
       for (let i = 0; i < hgt.length; i++) hgt[i] = d[i * 4] * 256 + d[i * 4 + 1] + d[i * 4 + 2] / 256 - 32768;
       ok(hgt);
     };
-    img.onerror = () => fehler(new Error('Höhendaten nicht erreichbar'));
-    img.src = QUELLE(z, x, y);
+    let fremd = false;
+    img.onerror = () => { if (!fremd) { fremd = true; img.src = QUELLE(z, x, y); } else fehler(new Error('Höhendaten nicht erreichbar')); };
+    img.src = z <= 12 && z >= 11 ? EIGEN(z, x, y) : QUELLE(z, x, y);
   });
   p.catch(() => cache.delete(key));
   cache.set(key, p);
@@ -51,6 +54,7 @@ function neigung(z, x, y) {
   if (neigCache.has(key)) return neigCache.get(key);
   const p = hoehen(z, x, y).then((hgt) => {
     const res = pixelM(z, y);
+    const hoehe = hgt;
     const sl = new Float32Array(256 * 256), asp = new Float32Array(256 * 256);
     const H = (i, j) => hgt[Math.min(255, Math.max(0, j)) * 256 + Math.min(255, Math.max(0, i))];
     for (let j = 0; j < 256; j++) {
@@ -64,7 +68,7 @@ function neigung(z, x, y) {
         asp[j * 256 + i] = (Math.atan2(-dx, dy) * 180 / Math.PI + 360) % 360;
       }
     }
-    return { sl, asp };
+    return { sl, asp, hoehe };
   });
   p.catch(() => neigCache.delete(key));
   neigCache.set(key, p);
@@ -103,7 +107,7 @@ export function createHangneigungLayer() {
       return c;
     },
   });
-  return new Ebene({ opacity: 0.75, minZoom: MIN_ZOOM, maxNativeZoom: 19, zIndex: 250, attribution: 'Gelände: Terrain Tiles (Mapzen/AWS Open Data; SRTM, EU-DEM)' });
+  return new Ebene({ opacity: 0.75, minZoom: MIN_ZOOM, maxNativeZoom: 19, zIndex: 250, attribution: 'Gelände: DGM25 © GDI-Th (dl-de/by-2-0); außerhalb Thüringens Terrain Tiles (AWS)' });
 }
 
 // ---------- Auswertung einer Fläche ----------
@@ -134,10 +138,10 @@ export async function analysiereFlaeche(polys) {
   const kacheln = (zz) => ({ x0: Math.floor(lon2x(Math.min(...lngs), zz)), x1: Math.floor(lon2x(Math.max(...lngs), zz)), y0: Math.floor(lat2y(Math.max(...lats), zz)), y1: Math.floor(lat2y(Math.min(...lats), zz)) });
   let k = kacheln(z);
   while ((k.x1 - k.x0 + 1) * (k.y1 - k.y0 + 1) > 16 && z > 11) { z--; k = kacheln(z); }
-  const werte = [], ex = [0, 0];
+  const werte = [], ex = [0, 0], hListe = [];
   for (let y = k.y0; y <= k.y1; y++) {
     for (let x = k.x0; x <= k.x1; x++) {
-      const { sl, asp } = await neigung(z, x, y);
+      const { sl, asp, hoehe } = await neigung(z, x, y);
       for (let j = 0; j < 256; j++) {
         const lat = Math.atan(Math.sinh(Math.PI - 2 * Math.PI * (y + (j + 0.5) / 256) / 2 ** z)) * 180 / Math.PI;
         if (lat > latMax || lat < latMin) continue;
@@ -145,7 +149,7 @@ export async function analysiereFlaeche(polys) {
           const lng = (x + (i + 0.5) / 256) / 2 ** z * 360 - 180;
           if (lng < lngMin || lng > lngMax || !inPolys([lat, lng], polys)) continue;
           const s = sl[j * 256 + i];
-          werte.push(s);
+          werte.push(s); hListe.push(hoehe[j * 256 + i]);
           if (s > 5) { const a = asp[j * 256 + i] * Math.PI / 180; ex[0] += Math.sin(a) * s; ex[1] += Math.cos(a) * s; }
         }
       }
@@ -165,6 +169,7 @@ export async function analysiereFlaeche(polys) {
     max: werte[werte.length - 1],
     exposition: exStaerke > 0.3 ? HIMMEL[Math.round(((Math.atan2(ex[0], ex[1]) * 180 / Math.PI + 360) % 360) / 45) % 8] : null,
     n: werte.length,
+    hoehe: hListe.length ? (() => { const h = [...hListe].sort((a, b) => a - b); return { min: h[0], max: h[h.length - 1], mittel: h.reduce((q, v) => q + v, 0) / h.length }; })() : null,
   };
 }
 

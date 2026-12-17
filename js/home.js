@@ -796,10 +796,10 @@ function gelaendeBlock(latlng, polys) {
           h('span', {}, h('strong', {}, `${k.name} (${gradText})`), ` – ${k.kurz}`),
           h('strong', { class: 'neig-anteil' }, `${Math.round(a.anteile[i] * 100)} %`));
       })),
-      h('p', { class: 'geo-facts' }, [`Ø ${pct(a.mittel)} (${neigGrad(a.mittel)}°)`, `max. ${pct(a.p98)} (${neigGrad(a.p98)}°)`, `90 % der Fläche flacher als ${pct(a.p90)}`, a.exposition ? `Hang nach ${a.exposition}` : 'keine deutliche Hangrichtung'].join(' · ')),
+      h('p', { class: 'geo-facts' }, [`Ø ${pct(a.mittel)} (${neigGrad(a.mittel)}°)`, `max. ${pct(a.p98)} (${neigGrad(a.p98)}°)`, `90 % der Fläche flacher als ${pct(a.p90)}`, a.exposition ? `Hang nach ${a.exposition}` : 'keine deutliche Hangrichtung', a.hoehe && (Math.round(a.hoehe.max) - Math.round(a.hoehe.min) >= 3 ? `Höhenlage ${Math.round(a.hoehe.min)}–${Math.round(a.hoehe.max)} m ü. NN` : `Höhenlage ${Math.round(a.hoehe.mittel)} m ü. NN`)].filter(Boolean).join(' · ')),
       h('details', { class: 'bzt-nachbar' }, h('summary', {}, 'Was bedeuten die Klassen?'),
         h('ul', { class: 'neig-erkl' }, NEIGUNG.map((k) => h('li', {}, h('strong', {}, `${k.name}: `), k.text)))),
-      h('p', { class: 'hint' }, 'Berechnet aus einem Geländemodell mit ca. 30 m Auflösung (Terrain Tiles, SRTM/EU-DEM). Kleine Böschungen, Gräben und Felsen erfasst es nicht. Die Klassen sind Faustwerte: Ob und womit befahren werden kann, hängt auch von Boden, Nässe, Hindernissen und der Maschine ab – vor Ort prüfen.')));
+      h('p', { class: 'hint' }, 'Berechnet aus dem amtlichen Geländemodell DGM25 des TLBG (Boden ohne Bewuchs, 25 m Raster, © GDI-Th). Kleine Böschungen, Gräben und Felsen erfasst es nicht. Die Klassen sind Faustwerte: Ob und womit befahren werden kann, hängt auch von Boden, Nässe, Hindernissen und der Maschine ab – vor Ort prüfen.')));
     wannBefahrbar(a, latlng).then((el) => inhalt.firstChild?.after(el)).catch(() => {});
     block.setKurz(`${kurzWert(a)} · ${b.titel}${a.exposition ? ` · ${a.exposition}hang` : ''}`);
   }).catch(() => { fill(inhalt, h('p', { class: 'muted' }, 'Die Höhendaten sind gerade nicht erreichbar.')); block.setKurz('nicht erreichbar'); });

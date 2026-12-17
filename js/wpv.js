@@ -198,12 +198,12 @@ async function vorbelegen(p, fl, status) {
     const hn = await import('./map/hangneigung.js');
     const a = await mitZeit(hn.analysiereFlaeche(polys), 20000);
     if (a) {
-      f.hangneigung = `Ø ${Math.round(a.mittel)} % (${hn.grad(a.mittel)}°), stellenweise bis ${Math.round(a.p98)} %`;
+      f.hangneigung = `Ø ${Math.round(a.mittel)} % (${hn.grad(a.mittel)}°), stellenweise bis ${Math.round(a.p98)} %${a.hoehe ? `; Höhenlage ${Math.round(a.hoehe.min)}–${Math.round(a.hoehe.max)} m ü. NN` : ''}`;
       f.exposition = a.exposition || (a.mittel < 5 ? 'eben (ohne)' : '');
       if (!f.gelaendeform) f.gelaendeform = a.mittel < 5 ? 'eben' : a.mittel < 15 ? 'flach geneigt' : a.mittel < 35 ? 'Hang' : 'Steilhang';
       const bf = hn.befahrbarkeit(a);
       f.erschliessungText = `Befahrbarkeit nach Hangneigung: ${bf.titel}.`;
-      q.hangneigung = q.exposition = 'Geländemodell (ca. 30 m)';
+      q.hangneigung = q.exposition = 'Geländemodell DGM25 (TLBG)';
     }
   } catch (e) { console.warn(e); }
   // eigene Rückegassen und Lagerplätze in der Fläche

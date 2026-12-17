@@ -31,3 +31,19 @@ for u in ['https://geoportal.geoportal-th.de/dienste/atom_th_hoehendaten_dom?typ
     log.append(f'{u}: {st} | {re.sub(r"\\s+", " ", t)[:600]}')
     for l in sorted(set(re.findall(r'https?://[^"\'<>\s]+(?:zip|tif|xml|json|atom)[^"\'<>\s]*', t)))[:25]: log.append(f'   Link {l}')
 open(os.path.join(OUT, 'lidar.txt'), 'w', encoding='utf-8').write('\n'.join(log) + '\n'); print('\n'.join(log))
+
+# Luftbild: Probe-Kacheln speichern (Prüfung auf Hinweis-/Werbebilder)
+import math
+def merc(lat, lon):
+    R = 6378137; return math.radians(lon) * R, math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)) * R
+x, y = merc(50.578, 11.81)
+for nm, hh in (('th_dop', 300), ('th_dop200rgb', 3000)):
+    for host in ('https://www.geoproxy.geoportal-th.de/geoproxy/services/DOP', 'https://geoportal.thueringen.de/geoproxy/services/DOP'):
+        q = f'SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS={nm}&STYLES=&CRS=EPSG:3857&BBOX={x-hh},{y-hh},{x+hh},{y+hh}&WIDTH=512&HEIGHT=512&FORMAT=image/jpeg'
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(f'{host}?{q}', headers={'User-Agent': 'Waldwaechter'}), timeout=60); b = r.read()
+            fn = f'dop_probe_{nm}_{"neu" if "thueringen.de" in host else "alt"}.{"jpg" if b[:2] == bytes([255, 216]) else "bin"}'
+            open(os.path.join(OUT, fn), 'wb').write(b)
+            log.append(f'DOP {nm} {host}: {r.status} {r.headers.get("Content-Type")} {len(b)} B -> {fn}')
+        except Exception as e: log.append(f'DOP {nm} {host}: Fehler {e}')
+open(os.path.join(OUT, 'lidar.txt'), 'w', encoding='utf-8').write('\n'.join(log) + '\n')

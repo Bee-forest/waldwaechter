@@ -33,27 +33,22 @@ export const BASEMAPS = {
   }),
 };
 
-/** Ortsnamen und Straßennamen über dem Luftbild (CARTO, Daten © OpenStreetMap) */
-export const BESCHRIFTUNG_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png';
-function beschriftungLayer() {
-  return L.tileLayer(BESCHRIFTUNG_URL, {
-    pane: 'beschriftung', subdomains: 'abcd', minZoom: 16, maxZoom: 21, maxNativeZoom: 20, detectRetina: false, crossOrigin: 'anonymous',
-    attribution: '© <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  });
-}
+/** Über dem Luftbild keine Fremd-Beschriftung mehr (CARTO zeigte nah heran Geschäfte und Lokale an).
+ * Ortsnamen kommen aus der eigenen Ortsliste (ortsnamen.js), das Luftbild selbst aus dem Geoportal Thüringen (DOP, GDI-Th). */
+function beschriftungLayer() { return L.layerGroup(); }
 
 /** Kachel-URL für das Offline-Speichern (WMS: GetMap mit BBOX in EPSG:3857). */
 export function tileUrls(key, z, x, y, { alkis = true, offline = false } = {}) {
   const out = [];
   // Offline-Speicher: dieselben 512er-Luftbildkacheln, die die Karte anfordert (512er-Kachel X,Y bei Zoom z = Fläche der 256er-Kachel bei Zoom z−1)
   if (offline && key === 'dop') {
-    out.push(wmsTileUrl(TH.dop, z >= 14 ? 'th_dop' : 'th_dop200rgb', 'image/jpeg', false, z - 1, x >> 1, y >> 1, DOP_KACHEL), `https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/${z}/${x}/${y}.png`);
+    out.push(wmsTileUrl(TH.dop, z >= 14 ? 'th_dop' : 'th_dop200rgb', 'image/jpeg', false, z - 1, x >> 1, y >> 1, DOP_KACHEL));
     if (alkis && z >= 16) out.push(wmsTileUrl(TH.alkisGelb, 'adv_alkis_flurstuecke', 'image/png', true, z, x, y));
     return out;
   }
   if (key === 'osm') out.push(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`);
   if (key === 'topo') out.push(`https://sgx.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web/default/WEBMERCATOR/${z}/${y}/${x}.png`);
-  if (key === 'dop') out.push(wmsTileUrl(TH.dop, z >= 14 ? 'th_dop' : 'th_dop200rgb', 'image/jpeg', false, z, x, y), `https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/${z}/${x}/${y}.png`);
+  if (key === 'dop') out.push(wmsTileUrl(TH.dop, z >= 14 ? 'th_dop' : 'th_dop200rgb', 'image/jpeg', false, z, x, y));
   if (alkis && z >= 16) out.push(wmsTileUrl(key === 'dop' ? TH.alkisGelb : TH.alkis, 'adv_alkis_flurstuecke', 'image/png', true, z, x, y));
   return out;
 }
@@ -77,7 +72,7 @@ export function createBaseMap(el, { center, zoom = 15, basemap = 'dop', alkis = 
   map.getPane('beschriftung').style.pointerEvents = 'none';
   let labels = null, orte = null;
   const refreshLabels = () => {
-    // Ortsnamen kommen aus der eigenen Ortsliste (alle Zoomstufen); die CARTO-Beschriftung nur noch nah heran für Straßen
+    // Ortsnamen kommen aus der eigenen Ortsliste (alle Zoomstufen)
     if (current === 'dop' && !labels) { labels = beschriftungLayer().addTo(map); orte = createOrtsnamenLayer(map).addTo(map); }
     if (current !== 'dop' && labels) { map.removeLayer(labels); map.removeLayer(orte); labels = null; orte = null; }
   };

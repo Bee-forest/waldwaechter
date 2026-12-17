@@ -10,7 +10,7 @@ def get(url, n=1500):
         return f'{r.status} {r.headers.get("Content-Type")} {len(b)} B CORS={r.headers.get("Access-Control-Allow-Origin")}', t
     except Exception as e: return f'Fehler {e}', ''
 GP = 'https://www.geoproxy.geoportal-th.de/geoproxy/services'
-for s in ['DOM', 'NDOM', 'DGM', 'DGM1', 'DOM1', 'HOEHE', 'Hoehe', 'INSPIREel', 'INSPIREel_wcs', 'INSPIREel_WCS', 'DGM_WCS', 'DOM_WCS', 'gelaende/hangneigung', 'hangneigung', 'LIDAR', 'lidar', 'Laserscan']:
+for s in ([] if os.environ.get('NUR_DOWNLOAD') else ['DOM', 'NDOM', 'DGM', 'DGM1', 'DOM1', 'HOEHE', 'Hoehe', 'INSPIREel', 'INSPIREel_wcs', 'INSPIREel_WCS', 'DGM_WCS', 'DOM_WCS', 'gelaende/hangneigung', 'hangneigung', 'LIDAR', 'lidar', 'Laserscan']):
     for svc in ('WMS', 'WCS'):
         st, t = get(f'{GP}/{s}?SERVICE={svc}&REQUEST=GetCapabilities')
         namen = re.findall(r'<(?:wcs:)?(?:Name|CoverageId|Identifier)>([^<]+)<', t)[:30]
@@ -19,7 +19,14 @@ for s in ['DOM', 'NDOM', 'DGM', 'DGM1', 'DOM1', 'HOEHE', 'Hoehe', 'INSPIREel', '
 for u in ['https://geoportal.geoportal-th.de/dienste/atom_th_hoehendaten_dom?type=service&id=597871e8-45ef-4436-b747-ddba363251e8',
           'https://geoportal.geoportal-th.de/dienste/atom_th_hoehendaten_dgm?type=service&id=076b4473-7334-4ce5-bee4-13651807b58b',
           'https://www.geoportal-th.de/de-de/Downloadbereiche/Download-Offene-Geodaten-Th%C3%BCringen/Download-H%C3%B6hendaten',
-          'https://geoportal.geoportal-th.de/hoehendaten/uebersicht.html']:
+          'https://geoportal.geoportal-th.de/hoehendaten/uebersicht.html',
+          'https://geoportal.thueringen.de/gdi-th/download-offene-geodaten/download-hoehendaten',
+          'https://geoportal.thueringen.de/dienste/atom_th_hoehendaten_dom?type=service&id=597871e8-45ef-4436-b747-ddba363251e8',
+          'https://geoportal.thueringen.de/dienste/atom_th_hoehendaten_dgm?type=service&id=076b4473-7334-4ce5-bee4-13651807b58b',
+          'https://geoportal.thueringen.de/dienste/atom_th_hoehendaten_dom?type=dataset&id=3b5d8d9c-775d-4617-8dfe-71480d6472a6',
+          'https://geoportal.thueringen.de/hoehendaten/uebersicht.html',
+          'https://www.geoproxy.geoportal-th.de/download-service/opendata/hoehendaten/',
+          'https://geoportal.thueringen.de/geoproxy/services/DGM?SERVICE=WMS&REQUEST=GetCapabilities']:
     st, t = get(u)
     log.append(f'{u}: {st} | {re.sub(r"\\s+", " ", t)[:600]}')
     for l in sorted(set(re.findall(r'https?://[^"\'<>\s]+(?:zip|tif|xml|json|atom)[^"\'<>\s]*', t)))[:25]: log.append(f'   Link {l}')

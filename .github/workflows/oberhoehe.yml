@@ -2,9 +2,9 @@ name: Oberhöhe aus LiDAR
 
 # Prüft regelmäßig, ob der Höhendaten-Download des TLBG wieder erreichbar ist,
 # und rechnet dann die Oberhöhe (DOM1 − DGM1) für die Waldkacheln der Regionen.
+# Der automatische Abruf über die alte Adresse ist abgeschaltet: Die Höhendaten gibt es nur noch auf
+# geoportal.thueringen.de hinter einer Captcha-Abfrage. Kacheln von Hand laden und mit --lokal rechnen.
 on:
-  schedule:
-    - cron: '23 */6 * * *'
   push:
     paths: ['tools/oberhoehe_tiles.py', '.github/workflows/oberhoehe.yml']
   workflow_dispatch:

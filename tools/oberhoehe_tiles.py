@@ -170,11 +170,15 @@ def lies_raster(blob, name, e, n):
     return grid
 
 
-def kachel_rechnen(e, n, dom, dgm):
+def kachel_rechnen(e, n, dom, dgm, lokal=False):
     import numpy as np
     (yd, ud), (yg, ug) = dom, dgm
-    a = lies_raster(get(ud, timeout=900), ud.split('?')[0], e, n)
-    b = lies_raster(get(ug, timeout=900), ug.split('?')[0], e, n)
+    if lokal:  # Dateien liegen schon vor (von Hand aus dem Geoportal geladen)
+        a = lies_raster(open(ud, 'rb').read(), ud, e, n)
+        b = lies_raster(open(ug, 'rb').read(), ug, e, n)
+    else:
+        a = lies_raster(get(ud, timeout=900), ud.split('?')[0], e, n)
+        b = lies_raster(get(ug, timeout=900), ug.split('?')[0], e, n)
     ndom = a - b
     ndom[(ndom < -2) | (ndom > 70)] = np.nan
     cells = ndom.reshape(100, 10, 100, 10).transpose(0, 2, 1, 3).reshape(100, 100, 100)
@@ -218,7 +222,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--minuten', type=float, default=300)
     ap.add_argument('--max', type=int, default=4000)
+    ap.add_argument('--lokal', help='Ordner mit von Hand geladenen DOM1-/DGM1-Kacheln (ZIP/TIF/XYZ)')
     args = ap.parse_args()
+    if args.lokal:
+        return lokal_rechnen(args.lokal)
     t0 = time.time()
     os.makedirs(OUT, exist_ok=True)
     idx_path = os.path.join(OUT, 'index.json')
@@ -263,6 +270,33 @@ def main():
     idx['wald_kacheln'] = len(wald)
     json.dump(idx, open(idx_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     log(f'Lauf beendet: {done} neu, {err} Fehler, gesamt {len(idx["kacheln"])} Kacheln.')
+    finish()
+
+
+def lokal_rechnen(ordner):
+    """Kacheln aus einem Ordner (Dateinamen wie im Geoportal: dom1_32_636_5621_1_th_2020-2025.zip, dgm1_32_636_5621_…)"""
+    os.makedirs(OUT, exist_ok=True)
+    idx_path = os.path.join(OUT, 'index.json')
+    idx = json.load(open(idx_path, encoding='utf-8')) if os.path.exists(idx_path) else {'kacheln': {}, 'quelle': 'TLBG DOM1/DGM1, © GDI-Th'}
+    fund = {'dom': {}, 'dgm': {}}
+    for f in glob.glob(os.path.join(ordner, '**', '*'), recursive=True):
+        m = NAME.search(os.path.basename(f))
+        if not m: continue
+        art, e, n, j0, j1 = m.group(1).lower(), int(m.group(2)), int(m.group(3)), m.group(4), m.group(5)
+        alt = fund[art].get((e, n))
+        if not alt or alt[0] < j1: fund[art][(e, n)] = (j1, f)
+    paare = sorted(set(fund['dom']) & set(fund['dgm']))
+    log(f'Lokal: {len(fund["dom"])} DOM-, {len(fund["dgm"])} DGM-Dateien, {len(paare)} vollständige Kacheln')
+    for k in sorted(set(fund['dom']) ^ set(fund['dgm'])): log(f'  Kachel {k[0]}_{k[1]}: es fehlt {"DGM1" if k in fund["dom"] else "DOM1"}')
+    for e, n in paare:
+        try:
+            jahr, hmax = kachel_rechnen(e, n, fund['dom'][(e, n)], fund['dgm'][(e, n)], lokal=True)
+            idx['kacheln'][f'{e}_{n}'] = jahr
+            log(f'  Kachel {e}_{n}: fertig (Befliegung bis {jahr}, höchste Bäume {hmax:.1f} m)')
+        except Exception as ex:  # noqa: BLE001
+            log(f'  Kachel {e}_{n}: Fehler {str(ex)[:200]}')
+    idx['letzte_pruefung'] = time.strftime('%Y-%m-%d %H:%M'); idx['status'] = 'von Hand geladen'
+    json.dump(idx, open(idx_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     finish()
 
 

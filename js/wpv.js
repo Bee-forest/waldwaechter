@@ -244,7 +244,9 @@ async function vorraeteSchaetzen(polys, haGes, q) {
   q.vorraete = 'Waldverzeichnis (Baumart, Alter, Anteil)';
   let ho = null;
   try { ho = (await oberhoeheFlaeche(polys[0][0], polys))?.oberhoehe ?? null; } catch { /* */ }
-  if (ho) q.vorraete += `, LiDAR-Oberhöhe ${zahl(ho, 1)} m; EKl, Hg, Dg, V und zV aus den Thüringer Ertragstafeln geschätzt`;
+  let flug = null;
+  try { flug = await (await import('./map/befliegung.js')).befliegungAm(centroid(polys[0][0])); } catch { /* */ }
+  if (ho) q.vorraete += `, LiDAR-Oberhöhe ${zahl(ho, 1)} m${flug ? ` (Befliegung ${flug.text})` : ''}; EKl, Hg, Dg, V und zV aus den Thüringer Ertragstafeln geschätzt`;
   const rows = [...gruppen.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 6).map(([art, g]) => {
     const anteil = g.n / pts.length;
     const al = g.alter.length ? g.alter.reduce((s, x) => s + x, 0) / g.alter.length : null;

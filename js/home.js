@@ -777,7 +777,9 @@ function gelaendeBlock(latlng, polys) {
   const flaeche = polys?.length ? polys : (() => { const dl = 40 / 111320, dg = dl / Math.cos(lat * Math.PI / 180); return [[[[lat - dl, lng - dg], [lat - dl, lng + dg], [lat + dl, lng + dg], [lat + dl, lng - dg], [lat - dl, lng - dg]]]]; })();
   const inhalt = h('div', { 'aria-live': 'polite' }, h('p', { class: 'muted' }, 'Berechne die Hangneigung …'));
   const block = klapp('gelaende', 'Hangneigung und Befahrbarkeit', inhalt, 'Lädt …');
-  analysiereFlaeche(flaeche).then((a) => {
+  const flugP = import('./map/befliegung.js').then((x) => x.befliegungAm([lat, lng])).catch(() => null);
+  analysiereFlaeche(flaeche).then(async (a) => {
+    const flug = await flugP;
     if (!a) { fill(inhalt, h('p', { class: 'muted' }, 'Die Fläche ist zu klein für eine Auswertung der Hangneigung.')); block.setKurz('Fläche zu klein'); return; }
     const b = befahrbarkeit(a);
     const pct = (x) => `${Math.round(x)} %`;
@@ -796,7 +798,7 @@ function gelaendeBlock(latlng, polys) {
           h('span', {}, h('strong', {}, `${k.name} (${gradText})`), ` – ${k.kurz}`),
           h('strong', { class: 'neig-anteil' }, `${Math.round(a.anteile[i] * 100)} %`));
       })),
-      h('p', { class: 'geo-facts' }, [`Ø ${pct(a.mittel)} (${neigGrad(a.mittel)}°)`, `max. ${pct(a.p98)} (${neigGrad(a.p98)}°)`, `90 % der Fläche flacher als ${pct(a.p90)}`, a.exposition ? `Hang nach ${a.exposition}` : 'keine deutliche Hangrichtung', a.hoehe && (Math.round(a.hoehe.max) - Math.round(a.hoehe.min) >= 3 ? `Höhenlage ${Math.round(a.hoehe.min)}–${Math.round(a.hoehe.max)} m ü. NN` : `Höhenlage ${Math.round(a.hoehe.mittel)} m ü. NN`)].filter(Boolean).join(' · ')),
+      h('p', { class: 'geo-facts' }, [`Ø ${pct(a.mittel)} (${neigGrad(a.mittel)}°)`, `max. ${pct(a.p98)} (${neigGrad(a.p98)}°)`, `90 % der Fläche flacher als ${pct(a.p90)}`, a.exposition ? `Hang nach ${a.exposition}` : 'keine deutliche Hangrichtung', a.hoehe && (Math.round(a.hoehe.max) - Math.round(a.hoehe.min) >= 3 ? `Höhenlage ${Math.round(a.hoehe.min)}–${Math.round(a.hoehe.max)} m ü. NN` : `Höhenlage ${Math.round(a.hoehe.mittel)} m ü. NN`), flug && `Laserscan-Befliegung ${flug.text}`].filter(Boolean).join(' · ')),
       h('details', { class: 'bzt-nachbar' }, h('summary', {}, 'Was bedeuten die Klassen?'),
         h('ul', { class: 'neig-erkl' }, NEIGUNG.map((k) => h('li', {}, h('strong', {}, `${k.name}: `), k.text)))),
       h('p', { class: 'hint' }, 'Berechnet aus dem amtlichen Geländemodell DGM25 des TLBG (Boden ohne Bewuchs, 25 m Raster, © GDI-Th). Kleine Böschungen, Gräben und Felsen erfasst es nicht. Die Klassen sind Faustwerte: Ob und womit befahren werden kann, hängt auch von Boden, Nässe, Hindernissen und der Maschine ab – vor Ort prüfen.')));

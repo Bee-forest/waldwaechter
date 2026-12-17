@@ -579,3 +579,4 @@ form.hb-mit-ausz .hb-ohne-ausz, form:not(.hb-mit-ausz) .hb-nur-ausz { display: n
 .hb-schnell { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .hb-schnell .chip-an { background: #1F5B3A; color: #fff; border-color: #1F5B3A; }
 .hb-gesamt { font-weight: 700; color: #1F5B3A; margin-top: 8px; }
+.alkis-beschriftung { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff); }

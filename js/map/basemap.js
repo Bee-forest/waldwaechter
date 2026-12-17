@@ -3,7 +3,7 @@ import { createAmtlicheWegeLayer } from './waldwege.js';
 import { createOrtsnamenLayer } from './ortsnamen.js';
 // Kartengrundlagen: Basiskarten, Kategoriefarben, OSM-Objektlayer (Overpass).
 /* global L */
-import { dopLayer, alkisLayer, TH, mitWiederholung, DOP_KACHEL } from './thueringen.js';
+import { dopLayer, alkisLayer, TH, GP, mitWiederholung, DOP_KACHEL } from './thueringen.js';
 
 export const CATEGORIES = {
   Wald:           { color: '#1F4A2C', label: 'Wald' },
@@ -35,7 +35,10 @@ export const BASEMAPS = {
 
 /** Über dem Luftbild keine Fremd-Beschriftung mehr (CARTO zeigte nah heran Geschäfte und Lokale an).
  * Ortsnamen kommen aus der eigenen Ortsliste (ortsnamen.js), das Luftbild selbst aus dem Geoportal Thüringen (DOP, GDI-Th). */
-function beschriftungLayer() { return L.layerGroup(); }
+// Nah heran (ab Zoom 18) amtliche Straßennamen und Hausnummern aus ALKIS (GDI-Th), mit hellem Rand lesbar auf dem Luftbild.
+function beschriftungLayer() {
+  return L.tileLayer.wms(`${GP}/ALKISV`, { layers: 'AngabenZurLage', format: 'image/png', transparent: true, version: '1.3.0', minZoom: 18, maxZoom: 21, pane: 'beschriftung', className: 'alkis-beschriftung', crossOrigin: 'anonymous', attribution: '© GDI-Th' });
+}
 
 /** Kachel-URL für das Offline-Speichern (WMS: GetMap mit BBOX in EPSG:3857). */
 export function tileUrls(key, z, x, y, { alkis = true, offline = false } = {}) {

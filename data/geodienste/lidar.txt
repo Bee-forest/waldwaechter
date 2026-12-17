@@ -1,0 +1,74 @@
+DOM WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+DOM WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+NDOM WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+NDOM WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+DGM WMS: 200 text/xml; charset=UTF-8 20703 B CORS=* | Titel ['WMS TH DGM', 'TH-DGM Schummerung', 'DGM5 Schummerung'] | Ebenen/Coverages ['WMS', 'DGM5', 'default', 'DGM2', 'default']
+DGM WCS: 200 text/xml; charset=UTF-8 20703 B CORS=* | Titel ['WMS TH DGM', 'TH-DGM Schummerung', 'DGM5 Schummerung'] | Ebenen/Coverages ['WMS', 'DGM5', 'default', 'DGM2', 'default']
+DGM1 WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+DGM1 WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+DOM1 WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+DOM1 WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+HOEHE WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+HOEHE WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+Hoehe WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+Hoehe WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+INSPIREel WMS: 200 text/xml; charset=UTF-8 14195 B CORS=* | Titel ['INSPIRE-WMS TH Höhe', 'Grid Coverage', 'Default'] | Ebenen/Coverages ['WMS', 'EL.GridCoverage', 'default']
+INSPIREel WCS: 200 text/xml 370 B CORS=* | Titel [] | Ebenen/Coverages []
+INSPIREel_wcs WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+INSPIREel_wcs WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+INSPIREel_WCS WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+INSPIREel_WCS WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+DGM_WCS WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+DGM_WCS WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+DOM_WCS WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+DOM_WCS WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+gelaende/hangneigung WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+gelaende/hangneigung WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+hangneigung WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+hangneigung WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+LIDAR WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+LIDAR WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+lidar WMS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+lidar WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+Laserscan WMS: 200 application/vnd.ogc.se_xml 462 B CORS=* | Titel [] | Ebenen/Coverages []
+Laserscan WCS: Fehler HTTP Error 500: Internal Server Error | Titel [] | Ebenen/Coverages []
+https://geoportal.geoportal-th.de/dienste/atom_th_hoehendaten_dom?type=service&id=597871e8-45ef-4436-b747-ddba363251e8: 200 text/html 970 B CORS=None | <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<title>*** Serviceinformation ***</title>
+<META HTTP-EQUIV="CACHE-CONTROL" CONTENT="NO-CACHE">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="expires" content="0">
+<meta http-equiv="refresh" content="600">
+<link rel="stylesheet" href="/ausfallseite/css/screen.css" type="text/css"> 
+</head>
+<body text="#000000" bgcolor="#FFFFFF" link="#FF0000" alink="#FF0000" vlink="#FF0000">
+<p style="padding-top: 50px;">
+<p align="center"><img src="/ausfallseite/img/baustellens
+https://geoportal.geoportal-th.de/dienste/atom_th_hoehendaten_dgm?type=service&id=076b4473-7334-4ce5-bee4-13651807b58b: 200 text/html 970 B CORS=None | <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<title>*** Serviceinformation ***</title>
+<META HTTP-EQUIV="CACHE-CONTROL" CONTENT="NO-CACHE">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="expires" content="0">
+<meta http-equiv="refresh" content="600">
+<link rel="stylesheet" href="/ausfallseite/css/screen.css" type="text/css"> 
+</head>
+<body text="#000000" bgcolor="#FFFFFF" link="#FF0000" alink="#FF0000" vlink="#FF0000">
+<p style="padding-top: 50px;">
+<p align="center"><img src="/ausfallseite/img/baustellens
+https://www.geoportal-th.de/de-de/Downloadbereiche/Download-Offene-Geodaten-Th%C3%BCringen/Download-H%C3%B6hendaten: 200 text/html 45766 B CORS=None | <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Link11 - CAPTCHA</title><script type="module" src="https://unpkg.com/friendly-challenge@0.9.11/widget.module.min.js" async defer="defer"></script><script nomodule src="https://unpkg.com/friendly-challenge@0.9.11/widget.min.js" async defer="defer"></script><meta content="width=device-width,initial-scale=1" name="viewport"><link href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbcAAABzCAMAAAAsR7zPAAAB4FBMVEX///8XFxUAicEAAADt7e3lNRf09PTY2NgAi8UQEA0NAAD7+/sCfK/Ozs7l5eWQkJAFDggmhLAZFQoif6wICATkKwA+Pj1hYWDIyMjV5uvQRzXmMhHCwsF0dHO4u
+https://geoportal.geoportal-th.de/hoehendaten/uebersicht.html: 200 text/html 970 B CORS=None | <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<title>*** Serviceinformation ***</title>
+<META HTTP-EQUIV="CACHE-CONTROL" CONTENT="NO-CACHE">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="expires" content="0">
+<meta http-equiv="refresh" content="600">
+<link rel="stylesheet" href="/ausfallseite/css/screen.css" type="text/css"> 
+</head>
+<body text="#000000" bgcolor="#FFFFFF" link="#FF0000" alink="#FF0000" vlink="#FF0000">
+<p style="padding-top: 50px;">
+<p align="center"><img src="/ausfallseite/img/baustellens

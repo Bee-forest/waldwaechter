@@ -6,7 +6,7 @@ log = []
 def merc(lat, lon):
     R = 6378137; return math.radians(lon) * R, math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)) * R
 x, y = merc(50.578, 11.81)
-for name, hh in (('z17', 300), ('z15', 1200)):
+for name, hh in (('z18', 150), ('z19', 70)):
     for lay in ('VerkehrsBeschriftung,SiedlungsName,GewaesserName,VegetationsName', 'VerkehrsBeschriftung', 'AngabenZurLage'):
         q = f'SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS={lay}&STYLES=&CRS=EPSG:3857&BBOX={x-hh},{y-hh},{x+hh},{y+hh}&WIDTH=512&HEIGHT=512&FORMAT=image/png&TRANSPARENT=true'
         try:

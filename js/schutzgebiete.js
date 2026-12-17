@@ -36,7 +36,7 @@ export async function natura2000InFlaeche(sel, { layers = ['ffh_geb', 'spa', 'ns
   const pts = [centroid(sel.ring), ...generateGrid(sel.ring, 60, { polys }).filter((_, i) => i % 2 === 0).slice(0, 8)];
   const found = new Map();
   let ok = 0;
-  await Promise.all(layers.flatMap((layer) => pts.map(async (pt) => {
+  await Promise.all(layers.filter((l) => l !== 'wsg').flatMap((layer) => pts.map(async (pt) => {
     try {
       const res = await fetch(gfiUrl(SCHUTZ, layer, pt), { mode: 'cors' });
       if (!res.ok) return;
@@ -48,12 +48,15 @@ export async function natura2000InFlaeche(sel, { layers = ['ffh_geb', 'spa', 'ns
       }
     } catch { /* Punkt nicht abfragbar */ }
   })));
+  if (layers.includes('wsg')) {
+    try { const { wsgInFlaeche } = await import('./map/wsg.js'); for (const x of await wsgInFlaeche(polys)) found.set(`wsg|${x.label}`, { layer: 'wsg', art: x.label, name: '', code: null, props: x.props, text: x.text }); } catch { /* Dienst nicht erreichbar */ }
+  }
   meldeErreichbar?.(ok > 0);
   return [...found.values()];
 }
 
 // ---------- Schutzgebiete für alle Maßnahmen ----------
-export const ALLE_SCHUTZ = ['ffh_geb', 'spa', 'nsg', 'nationalpark', 'biosreserv', 'lsg', 'naturpark'];
+export const ALLE_SCHUTZ = ['ffh_geb', 'spa', 'nsg', 'nationalpark', 'biosreserv', 'lsg', 'naturpark', 'wsg'];
 /** Alle Schutzgebiete auf einer Fläche (Natura 2000, NSG, LSG, Naturpark …) */
 export const schutzgebieteInFlaeche = (sel, o = {}) => natura2000InFlaeche(sel, { ...o, layers: ALLE_SCHUTZ });
 /** Gebiete, in denen ein Eingriff in der Brut- und Setzzeit eine Vorprüfung braucht */
@@ -65,7 +68,7 @@ export const EINGRIFF = ['durchforstung', 'holzernte_df', 'gassenaufhieb', 'holz
 export const gebieteVon = (m) => m?.thinning?.natura2000 || m?.schutzgebiete || [];
 /** Braucht dieser Termin eine Verträglichkeits-Vorprüfung? */
 export const vorpruefungNoetig = (m, ts = m?.date) => EINGRIFF.includes(m?.type) && ts && strengeGebiete(gebieteVon(m)).length && inBrutzeit(ts, schutzzeitVon(m)) && !m.anhaenge?.some((a) => a.typ === 'vertraeglichkeit');
-export const gebieteText = (g) => g.map((x) => `${x.art} „${x.name || 'ohne Namen'}“`).join(', ');
+export const gebieteText = (g) => g.map((x) => (x.layer === 'wsg' ? x.art : `${x.art} „${x.name || 'ohne Namen'}“`)).join(', ');
 
 export function gebietsCode(props = {}) {
   for (const v of Object.values(props)) { const m = String(v).match(/\bDE[ _-]?(\d{4})[ _-]?(\d{3})\b/); if (m) return `DE${m[1]}${m[2]}`; }
@@ -92,6 +95,7 @@ const domain = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); 
 
 /** Info-Dialog zur Schutzgebietsverordnung – mit direkten Links, die im Standardbrowser öffnen */
 export async function zeigeVerordnung(x) {
+  if (x.layer === 'wsg') return zeigeWsg(x);
   const name = x.props?.siteName ? umlaut(x.props.siteName) : x.label;
   const vo = x.props?.legalFoundationDocument ? umlaut(x.props.legalFoundationDocument) : null;
   const datum = x.props?.legalFoundationDate || null;
@@ -120,6 +124,29 @@ export async function zeigeVerordnung(x) {
       h('p', { class: 'muted small' }, h('a', { href: suche, target: '_blank', rel: 'noopener' }, natura ? 'Managementplan im Internet suchen' : 'Weitere Fundstellen im Internet suchen')),
       h('p', { class: 'hint' }, 'Verbindlich ist der amtlich veröffentlichte Text der Verordnung. Im Zweifel bei der Unteren Naturschutzbehörde des Landkreises oder beim Forstamt nachfragen.'),
     ),
+    actions: [{ label: 'Schließen', value: true, primary: true }],
+  });
+}
+
+/** Info zu Wasser- und Heilquellenschutzgebieten (der Dienst liefert keine Namen, deshalb Hinweise und Wege zur Verordnung) */
+function zeigeWsg(x) {
+  const z = x.props?.zone || '';
+  dialog({
+    title: x.label || x.art || 'Wasserschutzgebiet',
+    body: h('div', { class: 'legend-box' },
+      h('p', {}, x.text || ''),
+      h('p', {}, h('strong', {}, 'Typische Auflagen für die Forstwirtschaft'), ' (Muster-Verordnung; im Einzelfall gilt die Verordnung des Gebiets):'),
+      h('ul', {},
+        z === 'I' ? h('li', {}, 'Zone I: Betreten und Bewirtschaften nur mit Zustimmung des Wasserversorgers.') : null,
+        z.startsWith('II') && !z.startsWith('III') ? [h('li', {}, 'Kein Kahlschlag, keine Rodung, keine Neuanlage von Wegen und Rückegassen ohne Genehmigung.'), h('li', {}, 'Kein Betanken, keine Wartung und kein Abstellen von Maschinen; kein Lagern von Öl, Kraftstoff, Holzschutz- oder Pflanzenschutzmitteln.')] : null,
+        h('li', {}, 'Biologisch schnell abbaubare Hydrauliköle und Kettenhaftöle verwenden; Ölbindemittel mitführen.'),
+        h('li', {}, 'Keine Pflanzenschutzmittel (auch nicht an Holzpoltern) und keine Düngung ohne Genehmigung.'),
+        h('li', {}, 'Holzlager- und Polterplätze möglichst außerhalb der engeren Zonen.')),
+      h('p', {}, 'Name des Gebiets und Verordnung: bei der Unteren Wasserbehörde des Landkreises oder im Thüringen-Viewer (Thema Wasser).'),
+      h('ul', { class: 'link-list' },
+        h('li', {}, h('a', { href: 'https://tlubn.thueringen.de/', target: '_blank', rel: 'noopener' }, 'Thüringer Landesamt für Umwelt, Bergbau und Naturschutz'), h('small', { class: 'muted' }, ' · TLUBN')),
+        h('li', {}, h('a', { href: 'https://thueringenviewer.thueringen.de/thviewer/', target: '_blank', rel: 'noopener' }, 'Thüringen-Viewer (Gebietsabgrenzung mit Namen)'), h('small', { class: 'muted' }, ' · GDI-Th'))),
+      h('p', { class: 'hint' }, 'Die Zone wird aus dem Kartenbild des TLUBN-Dienstes bestimmt. Liegt die Fläche nahe einer Zonengrenze, bitte in der Karte (Ebene „Wasserschutzgebiete“) nachsehen.')),
     actions: [{ label: 'Schließen', value: true, primary: true }],
   });
 }

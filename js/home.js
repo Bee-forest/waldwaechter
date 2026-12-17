@@ -826,7 +826,7 @@ function geoInfoBlock(latlng, parcelId = null, polys = null, achten = null) {
   K.empfehlung = polys?.length && parcelId ? empfehlungBlock(parcelId, polys, latlng, bztP) : null;
   if (B.flaeche) flaechenStandorte(polys, B.flaeche, K.bzt);
   const bestandP = bestandAt([latlng.lat ?? latlng[0], latlng.lng ?? latlng[1]]).catch(() => null);
-  queryPoint(latlng).then(async (info) => {
+  queryPoint(latlng, { polys }).then(async (info) => {
     if (info.failed) throw new Error('offline');
     const b = await bestandP;
     info.rl = revierleiterVon(await ladeRevierleiter(), info.zustaendig);

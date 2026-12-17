@@ -87,7 +87,9 @@ export function standortNorm(f) {
 }
 
 /** Fragt alle Fachebenen am Punkt ab. Ergebnis gruppiert, nichts wird gespeichert. */
-export async function queryPoint(latlng) {
+export async function queryPoint(latlng, { polys = null } = {}) {
+  // Wasser- und Heilquellenschutzgebiete: aus dem Kartenbild (der Dienst erlaubt keine Sachabfrage); bei Flurstücken für die ganze Fläche
+  const wsgP = import('./wsg.js').then((w) => (polys?.length ? w.wsgInFlaeche(polys) : w.wsgAmPunkt(latlng))).catch(() => []);
   const results = await Promise.all(QUERIES.map(async (q) => {
     try {
       const res = await fetch(gfiUrl(q.url, q.layer, latlng), { mode: 'cors' });
@@ -102,6 +104,7 @@ export async function queryPoint(latlng) {
     else if (q.key === 'zustaendig') out.zustaendig = feats[0];
     else for (const f of feats) out[q.key].push({ ...q, props: f });
   }
+  out.schutz.push(...await wsgP);
   out.schutz.sort((a, b) => b.level - a.level);
   return out;
 }
